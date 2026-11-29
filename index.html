@@ -222,6 +222,40 @@ footer.wrap {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;c
  .guide-intro {padding:17px 0}
  .guide-content {padding-top:18px}
 }
+
+.map-layout {grid-template-columns:minmax(166px,15%) minmax(0,1fr) minmax(235px,25%)}
+.map-categories {border-right:1px solid var(--ink);background:var(--dusk);color:var(--cream);min-width:0}
+.map-categories summary {min-height:40px;padding:10px 12px;border-bottom:1px solid #625366;cursor:pointer;font-weight:650}
+.map-categories summary:focus-visible {outline-color:var(--sunset-coral);outline-offset:-4px}
+.category-options {display:grid;max-height:calc(clamp(450px,61vh,745px) + 38px);overflow:auto;scrollbar-color:#9c6e87 var(--dusk)}
+.category-option {display:flex;align-items:center;min-height:40px;gap:5px;padding:3px 7px 3px 9px;border-bottom:1px solid #56435b;font-size:12px}
+.category-option:has(input:checked) {background:#563048}
+.category-option label {display:flex;align-items:center;gap:6px;flex:1;min-width:0;min-height:36px;cursor:pointer}
+.category-option input {flex:none;accent-color:var(--sunset-pink)}
+.category-option button,#clearCategories {background:transparent;color:#ffd1de;border:1px solid transparent;min-height:34px;padding:0 4px}
+.category-option button:hover,#clearCategories:hover {border-color:#d18ea7}
+#clearCategories {margin:5px 8px;text-align:left}
+.category-count {color:#ead0db;font-size:11px}
+.category-option :disabled {opacity:.65;cursor:default}
+.photo-meta {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;color:var(--muted);font-size:12px}
+.poi-photo .photo-original:not(:has(img)) {display:inline-flex;align-items:center;min-height:40px;font-size:13px}
+.report-photo {border:0;background:transparent;color:var(--accent);padding:0 2px;min-height:40px;text-decoration:underline;text-underline-offset:.2em;white-space:nowrap}
+#photoReport {width:min(460px,calc(100% - 30px));max-height:calc(100% - 30px);border:1px solid var(--rule);background:var(--cream);color:var(--ink);padding:22px}
+#photoReport::backdrop {background:#28172eb8}
+#photoReport h2 {font:normal 32px/1.1 var(--serif);margin-bottom:7px}
+#photoReport label {display:grid;gap:5px;margin:15px 0}
+.report-actions {display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:16px}
+.report-actions .btn {display:inline-flex;align-items:center;text-decoration:none}
+@media(max-width:1120px) {
+ .map-layout {grid-template-columns:minmax(0,1fr) minmax(235px,27%)}
+ .map-categories {grid-column:1/-1;border-right:0;border-bottom:1px solid var(--ink)}
+ .category-options {grid-template-columns:repeat(auto-fit,minmax(175px,1fr));max-height:220px}
+}
+@media(max-width:720px) {
+ .map-layout {grid-template-columns:minmax(0,1fr)}
+ #placeToolbar.map-toolbar {grid-template-columns:minmax(0,1fr)}
+ .category-option,.category-option label,.category-option button {min-height:44px}
+}
 </style>
 </head>
 <body>
@@ -260,6 +294,11 @@ footer.wrap {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;c
    <button id="clearMap" type="button">Restaurar mapa</button><small id="sourceLabel"></small>
   </div>
   <div class="map-layout" data-enter>
+   <details id="mapCategories" class="map-categories">
+    <summary id="categorySummary">Categorías</summary>
+    <button id="clearCategories" type="button">Mostrar todas</button>
+    <div id="categoryOptions" class="category-options" role="group" aria-label="Filtrar mapa por categorías"></div>
+   </details>
    <div class="map-column">
     <div class="map-caption"><span id="mapStatus"></span><span id="visibleCount" role="status"></span></div>
     <div class="mapbox" id="mapbox" role="region" tabindex="-1" aria-label="Cartografía interactiva de Leonida">
@@ -344,7 +383,24 @@ footer.wrap {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;c
   </div>
  </section>
 </main>
-<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas</span><span>Leonida Atlas v0.11.0</span></footer>
+<dialog id="photoReport" aria-labelledby="photoReportTitle">
+ <h2 id="photoReportTitle">Reportar foto</h2>
+ <p id="photoReportPlace"></p>
+ <label>Motivo
+  <select id="photoReason">
+   <option>No corresponde al lugar</option>
+   <option>Mala calidad</option>
+   <option>La foto no carga</option>
+   <option>Otro problema</option>
+  </select>
+ </label>
+ <p class="muted">El enlace abre un reporte público en GitHub. Puedes añadir una captura correcta antes de enviarlo.</p>
+ <div class="report-actions">
+  <a id="photoReportLink" class="btn" target="_blank" rel="noopener">Abrir reporte en GitHub ↗</a>
+  <form method="dialog"><button class="btn secondary" type="submit">Cerrar</button></form>
+ </div>
+</dialog>
+<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas</span><span>Leonida Atlas v0.11.1</span></footer>
 <script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script>
 (() => {
 'use strict';
@@ -366,13 +422,21 @@ const DATA = (window.LEONIDA_LANDMARKS || []).map(([id, name, cat, wx, wy, full,
 });
 const labels={"residential":"Residencial","retail":"Comercios","transportation":"Transporte","natural":"Naturaleza","industrial":"Industrial","hotel":"Hoteles","leisure":"Ocio","government":"Gobierno","events":"Eventos","utilities":"Servicios","restaurant":"Restaurantes","public":"Espacios públicos","landmark":"Lugares destacados","enterable":"Interiores accesibles","other":"Otros"};
 const KEY='leonida-v09-landmarks-progress';let done;try{done=new Set(JSON.parse(localStorage.getItem(KEY)||'[]').filter(id=>DATA.some(d=>d.id===id)))}catch(e){done=new Set()}
-let selected,category='all',term='',hide=false;const byId=new Map(DATA.map(d=>[d.id,d]));const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...done]));$('storageStatus').textContent='Progreso guardado en este navegador.'}catch(e){$('storageStatus').textContent='Almacenamiento no disponible; exporta tu progreso.'}};
+let selected,term='',hide=false;
+const categories = new Set();const byId=new Map(DATA.map(d=>[d.id,d]));const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...done]));$('storageStatus').textContent='Progreso guardado en este navegador.'}catch(e){$('storageStatus').textContent='Almacenamiento no disponible; exporta tu progreso.'}};
 const photoIndex = window.LEONIDA_POI_PHOTOS || {};
 const filters = $('filters');
-filters.innerHTML = '<option value="all">Todas las categorías</option>' +
+filters.innerHTML = '<option value="all">Todas las categorías</option><option value="multiple" disabled>Varias categorías</option>' +
  Object.entries(labels).map(([id, label]) => '<option value="' + id + '">' + label + '</option>').join('');
 const search = $('search');
 const results = $('searchResults');
+$('mapCategories').open = matchMedia('(min-width:1121px)').matches;
+const categoryOptions = $('categoryOptions');
+categoryOptions.innerHTML = Object.entries(labels).map(([id, label]) =>
+ '<div class="category-option"><label><input type="checkbox" value="' + id + '">' + label +
+ '</label><span class="category-count" data-count="' + id + '"></span>' +
+ '<button type="button" data-only="' + id + '" aria-label="Mostrar solo ' + label + '">Solo</button></div>'
+).join('');
 
 let activeZone = false;
 const isInKeyLento = place => place.area.split(', ').includes('Key Lento');
@@ -387,6 +451,8 @@ function show(tab) {
   $(name + 'Tab').setAttribute('aria-pressed', active);
  }
  $('placeToolbar').hidden = tab === 'guide';
+ $('placeToolbar').classList.toggle('map-toolbar', tab === 'map');
+ filters.hidden = tab === 'map';
  $('zoneBar').hidden = tab === 'guide' || !activeZone;
 }
 
@@ -416,7 +482,7 @@ function readRoute() {
   term = '';
   search.value = '';
   results.replaceChildren();
-  category = filters.value = 'all';
+  categories.clear();
   selected = focusedLandmark = undefined;
  }
  if (landmark && tab === 'map') {
@@ -438,7 +504,7 @@ document.querySelector('.skip-link').onclick = event => {
 
 function visible(d) {
  return (!activeZone || keyLentoIds.has(d.id)) &&
-  (category === 'all' || category === d.cat) &&
+  (!categories.size || categories.has(d.cat)) &&
   (!hide || !done.has(d.id)) &&
   (!term || [d.id, d.name, d.full, d.reference, ...d.tags].join(' ').toLocaleLowerCase('es').includes(term));
 }
@@ -463,10 +529,10 @@ const featuredPlaces = ['L266', 'L1', 'L3754'].map(id => byId.get(id)).filter(Bo
 const quickPlaces = $('quickPlaces');
 
 function renderPlaceIndex(shown) {
- const filtered = category !== 'all';
+ const filtered = categories.size > 0;
  const places = filtered || term || activeZone ? shown : featuredPlaces.filter(visible);
  $('indexTitle').textContent = filtered
-  ? labels[category] + ' · ' + formatNumber.format(places.length)
+  ? (categories.size === 1 ? labels[categories.values().next().value] : 'Categorías seleccionadas') + ' · ' + formatNumber.format(places.length)
   : term ? 'Resultados · ' + formatNumber.format(places.length)
    : activeZone ? 'Key Lento · ' + formatNumber.format(places.length) : 'Lugares destacados';
  quickPlaces.innerHTML = places.length ? places.map(place => {
@@ -490,16 +556,51 @@ $('viewDetail').onclick = () => {
  detail.scrollIntoView({block:'nearest'});
 };
 
+function photoPath(place) {
+ return 'assets/poi-photos/' + encodeURIComponent(place.id) + '.jpg';
+}
+
 function renderPlacePhoto(place) {
  const size = photoIndex[place.id];
  if (!size) return '<p class="photo-unavailable">Sin foto del juego para este lugar.</p>';
  const [width, height] = size;
- const path = 'assets/poi-photos/' + encodeURIComponent(place.id) + '.jpg';
- return '<figure class="poi-photo"><a href="' + path + '" target="_blank" rel="noopener" ' +
-  'aria-label="Abrir foto de ' + safe(place.name) + ' en otra pestaña">' +
-  '<img src="' + path + '" width="' + width + '" height="' + height + '" style="--photo-width:' + width + 'px" loading="lazy" decoding="async" ' +
-  'alt="' + safe(place.name) + ' en GTA VI"></a><figcaption>Vista en el juego</figcaption></figure>';
+ const path = photoPath(place);
+ const small = Math.max(width, height) < 320;
+ const preview = small ? '<span>Abrir foto</span>' :
+  '<img src="' + path + '" width="' + width + '" height="' + height +
+  '" style="--photo-width:' + width + 'px" loading="lazy" decoding="async" alt="Foto asociada a ' + safe(place.name) + '">';
+ return '<figure class="poi-photo"><a class="photo-original" href="' + path + '" target="_blank" rel="noopener" ' +
+  'aria-label="Abrir foto asociada a ' + safe(place.name) + '">' + preview + '</a>' +
+  '<figcaption class="photo-meta"><span id="photoCaption">' + (small ? 'Resolución baja · ' + width + ' × ' + height : 'Foto de GTADB') +
+  '</span><button type="button" class="report-photo" id="reportPhoto">Reportar foto</button></figcaption></figure>';
 }
+
+const photoDialog = $('photoReport');
+const photoReason = $('photoReason');
+let reportPlace;
+
+function updatePhotoReportLink() {
+ const atlas = new URL(placeRoute(reportPlace), 'https://juaanjo.github.io/leonida-atlas/');
+ const issue = new URL('https://github.com/Juaanjo/leonida-atlas/issues/new');
+ issue.search = new URLSearchParams({
+  title: 'Foto · ' + reportPlace.id + ' · ' + reportPlace.name,
+  body: 'Lugar: ' + reportPlace.name + ' (' + reportPlace.id + ')' +
+   '\nMotivo: ' + photoReason.value + '\nFicha: ' + atlas.href +
+   '\nFoto: ' + new URL(photoPath(reportPlace), atlas.href).href +
+   '\n\nDetalles o una captura de reemplazo:'
+ }).toString();
+ $('photoReportLink').href = issue.href;
+}
+
+function openPhotoReport(place, reason) {
+ reportPlace = place;
+ photoReason.selectedIndex = reason === 'error' ? 2 : Math.max(...photoIndex[place.id]) < 320 ? 1 : 0;
+ $('photoReportPlace').textContent = place.name + ' · ' + place.id;
+ updatePhotoReportLink();
+ photoDialog.showModal();
+}
+
+photoReason.onchange = updatePhotoReportLink;
 
 function renderDetail() {
  const d = byId.get(selected);
@@ -520,12 +621,14 @@ function renderDetail() {
   (d.reference ? '<p class="muted">Referencia real<br>' + safe(d.reference) + '</p>' : '') +
   '<button type="button" id="toggleDone" class="btn' + (visited ? ' secondary' : '') + '" aria-pressed="' + visited + '">' +
   (visited ? '✓ Visitado · Desmarcar' : 'Marcar como visitado') + '</button>';
+ const reportButton = $('reportPhoto');
+ if (reportButton) reportButton.onclick = () => openPhotoReport(d);
  const photo = $('detail').querySelector('.poi-photo img');
  photo?.addEventListener('error', () => {
-  const message = document.createElement('p');
-  message.className = 'photo-unavailable';
-  message.textContent = 'No se pudo cargar la foto del juego.';
-  photo.closest('figure').replaceWith(message);
+  const caption = photo.closest('figure').querySelector('#photoCaption');
+  photo.parentElement.hidden = true;
+  caption.textContent = 'No se pudo cargar la foto.';
+  reportButton.onclick = () => openPhotoReport(d, 'error');
  }, {once:true});
  $('toggleDone').onclick = () => {
   setVisit(d.id, !visited);
@@ -590,17 +693,18 @@ function render() {
  $('visibleCount').textContent = formatNumber.format(shown.length) + ' lugares';
  renderDetail();
  renderPlaceIndex(shown);
+ updateCategoryOptions();
 
  $('catStats').innerHTML = Object.entries(labels).map(([id, label]) => {
   const places = DATA.filter(d => d.cat === id);
   const visits = places.filter(d => done.has(d.id)).length;
-  return '<button type="button" class="catstat" data-category="' + id + '" aria-pressed="' + (id === category) +
+  return '<button type="button" class="catstat" data-category="' + id + '" aria-pressed="' + categories.has(id) +
    '"><span class="row"><span>' + label + '</span><span class="muted">' + visits + '/' + places.length +
    '</span></span><span class="track" aria-hidden="true"><span class="fill" style="width:' +
    (places.length ? 100 * visits / places.length : 0) + '%"></span></span></button>';
  }).join('');
 
- const listed = category === 'all' && !activeZone ? shown.slice(0, 100) : shown;
+ const listed = !categories.size && !activeZone ? shown.slice(0, 100) : shown;
  $('progressList').innerHTML =
   '<p class="list-summary">' + (listed.length
     ? formatNumber.format(listed.length) + ' de ' + formatNumber.format(shown.length) + ' lugares'
@@ -640,25 +744,61 @@ function showSearchResults() {
  }
 }
 
-function applyCategory(value) {
- category = value;
- filters.value = value;
+function updateCategoryOptions() {
+ const counts = {};
+ for (const place of activeZone ? keyLento : DATA) counts[place.cat] = (counts[place.cat] || 0) + 1;
+ for (const input of categoryOptions.querySelectorAll('input')) {
+  input.checked = categories.has(input.value);
+  const count = counts[input.value] || 0;
+  const option = input.closest('.category-option');
+  option.querySelector('.category-count').textContent = count;
+  input.disabled = count === 0;
+  option.querySelector('button').disabled = count === 0;
+ }
+ $('categorySummary').textContent = categories.size ? 'Categorías · ' + categories.size : 'Categorías · Todas';
+ filters.value = categories.size > 1 ? 'multiple' : categories.values().next().value || 'all';
+}
+
+function refreshCategoryFilter() {
  if (selected && !visible(byId.get(selected))) {
   selected = undefined;
   focusedLandmark = undefined;
+  if (!$('mapView').classList.contains('hidden')) {
+   resetOverview();
+   history.replaceState(null, '', activeZone ? '#mapa&zona=key-lento' : '#mapa');
+  }
  }
  quickPlaces.scrollTop = 0;
  $('progressList').scrollTop = 0;
  render();
- showSearchResults();
+ if (document.activeElement === search) showSearchResults();
+ else results.replaceChildren();
 }
 
+function applyCategory(value) {
+ categories.clear();
+ if (value !== 'all') categories.add(value);
+ refreshCategoryFilter();
+}
+
+categoryOptions.onchange = event => {
+ const input = event.target;
+ if (!input.matches('input[type="checkbox"]')) return;
+ if (input.checked) categories.add(input.value);
+ else categories.delete(input.value);
+ refreshCategoryFilter();
+};
+categoryOptions.onclick = event => {
+ const only = event.target.closest('[data-only]');
+ if (only) applyCategory(only.dataset.only);
+};
+$('clearCategories').onclick = () => applyCategory('all');
 filters.onchange = () => applyCategory(filters.value);
 $('catStats').onclick = event => {
  const button = event.target.closest('button[data-category]');
  if (!button) return;
  const clicked = button.dataset.category;
- applyCategory(category === clicked ? 'all' : clicked);
+ applyCategory(categories.size === 1 && categories.has(clicked) ? 'all' : clicked);
  $('catStats').querySelector('[data-category="' + clicked + '"]').focus({preventScroll:true});
 };
 search.oninput = () => {
