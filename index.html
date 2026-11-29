@@ -192,10 +192,40 @@ footer.wrap {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;c
  .layer-picker {gap:5px}
  #mapLayerSelect {max-width:119px;font-size:13px}
 }
+
+.guide-intro {display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:36px;border-block:1px solid var(--ink);padding:24px 0}
+.guide-intro h2 {font:normal clamp(42px,6vw,82px)/.98 var(--serif);letter-spacing:-.045em;margin:8px 0 13px}
+.guide-intro p {max-width:53ch}
+.guide-intro .btn {display:inline-flex;align-items:center;gap:12px;margin-top:17px;text-decoration:none}
+.guide-intro img {display:block;width:100%;height:auto;border-radius:2px}
+#guideView {padding-top:20px}
+.guide-content {display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:36px;padding:24px 0 12px}
+.guide-content h3 {font:normal 32px/1.1 var(--serif);letter-spacing:-.025em}
+.guide-content h3 + p {margin:8px 0 14px}
+.guide-checklist {list-style:none;padding:0;margin:16px 0 0;border-top:1px solid var(--rule)}
+.guide-stop {display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;padding:14px 0;border-bottom:1px solid var(--rule)}
+.guide-stop a,.guide-places a {font-weight:650}
+.guide-stop p {font-size:14px;margin-top:3px}
+.guide-check {display:grid;place-items:center;width:44px;height:44px;cursor:pointer;background:var(--cream);border:1px solid var(--rule)}
+.guide-check:has(input:checked) {background:var(--blush)}
+.guide-check input {width:18px;height:18px;accent-color:var(--accent)}
+.guide-places {list-style:none;padding:0;margin:0;border-top:1px solid var(--rule);max-height:360px;overflow:auto}
+.guide-places li {border-bottom:1px solid var(--rule)}
+.guide-places a {display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:6px 8px;text-decoration:none}
+.guide-places a:hover {background:var(--hover)}
+.guide-source {font-size:12px;margin-top:12px}
+.zone-bar {display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:0 0 12px;color:var(--muted);font-size:13px}
+.zone-bar strong {color:var(--ink)}
+.zone-bar a {display:inline-flex;align-items:center;min-height:44px;color:var(--accent)}
+@media(max-width:720px) {
+ .guide-intro,.guide-content {grid-template-columns:minmax(0,1fr);gap:22px}
+ .guide-intro {padding:17px 0}
+ .guide-content {padding-top:18px}
+}
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main">Saltar al mapa y filtros</a>
+<a class="skip-link" href="#main">Saltar al contenido</a>
 <header class="masthead">
  <div class="wrap">
   <div class="brand">
@@ -204,12 +234,13 @@ footer.wrap {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;c
   </div>
   <nav class="tabs" aria-label="Vistas">
    <button id="mapTab" class="active" aria-controls="mapView" aria-pressed="true" type="button">Mapa</button>
+   <button id="guideTab" aria-controls="guideView" aria-pressed="false" type="button">Guías</button>
    <button id="progressTab" aria-controls="progressView" aria-pressed="false" type="button">Mi progreso</button>
   </nav>
  </div>
 </header>
 <main id="main" class="wrap" tabindex="-1">
- <div class="toolbar" aria-label="Buscar y filtrar lugares">
+ <div class="toolbar" id="placeToolbar" aria-label="Buscar y filtrar lugares">
   <div class="search-field">
    <span aria-hidden="true"></span>
    <input id="search" type="search" placeholder="Buscar por nombre o zona" aria-label="Buscar lugares" autocomplete="off">
@@ -217,6 +248,11 @@ footer.wrap {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;c
   </div>
   <select id="filters" aria-label="Categoría de lugares"></select>
   <label class="check"><input id="hideDone" type="checkbox"> Ocultar visitados</label>
+ </div>
+ <div id="zoneBar" class="zone-bar" hidden>
+  <strong>Zona · Key Lento</strong>
+  <a href="#guia=key-lento">Ver guía</a>
+  <a href="#mapa" id="clearZone">Ver toda Leonida</a>
  </div>
  <section id="mapView" aria-label="Mapa de Leonida">
   <div class="map-source" hidden>
@@ -256,6 +292,31 @@ footer.wrap {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;c
    </aside>
   </div>
  </section>
+ <section id="guideView" class="hidden" aria-labelledby="guideTitle">
+  <div class="guide-intro">
+   <div>
+    <p class="kicker">Leonida Keys</p>
+    <h2 id="guideTitle" tabindex="-1">Key Lento</h2>
+    <p>En los Keys, Brian deja a Jason vivir en una de sus propiedades a cambio de que le eche una mano. Puedes reconocer la casa y el taller náutico de Brian en esta ruta.</p>
+    <a class="btn" href="#mapa&zona=key-lento">Explorar Key Lento en el mapa <span aria-hidden="true">↗</span></a>
+   </div>
+   <img src="assets/poi-photos/L266.jpg" width="960" height="432" loading="lazy" decoding="async" alt="La casa elevada de Jason en Key Lento">
+  </div>
+  <div class="guide-content">
+   <section aria-labelledby="guideRouteTitle">
+    <h3 id="guideRouteTitle">Ruta de Jason y Brian</h3>
+    <p class="muted">Cinco paradas para reconocer la zona y registrar tus visitas.</p>
+    <strong id="guideProgress" role="status"></strong>
+    <ol id="guideChecklist" class="guide-checklist"></ol>
+   </section>
+   <section aria-labelledby="guidePlacesTitle">
+    <h3 id="guidePlacesTitle">Lugares de Key Lento</h3>
+    <p id="guideCoverage" class="muted"></p>
+    <ul id="guidePlaces" class="guide-places"></ul>
+    <p class="guide-source muted"><a href="https://www.rockstargames.com/VI/only-in-leonida/leonida-keys" target="_blank" rel="noopener">Contexto oficial de Rockstar Games</a> · <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">Ubicaciones y foto de GTADB</a></p>
+   </section>
+  </div>
+ </section>
  <section id="progressView" class="hidden" aria-labelledby="progressTitle">
   <div class="progress-title">
    <div><h2 id="progressTitle">Mi progreso</h2><p class="muted">Tus visitas se guardan en este navegador.</p></div>
@@ -283,7 +344,7 @@ footer.wrap {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;c
   </div>
  </section>
 </main>
-<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas</span><span>Leonida Atlas v0.10.5</span></footer>
+<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas</span><span>Leonida Atlas v0.11.0</span></footer>
 <script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script>
 (() => {
 'use strict';
@@ -313,20 +374,71 @@ filters.innerHTML = '<option value="all">Todas las categorías</option>' +
 const search = $('search');
 const results = $('searchResults');
 
+let activeZone = false;
+const isInKeyLento = place => place.area.split(', ').includes('Key Lento');
+const keyLento = DATA.filter(place => isInKeyLento(place) && projectLandmark(place));
+const keyLentoIds = new Set(keyLento.map(place => place.id));
+
 function show(tab) {
- const mapActive = tab === 'map';
- $('mapView').classList.toggle('hidden', !mapActive);
- $('progressView').classList.toggle('hidden', mapActive);
- $('mapTab').classList.toggle('active', mapActive);
- $('progressTab').classList.toggle('active', !mapActive);
- $('mapTab').setAttribute('aria-pressed', mapActive);
- $('progressTab').setAttribute('aria-pressed', !mapActive);
+ for (const name of ['map', 'guide', 'progress']) {
+  const active = name === tab;
+  $(name + 'View').classList.toggle('hidden', !active);
+  $(name + 'Tab').classList.toggle('active', active);
+  $(name + 'Tab').setAttribute('aria-pressed', active);
+ }
+ $('placeToolbar').hidden = tab === 'guide';
+ $('zoneBar').hidden = tab === 'guide' || !activeZone;
 }
-$('mapTab').onclick = () => {show('map'); resizeMap(); apply();};
-$('progressTab').onclick = () => show('progress');
+
+$('mapTab').onclick = () => openRoute(activeZone ? '#mapa&zona=key-lento' : '#mapa');
+$('guideTab').onclick = () => openRoute('#guia=key-lento');
+$('progressTab').onclick = () => openRoute(activeZone ? '#progreso&zona=key-lento' : '#progreso');
+
+function openRoute(hash) {
+ if (location.hash === hash) readRoute();
+ else location.hash = hash;
+}
+
+function readRoute() {
+ const route = new URLSearchParams(location.hash.slice(1));
+ const landmark = byId.get(route.get('lugar'));
+ const wasScoped = activeZone;
+ activeZone = route.get('zona') === 'key-lento' && (!landmark || keyLentoIds.has(landmark.id));
+ const tab = route.get('guia') === 'key-lento' ? 'guide' : route.has('progreso') ? 'progress' : 'map';
+ show(tab);
+ if (tab === 'guide') {
+  renderGuide();
+  $('guideTitle').focus({preventScroll:true});
+  window.scrollTo(0, 0);
+  return;
+ }
+ if (wasScoped !== activeZone || landmark) {
+  term = '';
+  search.value = '';
+  results.replaceChildren();
+  category = filters.value = 'all';
+  selected = focusedLandmark = undefined;
+ }
+ if (landmark && tab === 'map') {
+  selectLandmark(landmark);
+  return;
+ }
+ if (tab === 'map') {
+  if (!lastViewport || wasScoped !== activeZone || activeZone) resetOverview();
+  else {resizeMap(); apply(false);}
+ }
+ render();
+}
+
+window.addEventListener('hashchange', readRoute);
+document.querySelector('.skip-link').onclick = event => {
+ event.preventDefault();
+ $('main').focus();
+};
 
 function visible(d) {
- return (category === 'all' || category === d.cat) &&
+ return (!activeZone || keyLentoIds.has(d.id)) &&
+  (category === 'all' || category === d.cat) &&
   (!hide || !done.has(d.id)) &&
   (!term || [d.id, d.name, d.full, d.reference, ...d.tags].join(' ').toLocaleLowerCase('es').includes(term));
 }
@@ -352,10 +464,11 @@ const quickPlaces = $('quickPlaces');
 
 function renderPlaceIndex(shown) {
  const filtered = category !== 'all';
- const places = filtered || term ? shown : featuredPlaces.filter(visible);
+ const places = filtered || term || activeZone ? shown : featuredPlaces.filter(visible);
  $('indexTitle').textContent = filtered
   ? labels[category] + ' · ' + formatNumber.format(places.length)
-  : term ? 'Resultados · ' + formatNumber.format(places.length) : 'Lugares destacados';
+  : term ? 'Resultados · ' + formatNumber.format(places.length)
+   : activeZone ? 'Key Lento · ' + formatNumber.format(places.length) : 'Lugares destacados';
  quickPlaces.innerHTML = places.length ? places.map(place => {
   const area = areaOf(place);
   return '<button type="button" class="index-link" data-id="' + safe(place.id) +
@@ -415,13 +528,53 @@ function renderDetail() {
   photo.closest('figure').replaceWith(message);
  }, {once:true});
  $('toggleDone').onclick = () => {
-  if (visited) done.delete(d.id);
-  else done.add(d.id);
-  save();
+  setVisit(d.id, !visited);
   render();
   $('toggleDone').focus({preventScroll:true});
  };
 }
+
+function setVisit(id, visited) {
+ if (visited) done.add(id);
+ else done.delete(id);
+ save();
+}
+
+const keyLentoRoute = [
+ ['L266', 'Reconoce la casa elevada de Jason. La ficha incluye una captura del exterior.'],
+ ['L326', 'Ubica el negocio náutico de Brian y su acceso al agua.'],
+ ['L328', 'Distingue el club náutico del taller de Brian antes de seguir por la costa.'],
+ ['L325', 'Busca el bar The Rusty Anchor al norte de la casa de Jason.'],
+ ['L341', 'Termina en el supermercado 24/7 de Key Lento.']
+].map(([id, tip]) => ({place:byId.get(id), tip})).filter(({place}) => place && keyLentoIds.has(place.id));
+
+function placeRoute(place) {
+ return '#lugar=' + encodeURIComponent(place.id) + (keyLentoIds.has(place.id) ? '&zona=key-lento' : '');
+}
+
+function renderGuide() {
+ const named = keyLento.filter(place => !place.unnamed && !/^["?]/.test(place.name) && !place.name.endsWith('?'));
+ const visited = keyLentoRoute.filter(({place}) => done.has(place.id)).length;
+ $('guideProgress').textContent = visited + ' de ' + keyLentoRoute.length + ' paradas visitadas';
+ $('guideChecklist').innerHTML = keyLentoRoute.map(({place, tip}) =>
+  '<li class="guide-stop"><label class="guide-check"><input type="checkbox" value="' + safe(place.id) +
+  '" aria-label="Visitado: ' + safe(place.name) + '"' + (done.has(place.id) ? ' checked' : '') +
+  '></label><div><a href="' + placeRoute(place) + '">' + safe(place.name) +
+  '</a><p class="muted">' + safe(tip) + '</p></div></li>'
+ ).join('');
+ $('guideCoverage').textContent = named.length + ' lugares con nombre en este índice. El mapa de la zona reúne ' +
+  keyLento.length + ' puntos de GTADB.';
+ $('guidePlaces').innerHTML = named.map(place => '<li><a href="' + placeRoute(place) + '"><span>' +
+  safe(place.name) + '</span><small class="muted">' + safe(place.id) + '</small></a></li>').join('');
+}
+
+$('guideChecklist').onchange = event => {
+ const checkbox = event.target;
+ if (!checkbox.matches('input[type="checkbox"]')) return;
+ setVisit(checkbox.value, checkbox.checked);
+ const visited = keyLentoRoute.filter(({place}) => done.has(place.id)).length;
+ $('guideProgress').textContent = visited + ' de ' + keyLentoRoute.length + ' paradas visitadas';
+};
 
 const formatNumber = new Intl.NumberFormat('es-ES');
 function render() {
@@ -447,7 +600,7 @@ function render() {
    (places.length ? 100 * visits / places.length : 0) + '%"></span></span></button>';
  }).join('');
 
- const listed = category === 'all' ? shown.slice(0, 100) : shown;
+ const listed = category === 'all' && !activeZone ? shown.slice(0, 100) : shown;
  $('progressList').innerHTML =
   '<p class="list-summary">' + (listed.length
     ? formatNumber.format(listed.length) + ' de ' + formatNumber.format(shown.length) + ' lugares'
@@ -687,6 +840,20 @@ function resizeMap() {
 }
 
 function resetOverview() {
+ if (activeZone && keyLento.length) {
+  const positions = keyLento.map(projectLandmark);
+  const us = positions.map(point => point.u), vs = positions.map(point => point.v);
+  const left = Math.min(...us), right = Math.max(...us);
+  const top = Math.min(...vs), bottom = Math.max(...vs);
+  const {w, h, side} = bounds();
+  if (!side) return;
+  scale = Math.min(maxScale, .8 * 1024 * Math.min(w / (right - left), h / (bottom - top)) / side);
+  const {unit} = bounds();
+  tx = w / 2 - (left + right) / 2 * unit;
+  ty = h / 2 - (top + bottom) / 2 * unit;
+  apply();
+  return;
+ }
  scale = 1.45;
  const {w, h, unit} = bounds();
  tx = w / 2 - 409 * unit;
@@ -720,6 +887,8 @@ function selectLandmark(landmark) {
  selected = landmark.id;
  focusedLandmark = landmark.id;
  show('map');
+ const hash = '#lugar=' + encodeURIComponent(landmark.id) + (activeZone ? '&zona=key-lento' : '');
+ if (location.hash !== hash) history.replaceState(null, '', hash);
  const position = projectLandmark(landmark);
  if (position) {
   scale = maxScale;
@@ -795,8 +964,7 @@ function refreshMarkers() {
  markerLayer.appendChild(markers);
 }
 
-resetOverview();
-render();
+readRoute();
 })();
 </script>
 </body></html>
