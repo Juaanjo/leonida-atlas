@@ -260,6 +260,16 @@ footer.wrap {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;c
  #placeToolbar.map-toolbar {grid-template-columns:minmax(0,1fr)}
  .category-option,.category-option label,.category-option button {min-height:44px}
 }
+.guide-objectives {border-top:1px solid var(--rule);padding-top:20px;margin-top:16px}
+.guide-objectives h3 {font:normal 32px/1.1 var(--serif);margin-bottom:6px}
+.guide-objective-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px;margin-top:16px}
+.guide-objective-grid h4 {margin:0;font-size:17px;display:flex;align-items:center;gap:8px}
+.guide-objective-grid .guide-stop {align-items:center}
+.guide-objective-grid .guide-stop p {margin-top:0}
+.guide-objective-grid .guide-checklist {margin-top:6px}
+.guide-layer-link {display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-size:13px}
+.objective-source {border-top:1px solid var(--rule);padding-top:9px;font-size:13px}
+@media(max-width:720px) {.guide-objective-grid {grid-template-columns:minmax(0,1fr);gap:22px}}
 </style>
 </head>
 <body>
@@ -359,6 +369,11 @@ footer.wrap {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;c
     <p class="guide-source muted"><a href="https://www.rockstargames.com/VI/only-in-leonida/leonida-keys" target="_blank" rel="noopener">Contexto oficial de Rockstar Games</a> · <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">Ubicaciones y foto de GTADB</a></p>
    </section>
   </div>
+  <section id="guideObjectives" class="guide-objectives" aria-labelledby="guideObjectivesTitle">
+   <h3 id="guideObjectivesTitle">Objetivos de Key Lento</h3>
+   <p class="muted">Ubicaciones de la comunidad. Marca cada punto cuando lo compruebes en tu partida.</p>
+   <div id="guideObjectiveLists" class="guide-objective-grid"></div>
+  </section>
  </section>
  <section id="progressView" class="hidden" aria-labelledby="progressTitle">
   <div class="progress-title">
@@ -404,8 +419,8 @@ footer.wrap {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;c
   <form method="dialog"><button class="btn secondary" type="submit">Cerrar</button></form>
  </div>
 </dialog>
-<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas</span><span>Leonida Atlas v0.11.2</span></footer>
-<script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script>
+<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos adaptados de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0</span><span>Leonida Atlas v0.11.3</span></footer>
+<script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script src="assets/key-lento-objectives.js"></script><script>
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
@@ -417,14 +432,21 @@ const placeTypes = {
 };
 
 // The category and area provide a description for points without a proper name.
-const DATA = (window.LEONIDA_LANDMARKS || []).map(([id, name, cat, wx, wy, full, reference, tags]) => {
+const landmarks = (window.LEONIDA_LANDMARKS || []).map(([id, name, cat, wx, wy, full, reference, tags]) => {
  const unnamed = name === 'Ubicación ' + id;
  const area = full?.split(', ').slice(1).join(', ') || '';
  const type = placeTypes[cat] || 'Lugar';
  const description = area ? type + ' en ' + area.split(', ')[0] : type + ' sin identificar';
  return {id, name: unnamed ? description : name, cat, wx, wy, full, reference, tags, unnamed, area};
 });
-const labels={"residential":"Residencial","retail":"Comercios","transportation":"Transporte","natural":"Naturaleza","industrial":"Industrial","hotel":"Hoteles","leisure":"Ocio","government":"Gobierno","events":"Eventos","utilities":"Servicios","restaurant":"Restaurantes","public":"Espacios públicos","landmark":"Lugares destacados","enterable":"Interiores accesibles","other":"Otros"};
+// Open GTA 6 Map uses the same grid as Atlas, with coordinates in z=0 pixels.
+const objectives = (window.LEONIDA_KEY_LENTO_OBJECTIVES || []).map(row => ({
+ id: row.id, name: row.name, cat: row.category, area: row.area, full: row.name + ', ' + row.area,
+ wx: row.x * 32 - 16384, wy: 16384 - row.y * 32, tags: [], note: row.note, community: true
+}));
+const DATA = [...landmarks, ...objectives];
+const objectiveLabels = {safe:'Cajas fuertes', charger:'Cargadores eléctricos'};
+const labels={"residential":"Residencial","retail":"Comercios","transportation":"Transporte","natural":"Naturaleza","industrial":"Industrial","hotel":"Hoteles","leisure":"Ocio","government":"Gobierno","events":"Eventos","utilities":"Servicios","restaurant":"Restaurantes","public":"Espacios públicos","landmark":"Lugares destacados","enterable":"Interiores accesibles","other":"Otros", ...objectiveLabels};
 // A single set of symbols for point markers and category controls.
 const categoryPaths = {
  residential: 'M2.5 9 10 2.5 17.5 9M4.5 7.5V17h4v-4.5h3V17h4V7.5',
@@ -441,6 +463,8 @@ const categoryPaths = {
  public: 'M3 12h14v2H3zm2-2V7h10v3M5 14v3m10-3v3',
  landmark: 'm10 3 2 4.5 5 .5-3.8 3.3 1.1 4.9L10 13.7l-4.3 2.5 1.1-4.9L3 8l5-.5L10 3Z',
  enterable: 'M3 6h3V3h10v14H6v-3m-3-4h7m-2-2 2 2-2 2',
+ safe: 'M3 4h14v12H3zM6 16v2m8-2v2M12 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0Zm2 0h1',
+ charger: 'M7 3v5m6-5v5M5 8h10v1a5 5 0 0 1-10 0V8Zm5 6v4',
  other: 'M16 8c0 4.5-6 9-6 9s-6-4.5-6-9a6 6 0 1 1 12 0Zm-4 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z'
 };
 
@@ -497,6 +521,7 @@ function openRoute(hash) {
 function readRoute() {
  const route = new URLSearchParams(location.hash.slice(1));
  const landmark = byId.get(route.get('lugar'));
+ const requestedCategory = route.get('categoria');
  const wasScoped = activeZone;
  activeZone = route.get('zona') === 'key-lento' && (!landmark || keyLentoIds.has(landmark.id));
  const tab = route.get('guia') === 'key-lento' ? 'guide' : route.has('progreso') ? 'progress' : 'map';
@@ -507,13 +532,14 @@ function readRoute() {
   window.scrollTo(0, 0);
   return;
  }
- if (wasScoped !== activeZone || landmark) {
+ if (wasScoped !== activeZone || landmark || Object.hasOwn(labels, requestedCategory)) {
   term = '';
   search.value = '';
   results.replaceChildren();
   categories.clear();
   selected = focusedLandmark = undefined;
  }
+ if (Object.hasOwn(labels, requestedCategory)) categories.add(requestedCategory);
  if (landmark && tab === 'map') {
   selectLandmark(landmark);
   return;
@@ -539,9 +565,9 @@ function visible(d) {
 }
 
 function matchingPlaces() {
- const exactId = /^l\d+$/.test(term) ? term.toUpperCase() : null;
+ const exactId = byId.get(term) || byId.get(term.toUpperCase());
  return DATA.filter(visible).sort((a, b) =>
-  Number(b.id === exactId) - Number(a.id === exactId) || Number(a.unnamed) - Number(b.unnamed)
+  Number(b === exactId) - Number(a === exactId) || Number(a.unnamed) - Number(b.unnamed)
  );
 }
 
@@ -646,7 +672,7 @@ function renderDetail() {
   '<h2>' + safe(d.name) + '</h2>' +
   (d.unnamed ? '<p class="muted">Nombre sin identificar' + (area ? ' · ' + safe(area) : '') + '</p>'
    : area ? '<p class="muted">' + safe(area) + '</p>' : '') +
-  renderPlacePhoto(d) +
+  (d.community ? renderObjectiveDetail(d) : renderPlacePhoto(d)) +
   (d.reference ? '<p class="muted">Referencia real<br>' + safe(d.reference) + '</p>' : '') +
   '<button type="button" id="toggleDone" class="btn' + (visited ? ' secondary' : '') + '" aria-pressed="' + visited + '">' +
   (visited ? '✓ Visitado · Desmarcar' : 'Marcar como visitado') + '</button>';
@@ -664,6 +690,13 @@ function renderDetail() {
   render();
   $('toggleDone').focus({preventScroll:true});
  };
+}
+
+function renderObjectiveDetail(place) {
+ const source = 'https://fbritoferreira.github.io/gta6/?id=' + encodeURIComponent(place.id);
+ return (place.note ? '<p>' + safe(place.note) + '</p>' : '') +
+  '<p class="muted objective-source">Ubicación comunitaria · ' +
+  '<a href="' + source + '" target="_blank" rel="noopener">Ver punto en Open GTA 6 Map</a></p>';
 }
 
 function setVisit(id, visited) {
@@ -685,7 +718,7 @@ function placeRoute(place) {
 }
 
 function renderGuide() {
- const named = keyLento.filter(place => !place.unnamed && !/^["?]/.test(place.name) && !place.name.endsWith('?'));
+ const named = keyLento.filter(place => !place.community && !place.unnamed && !/^["?]/.test(place.name) && !place.name.endsWith('?'));
  const visited = keyLentoRoute.filter(({place}) => done.has(place.id)).length;
  $('guideProgress').textContent = visited + ' de ' + keyLentoRoute.length + ' paradas visitadas';
  $('guideChecklist').innerHTML = keyLentoRoute.map(({place, tip}) =>
@@ -695,9 +728,10 @@ function renderGuide() {
   '</a><p class="muted">' + safe(tip) + '</p></div></li>'
  ).join('');
  $('guideCoverage').textContent = named.length + ' lugares con nombre en este índice. El mapa de la zona reúne ' +
-  keyLento.length + ' puntos de GTADB.';
+  keyLento.filter(place => !place.community).length + ' puntos de GTADB.';
  $('guidePlaces').innerHTML = named.map(place => '<li><a href="' + placeRoute(place) + '"><span>' +
   safe(place.name) + '</span><small class="muted">' + safe(place.id) + '</small></a></li>').join('');
+ renderGuideObjectives();
 }
 
 $('guideChecklist').onchange = event => {
@@ -706,6 +740,35 @@ $('guideChecklist').onchange = event => {
  setVisit(checkbox.value, checkbox.checked);
  const visited = keyLentoRoute.filter(({place}) => done.has(place.id)).length;
  $('guideProgress').textContent = visited + ' de ' + keyLentoRoute.length + ' paradas visitadas';
+};
+
+function renderGuideObjectives() {
+ const items = objectives.filter(place => keyLentoIds.has(place.id));
+ $('guideObjectives').hidden = !items.length;
+ $('guideObjectiveLists').innerHTML = Object.entries(objectiveLabels).map(([category, label]) => {
+  const places = items.filter(place => place.cat === category);
+  if (!places.length) return '';
+  const visited = places.filter(place => done.has(place.id)).length;
+  return '<section><h4>' + categoryIcon(category) + safe(label) + '</h4>' +
+   '<p class="muted" data-objective-count="' + category + '" role="status">' + visited + ' de ' + places.length + ' visitados</p>' +
+   '<a class="guide-layer-link" href="#mapa&zona=key-lento&categoria=' + category + '">Ver en el mapa ↗</a>' +
+   '<ul class="guide-checklist">' + places.map(place =>
+    '<li class="guide-stop"><label class="guide-check"><input type="checkbox" value="' + safe(place.id) +
+    '" aria-label="Visitado: ' + safe(place.name) + '"' + (done.has(place.id) ? ' checked' : '') +
+    '></label><a href="' + placeRoute(place) + '">' + safe(place.name) + '</a></li>'
+   ).join('') + '</ul></section>';
+ }).join('');
+}
+
+$('guideObjectiveLists').onchange = event => {
+ const checkbox = event.target;
+ if (!checkbox.matches('input[type="checkbox"]')) return;
+ const place = byId.get(checkbox.value);
+ setVisit(place.id, checkbox.checked);
+ const places = objectives.filter(item => item.cat === place.cat && keyLentoIds.has(item.id));
+ const visited = places.filter(item => done.has(item.id)).length;
+ $('guideObjectiveLists').querySelector('[data-objective-count="' + place.cat + '"]').textContent =
+  visited + ' de ' + places.length + ' visitados';
 };
 
 const formatNumber = new Intl.NumberFormat('es-ES');
