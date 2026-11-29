@@ -283,9 +283,26 @@ footer.wrap {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;c
   </div>
  </section>
 </main>
-<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas</span><span>Leonida Atlas v0.10.4</span></footer>
-<script src="assets/landmarks.js?v=092"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script>
-(()=>{'use strict';const $=id=>document.getElementById(id),DATA=(window.LEONIDA_LANDMARKS||[]).map(v=>({id:v[0],name:v[1],cat:v[2],wx:v[3],wy:v[4],full:v[5],reference:v[6],tags:v[7]}));
+<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas</span><span>Leonida Atlas v0.10.5</span></footer>
+<script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const placeTypes = {
+ residential:'Residencia', retail:'Comercio', transportation:'Punto de transporte', natural:'Lugar natural',
+ industrial:'Instalación industrial', hotel:'Hotel', leisure:'Lugar de ocio', government:'Edificio público',
+ events:'Lugar de eventos', utilities:'Servicio', restaurant:'Restaurante', public:'Espacio público',
+ landmark:'Lugar de interés', enterable:'Interior accesible'
+};
+
+// The category and area provide a description for points without a proper name.
+const DATA = (window.LEONIDA_LANDMARKS || []).map(([id, name, cat, wx, wy, full, reference, tags]) => {
+ const unnamed = name === 'Ubicación ' + id;
+ const area = full?.split(', ').slice(1).join(', ') || '';
+ const type = placeTypes[cat] || 'Lugar';
+ const description = area ? type + ' en ' + area.split(', ')[0] : type + ' sin identificar';
+ return {id, name: unnamed ? description : name, cat, wx, wy, full, reference, tags, unnamed, area};
+});
 const labels={"residential":"Residencial","retail":"Comercios","transportation":"Transporte","natural":"Naturaleza","industrial":"Industrial","hotel":"Hoteles","leisure":"Ocio","government":"Gobierno","events":"Eventos","utilities":"Servicios","restaurant":"Restaurantes","public":"Espacios públicos","landmark":"Lugares destacados","enterable":"Interiores accesibles","other":"Otros"};
 const KEY='leonida-v09-landmarks-progress';let done;try{done=new Set(JSON.parse(localStorage.getItem(KEY)||'[]').filter(id=>DATA.some(d=>d.id===id)))}catch(e){done=new Set()}
 let selected,category='all',term='',hide=false;const byId=new Map(DATA.map(d=>[d.id,d]));const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...done]));$('storageStatus').textContent='Progreso guardado en este navegador.'}catch(e){$('storageStatus').textContent='Almacenamiento no disponible; exporta tu progreso.'}};
@@ -311,7 +328,14 @@ $('progressTab').onclick = () => show('progress');
 function visible(d) {
  return (category === 'all' || category === d.cat) &&
   (!hide || !done.has(d.id)) &&
-  (!term || [d.name, d.full, d.reference, ...d.tags].join(' ').toLocaleLowerCase('es').includes(term));
+  (!term || [d.id, d.name, d.full, d.reference, ...d.tags].join(' ').toLocaleLowerCase('es').includes(term));
+}
+
+function matchingPlaces() {
+ const exactId = /^l\d+$/.test(term) ? term.toUpperCase() : null;
+ return DATA.filter(visible).sort((a, b) =>
+  Number(b.id === exactId) - Number(a.id === exactId) || Number(a.unnamed) - Number(b.unnamed)
+ );
 }
 
 function safe(t) {
@@ -319,6 +343,7 @@ function safe(t) {
 }
 
 function areaOf(d) {
+ if (d.unnamed) return d.area;
  return d.full?.startsWith(d.name + ', ') ? d.full.slice(d.name.length + 2) : d.full === d.name ? '' : d.full;
 }
 
@@ -335,7 +360,8 @@ function renderPlaceIndex(shown) {
   const area = areaOf(place);
   return '<button type="button" class="index-link" data-id="' + safe(place.id) +
    '" aria-current="' + (selected === place.id) + '"><span>' + safe(place.name) +
-   (area ? '<small>' + safe(area) + '</small>' : '') +
+   (place.unnamed ? '<small>Sin nombre · ' + safe(place.id) + '</small>'
+    : area ? '<small>' + safe(area) + '</small>' : '') +
    '</span><span class="index-arrow" aria-hidden="true">↗</span></button>';
  }).join('') : '<p class="index-empty">No hay lugares para estos filtros.</p>';
 }
@@ -375,7 +401,8 @@ function renderDetail() {
  $('detail').innerHTML =
   '<p class="place-id">' + safe(d.id) + ' · ' + safe(labels[d.cat] || labels.other) + '</p>' +
   '<h2>' + safe(d.name) + '</h2>' +
-  (area ? '<p class="muted">' + safe(area) + '</p>' : '') +
+  (d.unnamed ? '<p class="muted">Nombre sin identificar' + (area ? ' · ' + safe(area) : '') + '</p>'
+   : area ? '<p class="muted">' + safe(area) + '</p>' : '') +
   renderPlacePhoto(d) +
   (d.reference ? '<p class="muted">Referencia real<br>' + safe(d.reference) + '</p>' : '') +
   '<button type="button" id="toggleDone" class="btn' + (visited ? ' secondary' : '') + '" aria-pressed="' + visited + '">' +
@@ -399,7 +426,7 @@ function renderDetail() {
 const formatNumber = new Intl.NumberFormat('es-ES');
 function render() {
  refreshMarkers();
- const shown = DATA.filter(visible);
+ const shown = matchingPlaces();
  const pct = DATA.length ? Math.round(done.size / DATA.length * 100) : 0;
  const fraction = formatNumber.format(done.size) + '/' + formatNumber.format(DATA.length);
  $('pct').textContent = pct + '%';
@@ -438,7 +465,7 @@ $('progressList').onclick = event => {
 function showSearchResults() {
  results.replaceChildren();
  if (!term) return;
- const matches = DATA.filter(visible).slice(0, 25);
+ const matches = matchingPlaces().slice(0, 25);
  if (!matches.length) {
   results.innerHTML = '<p class="empty-results" role="status">No hay lugares con esa búsqueda.</p>';
   return;
