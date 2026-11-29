@@ -472,8 +472,8 @@ footer.wrap {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;c
   <form method="dialog"><button class="btn secondary" type="submit">Cerrar</button></form>
  </div>
 </dialog>
-<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos adaptados de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0</span><span>Leonida Atlas v0.11.5</span></footer>
-<script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script src="assets/key-lento-objectives.js?v=0115"></script><script>
+<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos adaptados de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0</span><span>Leonida Atlas v0.11.6</span></footer>
+<script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script src="assets/community-objectives.js?v=0116"></script><script>
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
@@ -493,9 +493,11 @@ const landmarks = (window.LEONIDA_LANDMARKS || []).map(([id, name, cat, wx, wy, 
  return {id, name: unnamed ? description : name, cat, wx, wy, full, reference, tags, unnamed, area};
 });
 // Open GTA 6 Map uses the same grid as Atlas, with coordinates in z=0 pixels.
-const objectives = (window.LEONIDA_KEY_LENTO_OBJECTIVES || []).map(row => ({
- id: row.id, name: row.name, cat: row.category, area: row.area, full: row.name + ', ' + row.area,
- wx: row.x * 32 - 16384, wy: 16384 - row.y * 32, tags: [], note: row.note, screenshot: row.screenshot, community: true
+const objectives = (window.LEONIDA_COMMUNITY_OBJECTIVES || []).map(row => ({
+ id: row.id, name: row.name, cat: row.category, area: row.area || '',
+ full: row.area ? row.name + ', ' + row.area : row.name,
+ wx: row.x * 32 - 16384, wy: 16384 - row.y * 32, tags: [],
+ note: row.note, sourceNote: row.sourceNote, screenshot: row.screenshot, community: true
 }));
 const DATA = [...landmarks, ...objectives];
 const objectiveLabels = {
@@ -785,6 +787,7 @@ function renderDetail() {
 function renderObjectiveDetail(place) {
  const source = 'https://fbritoferreira.github.io/gta6/?id=' + encodeURIComponent(place.id);
  return (place.note ? '<p>' + safe(place.note) + '</p>' : '') +
+  (place.sourceNote ? '<p class="muted">Nota de la comunidad (original)<br>' + safe(place.sourceNote) + '</p>' : '') +
   '<p class="muted objective-source">Ubicación comunitaria · ' +
   '<a href="' + source + '" target="_blank" rel="noopener">Ver punto en Open GTA 6 Map</a></p>';
 }
