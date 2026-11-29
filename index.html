@@ -472,8 +472,8 @@ footer.wrap {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;c
   <form method="dialog"><button class="btn secondary" type="submit">Cerrar</button></form>
  </div>
 </dialog>
-<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos adaptados de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0</span><span>Leonida Atlas v0.11.4</span></footer>
-<script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script src="assets/key-lento-objectives.js"></script><script>
+<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos adaptados de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0</span><span>Leonida Atlas v0.11.5</span></footer>
+<script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script src="assets/key-lento-objectives.js?v=0115"></script><script>
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
@@ -498,7 +498,10 @@ const objectives = (window.LEONIDA_KEY_LENTO_OBJECTIVES || []).map(row => ({
  wx: row.x * 32 - 16384, wy: 16384 - row.y * 32, tags: [], note: row.note, screenshot: row.screenshot, community: true
 }));
 const DATA = [...landmarks, ...objectives];
-const objectiveLabels = {safe:'Cajas fuertes', charger:'Cargadores eléctricos'};
+const objectiveLabels = {
+ safe:'Cajas fuertes', charger:'Cargadores eléctricos', card:'Cartas coleccionables',
+ magazine:'Revistas y libros', meteorite:'Meteoritos', bottle:'Mensajes en botellas'
+};
 const labels={"residential":"Residencial","retail":"Comercios","transportation":"Transporte","natural":"Naturaleza","industrial":"Industrial","hotel":"Hoteles","leisure":"Ocio","government":"Gobierno","events":"Eventos","utilities":"Servicios","restaurant":"Restaurantes","public":"Espacios públicos","landmark":"Lugares destacados","enterable":"Interiores accesibles","other":"Otros", ...objectiveLabels};
 // A single set of symbols for point markers and category controls.
 const categoryPaths = {
@@ -518,6 +521,10 @@ const categoryPaths = {
  enterable: 'M3 6h3V3h10v14H6v-3m-3-4h7m-2-2 2 2-2 2',
  safe: 'M3 4h14v12H3zM6 16v2m8-2v2M12 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0Zm2 0h1',
  charger: 'M7 3v5m6-5v5M5 8h10v1a5 5 0 0 1-10 0V8Zm5 6v4',
+ card: 'M4 3h9v12H4zM13 5h3v12H7v-2m0-5 1.5-2L10 10l-1.5 2L7 10Z',
+ magazine: 'M10 5C8 3 5 3 2.5 4v11c2.5-1 5.5-1 7.5 1 2-2 5-2 7.5-1V4C15 3 12 3 10 5Zm0 0v11',
+ meteorite: 'm8 8 6-5m-3 7 6-5m-4 7 4-3M4 11l3-2 4 2 1 4-3 3-4-1-2-3 1-3Z',
+ bottle: 'M8 3h4v3H8zM8 6v2l-2 2v6a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-6l-2-2V6m-4 5h4v3H8z',
  other: 'M16 8c0 4.5-6 9-6 9s-6-4.5-6-9a6 6 0 1 1 12 0Zm-4 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z'
 };
 
