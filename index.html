@@ -64,11 +64,11 @@ select {padding:6px 9px;max-width:100%}
 .search-result small,.muted {color:var(--muted)}
 .search-result small {font-size:12px}
 .empty-results {padding:14px}
-.map-layout {display:grid;grid-template-columns:minmax(0,1fr) minmax(255px,27%);border:1px solid var(--ink);background:var(--cream)}
+.map-layout {display:grid;border:1px solid var(--ink);background:var(--cream)}
 .map-column {min-width:0}
 .map-caption {min-height:40px;padding:7px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--dusk);color:var(--cream)}
 .map-caption span:last-child {white-space:nowrap}
-.mapbox {height:clamp(450px,61vh,745px);position:relative;overflow:hidden;background:var(--water);touch-action:none;user-select:none;cursor:grab}
+.mapbox {position:relative;overflow:hidden;background:var(--water);touch-action:none;user-select:none;cursor:grab}
 .mapbox:active {cursor:grabbing}
 #tileCanvas {position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 #map {position:relative;z-index:1;display:block;width:100%;height:100%}
@@ -89,7 +89,6 @@ select {padding:6px 9px;max-width:100%}
 .zoom button:not([aria-disabled="true"]):hover {background:var(--hover)}
 .zoom button[aria-disabled="true"] {color:var(--muted);background:#f2e7e6;cursor:default}
 .zoom svg {width:19px;height:19px}
-#viewDetail {display:none}
 .map-tools {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:7px 13px;border-top:1px solid var(--ink)}
 .layer-picker {display:flex;align-items:center;gap:8px}
 .layer-picker label {font-size:13px;font-weight:650}
@@ -98,7 +97,7 @@ select {padding:6px 9px;max-width:100%}
 .map-legend span:before {content:"";display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:50%;background:var(--accent)}
 .map-legend .legend-visited:before {background:var(--visited)}
 .map-legend .legend-selected:before {background:var(--selected);border:1px solid var(--ink)}
-.field-notes {background:linear-gradient(155deg,#ffe1d2 0%,#ffe8ec 52%,#fff5ed 100%);display:flex;flex-direction:column;min-width:0;border-left:1px solid var(--ink)}
+.field-notes {display:flex;flex-direction:column;min-width:0}
 .detail {padding:22px 20px;overflow-wrap:anywhere}
 .kicker,.category-label,.place-id {color:var(--accent)}
 .detail h2 {margin-top:7px;font:normal clamp(29px,3vw,48px)/.98 var(--serif);letter-spacing:-.045em}
@@ -173,16 +172,10 @@ footer.wrap {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;c
  .search-field {grid-column:1/-1}
  #filters {width:100%;min-width:0}
  .check {font-size:12px}
- .map-layout,.progress-layout {grid-template-columns:minmax(0,1fr)}
- .mapbox {height:clamp(310px,53svh,540px)}
+ .progress-layout {grid-template-columns:minmax(0,1fr)}
  .map-caption {font-size:10px;min-height:34px;padding-inline:9px}
  .map-tools {padding-inline:9px}
- #viewDetail:not([hidden]) {display:grid;position:absolute;bottom:13px;left:13px;z-index:4;
-  place-items:center;background:var(--cream);border:1px solid var(--ink);min-height:44px;
-  padding:0 12px;font-size:13px;font-weight:650;}
- #viewDetail:hover {background:var(--hover)}
  .map-legend .legend-selected {display:none}
- .field-notes {border-left:0;border-top:1px solid var(--ink)}
  .detail {padding:19px 14px}
  .place-index {padding-inline:14px}
  .field-progress {padding:13px 14px}
@@ -226,7 +219,6 @@ footer.wrap {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;c
  .guide-content {padding-top:18px}
 }
 
-.map-layout {grid-template-columns:minmax(166px,15%) minmax(0,1fr) minmax(235px,25%)}
 .map-categories {border-right:1px solid var(--ink);background:var(--dusk);color:var(--cream);min-width:0}
 .map-categories summary {min-height:40px;padding:10px 12px;border-bottom:1px solid #625366;cursor:pointer;font-weight:650}
 .map-categories summary:focus-visible {outline-color:var(--sunset-coral);outline-offset:-4px}
@@ -251,12 +243,10 @@ footer.wrap {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;c
 .report-actions {display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:16px}
 .report-actions .btn {display:inline-flex;align-items:center;text-decoration:none}
 @media(max-width:1120px) {
- .map-layout {grid-template-columns:minmax(0,1fr) minmax(235px,27%)}
  .map-categories {grid-column:1/-1;border-right:0;border-bottom:1px solid var(--ink)}
  .category-options {grid-template-columns:repeat(auto-fit,minmax(175px,1fr));max-height:220px}
 }
 @media(max-width:720px) {
- .map-layout {grid-template-columns:minmax(0,1fr)}
  #placeToolbar.map-toolbar {grid-template-columns:minmax(0,1fr)}
  .category-option,.category-option label,.category-option button {min-height:44px}
 }
@@ -270,6 +260,55 @@ footer.wrap {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;c
 .guide-layer-link {display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-size:13px}
 .objective-source {border-top:1px solid var(--rule);padding-top:9px;font-size:13px}
 @media(max-width:720px) {.guide-objective-grid {grid-template-columns:minmax(0,1fr);gap:22px}}
+.map-page .masthead .wrap {align-items:center;padding-top:0;min-height:69px}
+.map-page .brand {padding-bottom:0}
+.map-page .brand p {display:none}
+.map-page .brand h1 {font-size:clamp(29px,3.4vw,44px);line-height:1.04}
+.map-page .tabs button {min-height:45px}
+.map-page #main {width:min(1920px,100% - 32px)}
+.map-page .toolbar {padding:10px 0}
+.map-page .zone-bar {padding-bottom:4px}
+.map-page .zone-bar a {min-height:36px}
+.map-layout {grid-template-columns:clamp(174px,15vw,218px) minmax(0,1fr)}
+.map-stage {position:relative;isolation:isolate}
+.mapbox {height:clamp(490px,calc(100dvh - 190px),1050px)}
+.map-caption {gap:8px}
+.map-caption-actions {display:flex;align-items:center;gap:12px}
+.map-caption button,.drawer-header button {color:inherit;background:none;border:1px solid currentColor;border-radius:2px;padding:4px 9px;min-height:36px;letter-spacing:normal;text-transform:none;font:650 13px system-ui,sans-serif}
+.map-caption button:hover,.drawer-header button:hover {background:#ffffff18}
+.category-options {max-height:clamp(360px,calc(100dvh - 278px),965px)}
+.field-notes {
+ position:absolute;top:12px;right:12px;z-index:6;width:min(370px,46%);max-height:calc(100% - 24px);
+ border:1px solid #5e425b;border-radius:6px;background:var(--cream);box-shadow:0 10px 28px #24102140;overflow:hidden;
+}
+.drawer-header {display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;background:var(--dusk);color:var(--cream)}
+.drawer-header button[aria-pressed="true"] {background:var(--cream);color:var(--dusk)}
+.drawer-header button:focus-visible,.map-caption button:focus-visible {outline-color:var(--sunset-coral)}
+.drawer-body {min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-color:#b26b88 transparent}
+.drawer-body .detail {padding:17px 15px}
+.drawer-body .detail h2 {font-size:clamp(25px,2.6vw,38px);line-height:1.02}
+.drawer-body .place-index {padding:10px 14px}
+.drawer-body .place-index h2 {border-top:0}
+.drawer-body #quickPlaces {max-height:none;overflow:visible}
+.drawer-body .field-progress {padding:12px 14px}
+.poi-photo img {border-radius:4px}
+.poi-photo .community-photo {width:100%;aspect-ratio:16/9;object-fit:contain;background:var(--dusk)}
+.map-stage:has(.field-notes:not([hidden])) .zoom {right:auto;left:12px}
+@media(max-width:1120px){.map-layout{grid-template-columns:minmax(0,1fr)}.category-options{max-height:210px}}
+@media(max-width:720px){
+ .map-page .masthead .wrap {display:flex;flex-wrap:wrap;gap:0 15px;padding:8px 0 0}
+ .map-page .brand h1 {font-size:32px}
+ .map-page .tabs {gap:12px}
+ .map-page #main {width:calc(100% - 18px)}
+ .map-page #placeToolbar.map-toolbar {display:flex;flex-wrap:wrap}
+ .map-page .search-field {flex:1 0 100%}
+ .map-page .toolbar .check {min-height:32px}
+ .mapbox {height:max(430px,calc(100dvh - 190px))}
+ .field-notes {top:auto;right:6px;bottom:6px;left:6px;width:auto;height:54%}
+ .map-stage:has(.field-notes:not([hidden])) .zoom {bottom:auto;top:10px;right:10px;left:auto}
+ .drawer-body .detail {padding:12px 13px}
+ .map-caption-actions {gap:7px}
+}
 </style>
 </head>
 <body>
@@ -314,35 +353,49 @@ footer.wrap {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;c
     <div id="categoryOptions" class="category-options" role="group" aria-label="Filtrar mapa por categorías"></div>
    </details>
    <div class="map-column">
-    <div class="map-caption"><span id="mapStatus"></span><span id="visibleCount" role="status"></span></div>
-    <div class="mapbox" id="mapbox" role="region" tabindex="-1" aria-label="Cartografía interactiva de Leonida">
-     <canvas id="tileCanvas" aria-hidden="true"></canvas>
-     <svg id="map" viewBox="0 0 1024 1024" aria-hidden="true"><image id="gtadbLayer" x="0" y="0" width="1024" height="1024"/><g id="pins"></g></svg>
-     <div id="realMarkers" aria-label="Marcadores de lugares"></div>
-     <button id="viewDetail" type="button" aria-controls="detail" hidden>Ver ficha ↓</button>
-     <div class="zoom" role="group" aria-label="Controles del mapa">
-      <button id="zoomIn" type="button" aria-label="Acercar" title="Acercar"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h10m-5-5v10"/></svg></button>
-      <button id="zoomOut" type="button" aria-label="Alejar" title="Alejar"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h10"/></svg></button>
-      <button id="resetMap" type="button" aria-label="Restablecer vista" title="Restablecer vista"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V3h4m6 0h4v4m0 6v4h-4m-6 0H3v-4m7-5v4m-2-2h4"/></svg></button>
+    <div class="map-caption"><span id="mapStatus"></span><span class="map-caption-actions">
+     <span id="visibleCount" role="status"></span>
+     <button id="openPlaces" type="button" aria-controls="mapDrawer" aria-expanded="false">Lugares</button>
+    </span></div>
+    <div class="map-stage">
+     <div class="mapbox" id="mapbox" role="region" tabindex="-1" aria-label="Cartografía interactiva de Leonida">
+      <canvas id="tileCanvas" aria-hidden="true"></canvas>
+      <svg id="map" viewBox="0 0 1024 1024" aria-hidden="true"><image id="gtadbLayer" x="0" y="0" width="1024" height="1024"/><g id="pins"></g></svg>
+      <div id="realMarkers" aria-label="Marcadores de lugares"></div>
+      <div class="zoom" role="group" aria-label="Controles del mapa">
+       <button id="zoomIn" type="button" aria-label="Acercar" title="Acercar"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h10m-5-5v10"/></svg></button>
+       <button id="zoomOut" type="button" aria-label="Alejar" title="Alejar"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h10"/></svg></button>
+       <button id="resetMap" type="button" aria-label="Restablecer vista" title="Restablecer vista"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V3h4m6 0h4v4m0 6v4h-4m-6 0H3v-4m7-5v4m-2-2h4"/></svg></button>
+      </div>
      </div>
+    <aside class="field-notes" id="mapDrawer" aria-label="Ficha y lugares" hidden>
+     <div class="drawer-header">
+      <div role="group" aria-label="Contenido del panel">
+       <button id="drawerDetail" type="button" aria-pressed="true" aria-controls="detail">Ficha</button>
+       <button id="drawerList" type="button" aria-pressed="false" aria-controls="placeIndex">Lugares</button>
+      </div>
+      <button id="drawerClose" type="button" aria-label="Cerrar panel">Cerrar</button>
+     </div>
+     <div class="drawer-body" id="drawerBody">
+     <div id="detail" class="detail" tabindex="-1" aria-live="polite"></div>
+     <section id="placeIndex" class="place-index" aria-labelledby="indexTitle">
+      <h2 id="indexTitle" class="kicker">Lugares destacados</h2>
+      <div id="quickPlaces"></div>
+     </section>
+     <div id="drawerProgress" class="field-progress">
+      <div class="row"><span class="kicker">Visitados</span><strong id="pct">0%</strong></div>
+      <span id="fraction" class="muted"></span>
+      <div class="track" aria-hidden="true"><div class="fill" id="fill"></div></div>
+     </div>
+     </div>
+    </aside>
     </div>
     <div class="map-tools">
      <div class="layer-picker"><label for="mapLayerSelect">Capa</label><select id="mapLayerSelect"><option value="day">Day</option><option value="yanis">YANIS v18</option><option value="night">Nocturna</option></select></div>
      <div class="map-legend" aria-label="Leyenda"><span>Lugar</span><span class="legend-visited">Visitado</span><span class="legend-selected" id="selectedLegend" hidden>Seleccionado</span></div>
     </div>
    </div>
-   <aside class="field-notes" aria-label="Lugares y registro">
-    <div id="detail" class="detail" tabindex="-1" aria-live="polite"></div>
-    <section class="place-index" aria-labelledby="indexTitle">
-     <h2 id="indexTitle" class="kicker">Lugares destacados</h2>
-     <div id="quickPlaces"></div>
-    </section>
-    <div class="field-progress">
-     <div class="row"><span class="kicker">Visitados</span><strong id="pct">0%</strong></div>
-     <span id="fraction" class="muted"></span>
-     <div class="track" aria-hidden="true"><div class="fill" id="fill"></div></div>
-    </div>
-   </aside>
+
   </div>
  </section>
  <section id="guideView" class="hidden" aria-labelledby="guideTitle">
@@ -419,7 +472,7 @@ footer.wrap {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;c
   <form method="dialog"><button class="btn secondary" type="submit">Cerrar</button></form>
  </div>
 </dialog>
-<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos adaptados de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0</span><span>Leonida Atlas v0.11.3</span></footer>
+<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos adaptados de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0</span><span>Leonida Atlas v0.11.4</span></footer>
 <script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script src="assets/key-lento-objectives.js"></script><script>
 (() => {
 'use strict';
@@ -442,7 +495,7 @@ const landmarks = (window.LEONIDA_LANDMARKS || []).map(([id, name, cat, wx, wy, 
 // Open GTA 6 Map uses the same grid as Atlas, with coordinates in z=0 pixels.
 const objectives = (window.LEONIDA_KEY_LENTO_OBJECTIVES || []).map(row => ({
  id: row.id, name: row.name, cat: row.category, area: row.area, full: row.name + ', ' + row.area,
- wx: row.x * 32 - 16384, wy: 16384 - row.y * 32, tags: [], note: row.note, community: true
+ wx: row.x * 32 - 16384, wy: 16384 - row.y * 32, tags: [], note: row.note, screenshot: row.screenshot, community: true
 }));
 const DATA = [...landmarks, ...objectives];
 const objectiveLabels = {safe:'Cajas fuertes', charger:'Cargadores eléctricos'};
@@ -503,6 +556,7 @@ function show(tab) {
   $(name + 'Tab').classList.toggle('active', active);
   $(name + 'Tab').setAttribute('aria-pressed', active);
  }
+ document.body.classList.toggle('map-page', tab === 'map');
  $('placeToolbar').hidden = tab === 'guide';
  $('placeToolbar').classList.toggle('map-toolbar', tab === 'map');
  filters.hidden = tab === 'map';
@@ -605,28 +659,56 @@ quickPlaces.onclick = event => {
  if (button) selectLandmark(byId.get(button.dataset.id));
 };
 
-$('viewDetail').onclick = () => {
- const detail = $('detail');
- detail.focus({preventScroll:true});
- detail.scrollIntoView({block:'nearest'});
+const mapDrawer = $('mapDrawer');
+
+function setDrawer(view) {
+ const detail = view === 'detail';
+ mapDrawer.hidden = !view;
+ $('openPlaces').setAttribute('aria-expanded', Boolean(view));
+ $('drawerDetail').setAttribute('aria-pressed', detail);
+ $('drawerDetail').disabled = !selected;
+ $('drawerList').setAttribute('aria-pressed', view === 'list');
+ $('detail').hidden = !detail;
+ $('placeIndex').hidden = detail;
+ $('drawerProgress').hidden = detail;
+ $('drawerBody').scrollTop = 0;
+ if (lastViewport) lastViewport.center = mapFocus(lastViewport);
+}
+
+$('openPlaces').onclick = () => {
+ setDrawer('list');
+ $('drawerList').focus({preventScroll:true});
 };
+$('drawerDetail').onclick = () => setDrawer('detail');
+$('drawerList').onclick = () => setDrawer('list');
+$('drawerClose').onclick = () => {
+ setDrawer(null);
+ $('openPlaces').focus({preventScroll:true});
+};
+mapDrawer.addEventListener('keydown', event => {
+ if (event.key === 'Escape') $('drawerClose').click();
+});
+
+const communityMedia = 'https://raw.githubusercontent.com/fbritoferreira/gta6/a1eda8d82b21e452be02196f0f26a7b120d72d6d/public/';
 
 function photoPath(place) {
+ if (place.screenshot) return communityMedia + place.screenshot;
  return 'assets/poi-photos/' + encodeURIComponent(place.id) + '.jpg';
 }
 
 function renderPlacePhoto(place) {
  const size = photoIndex[place.id];
- if (!size) return '<p class="photo-unavailable">Sin foto del juego para este lugar.</p>';
- const [width, height] = size;
+ if (!size && !place.screenshot) return place.community ? '<p class="photo-unavailable">Todavía no hay una captura de este punto.</p>'
+  : '<p class="photo-unavailable">Sin foto del juego para este lugar.</p>';
+ const [width, height] = size || [960, 540];
  const path = photoPath(place);
  const small = Math.max(width, height) < 320;
  const preview = small ? '<span>Abrir foto</span>' :
-  '<img src="' + path + '" width="' + width + '" height="' + height +
+  '<img' + (place.screenshot ? ' class="community-photo" referrerpolicy="no-referrer"' : '') + ' src="' + path + '" width="' + width + '" height="' + height +
   '" style="--photo-width:' + width + 'px" loading="lazy" decoding="async" alt="Foto asociada a ' + safe(place.name) + '">';
  return '<figure class="poi-photo"><a class="photo-original" href="' + path + '" target="_blank" rel="noopener" ' +
   'aria-label="Abrir foto asociada a ' + safe(place.name) + '">' + preview + '</a>' +
-  '<figcaption class="photo-meta"><span id="photoCaption">' + (small ? 'Resolución baja · ' + width + ' × ' + height : 'Foto de GTADB') +
+  '<figcaption class="photo-meta"><span id="photoCaption">' + (small ? 'Resolución baja · ' + width + ' × ' + height : place.screenshot ? 'Captura comunitaria · Open GTA 6 Map' : 'Foto de GTADB') +
   '</span><button type="button" class="report-photo" id="reportPhoto">Reportar foto</button></figcaption></figure>';
 }
 
@@ -649,7 +731,7 @@ function updatePhotoReportLink() {
 
 function openPhotoReport(place, reason) {
  reportPlace = place;
- photoReason.selectedIndex = reason === 'error' ? 2 : Math.max(...photoIndex[place.id]) < 320 ? 1 : 0;
+ photoReason.selectedIndex = reason === 'error' ? 2 : Math.max(...(photoIndex[place.id] || [960])) < 320 ? 1 : 0;
  $('photoReportPlace').textContent = place.name + ' · ' + place.id;
  updatePhotoReportLink();
  photoDialog.showModal();
@@ -659,8 +741,8 @@ photoReason.onchange = updatePhotoReportLink;
 
 function renderDetail() {
  const d = byId.get(selected);
- $('viewDetail').hidden = !d;
- $('viewDetail').textContent = d && photoIndex[d.id] ? 'Ver foto y ficha ↓' : 'Ver ficha ↓';
+ $('drawerDetail').disabled = !d;
+ if (!d && !mapDrawer.hidden && !$('detail').hidden) setDrawer('list');
  $('selectedLegend').hidden = !d;
  if (!d) {
   $('detail').innerHTML = '<h2>Explora Leonida</h2><p class="muted">Busca un lugar o elige un marcador para abrir su ficha y registrar tu visita.</p>';
@@ -672,7 +754,8 @@ function renderDetail() {
   '<h2>' + safe(d.name) + '</h2>' +
   (d.unnamed ? '<p class="muted">Nombre sin identificar' + (area ? ' · ' + safe(area) : '') + '</p>'
    : area ? '<p class="muted">' + safe(area) + '</p>' : '') +
-  (d.community ? renderObjectiveDetail(d) : renderPlacePhoto(d)) +
+  renderPlacePhoto(d) +
+  (d.community ? renderObjectiveDetail(d) : '') +
   (d.reference ? '<p class="muted">Referencia real<br>' + safe(d.reference) + '</p>' : '') +
   '<button type="button" id="toggleDone" class="btn' + (visited ? ' secondary' : '') + '" aria-pressed="' + visited + '">' +
   (visited ? '✓ Visitado · Desmarcar' : 'Marcar como visitado') + '</button>';
@@ -1050,7 +1133,7 @@ function apply(refresh = true) {
  const mapSize = side * scale;
  tx = clampOffset(tx, w, mapSize);
  ty = clampOffset(ty, h, mapSize);
- lastViewport = viewport;
+ lastViewport = {...viewport, center:mapFocus(viewport)};
  updateZoomControls();
  updateTiles();
  if (refresh) refreshMarkers();
@@ -1060,13 +1143,20 @@ function apply(refresh = true) {
  svg.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
 }
 
+function mapFocus({w, h}) {
+ if (mapDrawer.hidden || $('detail').hidden) return {x:w / 2, y:h / 2};
+ if (matchMedia('(max-width:720px)').matches) return {x:w / 2, y:(h - mapDrawer.offsetHeight - 6) / 2};
+ return {x:(w - mapDrawer.offsetWidth - 12) / 2, y:h / 2};
+}
+
 function resizeMap() {
  const {w, h, side} = bounds();
  if (!side || (w === lastViewport?.w && h === lastViewport?.h)) return;
  if (lastViewport) {
   const ratio = side / lastViewport.side;
-  tx = w / 2 - (lastViewport.w / 2 - tx) * ratio;
-  ty = h / 2 - (lastViewport.h / 2 - ty) * ratio;
+  const center = mapFocus({w, h});
+  tx = center.x - (lastViewport.center.x - tx) * ratio;
+  ty = center.y - (lastViewport.center.y - ty) * ratio;
  }
  apply();
 }
@@ -1119,20 +1209,25 @@ function selectLandmark(landmark) {
  selected = landmark.id;
  focusedLandmark = landmark.id;
  show('map');
+ setDrawer('detail');
  const hash = '#lugar=' + encodeURIComponent(landmark.id) + (activeZone ? '&zona=key-lento' : '');
  if (location.hash !== hash) history.replaceState(null, '', hash);
  const position = projectLandmark(landmark);
  if (position) {
   scale = maxScale;
   const {w, h, unit} = bounds();
-  tx = w / 2 - position.u * unit;
-  ty = h / 2 - position.v * unit;
+  const center = mapFocus({w, h});
+  tx = center.x - position.u * unit;
+  ty = center.y - position.v * unit;
   apply(false);
  }
  render();
  if (position) {
-  box.focus({preventScroll:true});
-  box.scrollIntoView({block:'nearest'});
+  $('detail').focus({preventScroll:true});
+  const rect = box.getBoundingClientRect();
+  if (rect.bottom < 100 || rect.top > innerHeight * .55 || (innerWidth <= 720 && rect.bottom > innerHeight)) {
+   box.scrollIntoView({block:'nearest'});
+  }
  } else {
   $('detail').scrollIntoView({block:'nearest'});
  }

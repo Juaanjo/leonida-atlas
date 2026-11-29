@@ -9,7 +9,8 @@ window.LEONIDA_KEY_LENTO_OBJECTIVES = [
   "area": "Key Lento",
   "x": 449.2,
   "y": 673.9,
-  "note": ""
+  "note": "",
+  "screenshot": "screenshots/ev-charger-082.webp"
  },
  {
   "id": "ev-charger-083",
@@ -18,7 +19,8 @@ window.LEONIDA_KEY_LENTO_OBJECTIVES = [
   "area": "Key Lento",
   "x": 449.3,
   "y": 678,
-  "note": ""
+  "note": "",
+  "screenshot": "screenshots/ev-charger-083.webp"
  },
  {
   "id": "ev-charger-084",
@@ -72,7 +74,8 @@ window.LEONIDA_KEY_LENTO_OBJECTIVES = [
   "area": "Key Lento",
   "x": 442.1,
   "y": 680.4,
-  "note": "Dentro del dormitorio de la vivienda."
+  "note": "Dentro del dormitorio de la vivienda.",
+  "screenshot": "screenshots/safe-044.webp"
  },
  {
   "id": "safe-046",
@@ -81,7 +84,8 @@ window.LEONIDA_KEY_LENTO_OBJECTIVES = [
   "area": "Key Lento",
   "x": 439.3,
   "y": 691.2,
-  "note": "Dentro del negocio de alquiler de canoas y kayaks."
+  "note": "Dentro del negocio de alquiler de canoas y kayaks.",
+  "screenshot": "screenshots/safe-046.webp"
  },
  {
   "id": "safe-047",
@@ -90,7 +94,8 @@ window.LEONIDA_KEY_LENTO_OBJECTIVES = [
   "area": "Key Lento",
   "x": 442.1,
   "y": 688.7,
-  "note": "En la oficina del taller de pintura."
+  "note": "En la oficina del taller de pintura.",
+  "screenshot": "screenshots/safe-047.webp"
  },
  {
   "id": "safe-048",
@@ -99,7 +104,8 @@ window.LEONIDA_KEY_LENTO_OBJECTIVES = [
   "area": "Key Lento",
   "x": 425.3,
   "y": 715,
-  "note": "Dentro de la vivienda."
+  "note": "Dentro de la vivienda.",
+  "screenshot": "screenshots/safe-048.webp"
  },
  {
   "id": "safe-049",
