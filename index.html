@@ -291,6 +291,18 @@ footer.wrap {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;c
 .drawer-body .place-index h2 {border-top:0}
 .drawer-body #quickPlaces {max-height:none;overflow:visible}
 .drawer-body .field-progress {padding:12px 14px}
+.safe-opening {margin:12px 0 0;padding:10px 12px;border:1px solid var(--rule)}
+.safe-opening dt {font-weight:650}
+.safe-opening dd {margin:3px 0 0}
+.safe-opening code {font:650 1em var(--mono);letter-spacing:.05em}
+.detail-tools,.safe-directory {display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:12px}
+.detail-tools button {min-height:36px;padding:0;background:none;border:0;color:var(--accent);text-decoration:underline;font:inherit}
+.detail-tools input {width:100%;min-width:0}
+.safe-directory {padding:8px 0;border-bottom:1px solid var(--rule);font-size:12px;margin-top:0}
+.map-column:fullscreen,.map-column.map-expanded {display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--cream)}
+.map-column.map-expanded {position:fixed;inset:0;z-index:30}
+.map-column:fullscreen .mapbox,.map-column.map-expanded .mapbox {height:100%}
+body:has(.map-expanded) {overflow:hidden}
 .poi-photo img {border-radius:4px}
 .poi-photo .community-photo {width:100%;aspect-ratio:16/9;object-fit:contain;background:var(--dusk)}
 .map-stage:has(.field-notes:not([hidden])) .zoom {right:auto;left:12px}
@@ -352,10 +364,11 @@ footer.wrap {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;c
     <button id="clearCategories" type="button">Mostrar todas</button>
     <div id="categoryOptions" class="category-options" role="group" aria-label="Filtrar mapa por categorías"></div>
    </details>
-   <div class="map-column">
+   <div id="mapColumn" class="map-column">
     <div class="map-caption"><span id="mapStatus"></span><span class="map-caption-actions">
      <span id="visibleCount" role="status"></span>
      <button id="openPlaces" type="button" aria-controls="mapDrawer" aria-expanded="false">Lugares</button>
+     <button id="mapFullscreen" type="button" hidden aria-label="Pantalla completa" aria-pressed="false" title="Pantalla completa">⛶</button>
     </span></div>
     <div class="map-stage">
      <div class="mapbox" id="mapbox" role="region" tabindex="-1" aria-label="Cartografía interactiva de Leonida">
@@ -380,6 +393,10 @@ footer.wrap {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;c
      <div id="detail" class="detail" tabindex="-1" aria-live="polite"></div>
      <section id="placeIndex" class="place-index" aria-labelledby="indexTitle">
       <h2 id="indexTitle" class="kicker">Lugares destacados</h2>
+      <div id="safeDirectory" class="safe-directory" hidden>
+       <a href="https://www.gtabase.com/gta-6/map/?feature=safe" target="_blank" rel="noopener">Consultar cajas en GTABase ↗</a>
+       <a id="suggestSafe" target="_blank" rel="noopener">Sugerir una caja ↗</a>
+      </div>
       <div id="quickPlaces"></div>
      </section>
      <div id="drawerProgress" class="field-progress">
@@ -472,8 +489,8 @@ footer.wrap {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;c
   <form method="dialog"><button class="btn secondary" type="submit">Cerrar</button></form>
  </div>
 </dialog>
-<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos adaptados de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0</span><span>Leonida Atlas v0.11.6</span></footer>
-<script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script src="assets/community-objectives.js?v=0116"></script><script>
+<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos adaptados de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0</span><span>Leonida Atlas v0.11.7</span></footer>
+<script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script src="assets/community-objectives.js?v=0117"></script><script>
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
@@ -497,7 +514,7 @@ const objectives = (window.LEONIDA_COMMUNITY_OBJECTIVES || []).map(row => ({
  id: row.id, name: row.name, cat: row.category, area: row.area || '',
  full: row.area ? row.name + ', ' + row.area : row.name,
  wx: row.x * 32 - 16384, wy: 16384 - row.y * 32, tags: [],
- note: row.note, sourceNote: row.sourceNote, screenshot: row.screenshot, community: true
+ note: row.note, sourceNote: row.sourceNote, opening: row.opening, screenshot: row.screenshot, community: true
 }));
 const DATA = [...landmarks, ...objectives];
 const objectiveLabels = {
@@ -645,10 +662,23 @@ function areaOf(d) {
 
 const featuredPlaces = ['L266', 'L1', 'L3754'].map(id => byId.get(id)).filter(Boolean);
 const quickPlaces = $('quickPlaces');
+const atlasURL = 'https://juaanjo.github.io/leonida-atlas/';
+const newIssue = 'https://github.com/Juaanjo/leonida-atlas/issues/new';
 
 function renderPlaceIndex(shown) {
  const filtered = categories.size > 0;
  const places = filtered || term || activeZone ? shown : featuredPlaces.filter(visible);
+ const showSafeDirectory = categories.size === 1 && categories.has('safe');
+ $('safeDirectory').hidden = !showSafeDirectory;
+ if (showSafeDirectory) {
+  const suggestion = new URL(newIssue);
+  suggestion.search = new URLSearchParams({
+   title: 'Caja fuerte nueva',
+   body: 'Zona: ' + (activeZone ? 'Key Lento' : '') +
+    '\nEdificio o lugar:\nDónde está dentro del lugar:\nCómo se abre en tu partida:\nCaptura del mapa del juego y, si es posible, de la caja:\n'
+  });
+  $('suggestSafe').href = suggestion.href;
+ }
  $('indexTitle').textContent = filtered
   ? (categories.size === 1 ? labels[categories.values().next().value] : 'Categorías seleccionadas') + ' · ' + formatNumber.format(places.length)
   : term ? 'Resultados · ' + formatNumber.format(places.length)
@@ -694,8 +724,48 @@ $('drawerClose').onclick = () => {
  setDrawer(null);
  $('openPlaces').focus({preventScroll:true});
 };
+const fullscreenButton = $('mapFullscreen');
+const mapColumn = $('mapColumn');
+fullscreenButton.hidden = false;
+
+function updateFullscreen() {
+ const open = document.fullscreenElement === mapColumn || mapColumn.classList.contains('map-expanded');
+ const label = open ? 'Salir de pantalla completa' : 'Pantalla completa';
+ fullscreenButton.setAttribute('aria-pressed', open);
+ fullscreenButton.setAttribute('aria-label', label);
+ fullscreenButton.title = label;
+ resizeMap();
+}
+
+fullscreenButton.onclick = async () => {
+ if (document.fullscreenElement === mapColumn) {
+  document.exitFullscreen();
+  return;
+ }
+ if (!mapColumn.classList.contains('map-expanded') && document.fullscreenEnabled && mapColumn.requestFullscreen) {
+  try {
+   await mapColumn.requestFullscreen();
+   return;
+  } catch {
+   // Keep the expanded map available when the browser restricts native fullscreen.
+  }
+ }
+ mapColumn.classList.toggle('map-expanded');
+ updateFullscreen();
+};
+document.addEventListener('fullscreenchange', updateFullscreen);
+document.addEventListener('keydown', event => {
+ if (event.key !== 'Escape' || event.defaultPrevented || $('photoReport').open ||
+  !mapColumn.classList.contains('map-expanded')) return;
+ mapColumn.classList.remove('map-expanded');
+ updateFullscreen();
+ fullscreenButton.focus();
+});
 mapDrawer.addEventListener('keydown', event => {
- if (event.key === 'Escape') $('drawerClose').click();
+ if (event.key === 'Escape') {
+  event.preventDefault();
+  $('drawerClose').click();
+ }
 });
 
 const communityMedia = 'https://raw.githubusercontent.com/fbritoferreira/gta6/a1eda8d82b21e452be02196f0f26a7b120d72d6d/public/';
@@ -726,8 +796,8 @@ const photoReason = $('photoReason');
 let reportPlace;
 
 function updatePhotoReportLink() {
- const atlas = new URL(placeRoute(reportPlace), 'https://juaanjo.github.io/leonida-atlas/');
- const issue = new URL('https://github.com/Juaanjo/leonida-atlas/issues/new');
+ const atlas = new URL(placeRoute(reportPlace), atlasURL);
+ const issue = new URL(newIssue);
  issue.search = new URLSearchParams({
   title: 'Foto · ' + reportPlace.id + ' · ' + reportPlace.name,
   body: 'Lugar: ' + reportPlace.name + ' (' + reportPlace.id + ')' +
@@ -748,6 +818,22 @@ function openPhotoReport(place, reason) {
 
 photoReason.onchange = updatePhotoReportLink;
 
+async function copyPlaceLink(place, button) {
+ const link = new URL(placeRoute(place), atlasURL).href;
+ try {
+  await navigator.clipboard.writeText(link);
+  if (button.isConnected) $('placeLinkStatus').textContent = 'Enlace copiado.';
+ } catch {
+  if (!button.isConnected) return;
+  const input = $('placeLinkValue');
+  input.value = link;
+  input.hidden = false;
+  input.focus();
+  input.select();
+  $('placeLinkStatus').textContent = 'Selecciona y copia el enlace.';
+ }
+}
+
 function renderDetail() {
  const d = byId.get(selected);
  $('drawerDetail').disabled = !d;
@@ -764,10 +850,15 @@ function renderDetail() {
   (d.unnamed ? '<p class="muted">Nombre sin identificar' + (area ? ' · ' + safe(area) : '') + '</p>'
    : area ? '<p class="muted">' + safe(area) + '</p>' : '') +
   renderPlacePhoto(d) +
+  renderSafeOpening(d) +
   (d.community ? renderObjectiveDetail(d) : '') +
   (d.reference ? '<p class="muted">Referencia real<br>' + safe(d.reference) + '</p>' : '') +
   '<button type="button" id="toggleDone" class="btn' + (visited ? ' secondary' : '') + '" aria-pressed="' + visited + '">' +
-  (visited ? '✓ Visitado · Desmarcar' : 'Marcar como visitado') + '</button>';
+  (visited ? '✓ Visitado · Desmarcar' : 'Marcar como visitado') + '</button>' +
+  '<div class="detail-tools"><button id="copyPlaceLink" type="button">Copiar enlace</button>' +
+  '<span class="muted" id="placeLinkStatus" role="status"></span>' +
+  '<input id="placeLinkValue" aria-label="Enlace a la ficha" type="url" readonly hidden></div>';
+ $('copyPlaceLink').onclick = event => copyPlaceLink(d, event.currentTarget);
  const reportButton = $('reportPhoto');
  if (reportButton) reportButton.onclick = () => openPhotoReport(d);
  const photo = $('detail').querySelector('.poi-photo img');
@@ -782,6 +873,18 @@ function renderDetail() {
   render();
   $('toggleDone').focus({preventScroll:true});
  };
+}
+
+function renderSafeOpening(place) {
+ const opening = place.opening;
+ if (!opening) return '';
+ if (opening.method === 'code') {
+  const codes = opening.codes.map(code => '<code>' + safe(code) + '</code>').join(' · ');
+  const label = opening.codes.length > 1 ? 'Códigos reportados' : 'Código reportado';
+  return '<dl class="safe-opening"><dt>' + label + '</dt><dd>' + codes + '</dd></dl>';
+ }
+ const detail = opening.method === 'none' ? 'Se abre sin código.' : safe(opening.hint);
+ return '<dl class="safe-opening"><dt>Cómo se abre</dt><dd>' + detail + '</dd></dl>';
 }
 
 function renderObjectiveDetail(place) {
