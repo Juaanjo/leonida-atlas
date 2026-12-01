@@ -53,6 +53,7 @@ h1 em {color:#ffafbb;font-weight:normal}
 input[type=search],select {min-height:44px;background:var(--cream);border:1px solid var(--rule);border-radius:2px}
 input[type=search] {width:100%;padding:8px 12px 8px 41px}
 select {padding:6px 9px;max-width:100%}
+#zoneFilter {min-width:0;max-width:220px}
 .check {display:flex;align-items:center;gap:6px;min-height:44px;padding-inline:5px;font-size:13px;white-space:nowrap;cursor:pointer}
 .check input {margin:0;width:16px;height:16px;accent-color:var(--green)}
 #searchResults {position:absolute;inset:calc(100% + 5px) 0 auto;z-index:8;max-height:min(55vh,380px);overflow:auto;background:var(--cream);border:1px solid var(--rule);box-shadow:0 7px 14px #222a2220}
@@ -236,9 +237,10 @@ footer.wrap {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;c
 .photo-meta {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;color:var(--muted);font-size:12px}
 .poi-photo .photo-original:not(:has(img)) {display:inline-flex;align-items:center;min-height:40px;font-size:13px}
 .report-photo {border:0;background:transparent;color:var(--accent);padding:0 2px;min-height:40px;text-decoration:underline;text-underline-offset:.2em;white-space:nowrap}
-#photoReport {width:min(460px,calc(100% - 30px));max-height:calc(100% - 30px);border:1px solid var(--rule);background:var(--cream);color:var(--ink);padding:22px}
-#photoReport::backdrop {background:#28172eb8}
-#photoReport h2 {font:normal 32px/1.1 var(--serif);margin-bottom:7px}
+:is(#photoReport,#progressTransfer) {width:min(460px,calc(100% - 30px));max-height:calc(100% - 30px);border:1px solid var(--rule);background:var(--cream);color:var(--ink);padding:22px}
+:is(#photoReport,#progressTransfer)::backdrop {background:#28172eb8}
+:is(#photoReport,#progressTransfer) h2 {font:normal 32px/1.1 var(--serif);margin-bottom:7px}
+#progressLinkValue {width:100%;margin-top:8px}
 #photoReport label {display:grid;gap:5px;margin:15px 0}
 .report-actions {display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:16px}
 .report-actions .btn {display:inline-flex;align-items:center;text-decoration:none}
@@ -345,12 +347,13 @@ body:has(.map-expanded) {overflow:hidden}
    <input id="search" type="search" placeholder="Buscar por nombre o zona" aria-label="Buscar lugares" autocomplete="off">
    <div id="searchResults" aria-label="Resultados"></div>
   </div>
+  <select id="zoneFilter" aria-label="Zona del mapa"></select>
   <select id="filters" aria-label="Categoría de lugares"></select>
   <label class="check"><input id="hideDone" type="checkbox"> Ocultar visitados</label>
  </div>
  <div id="zoneBar" class="zone-bar" hidden>
-  <strong>Zona · Key Lento</strong>
-  <a href="#guia=key-lento">Ver guía</a>
+  <strong id="zoneName"></strong>
+  <a href="#guia=key-lento" id="zoneGuide">Ver guía</a>
   <a href="#mapa" id="clearZone">Ver toda Leonida</a>
  </div>
  <section id="mapView" aria-label="Mapa de Leonida">
@@ -458,13 +461,15 @@ body:has(.map-expanded) {overflow:hidden}
    <aside class="progress-side" aria-label="Categorías y copia de progreso">
     <h3>Por categoría</h3><div id="catStats"></div>
     <section class="backup" aria-labelledby="backupTitle">
-     <h3 id="backupTitle">Copia de progreso</h3>
-     <p class="muted">Exporta tus visitas para recuperarlas en otro navegador.</p>
+     <h3 id="backupTitle">Llevar progreso a otro dispositivo</h3>
+     <p class="muted">Abre el enlace en el otro dispositivo para añadir tus visitas guardadas.</p>
      <div class="backup-buttons">
-      <button class="btn" id="exportProgress" type="button">Exportar</button>
-      <button class="btn secondary" id="importProgress" type="button">Importar</button>
+      <button class="btn" id="shareProgress" type="button">Copiar enlace de progreso</button>
+      <button class="btn secondary" id="exportProgress" type="button">Exportar archivo</button>
+      <button class="btn secondary" id="importProgress" type="button">Importar archivo</button>
       <input id="progressFile" type="file" accept="application/json,.json" hidden>
      </div>
+     <input id="progressLinkValue" type="url" aria-label="Enlace de progreso" readonly hidden>
      <p id="storageStatus" class="muted" role="status"></p>
      <button class="btn secondary" id="resetProgress" type="button">Reiniciar progreso</button>
     </section>
@@ -489,7 +494,15 @@ body:has(.map-expanded) {overflow:hidden}
   <form method="dialog"><button class="btn secondary" type="submit">Cerrar</button></form>
  </div>
 </dialog>
-<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos adaptados de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0</span><span>Leonida Atlas v0.11.7</span></footer>
+<dialog id="progressTransfer" aria-labelledby="progressTransferTitle">
+ <h2 id="progressTransferTitle">Recibir progreso</h2>
+ <p id="progressTransferSummary"></p>
+ <form class="report-actions" method="dialog">
+  <button class="btn" value="merge" id="mergeProgress">Añadir visitas</button>
+  <button class="btn secondary" value="cancel" autofocus>Cerrar</button>
+ </form>
+</dialog>
+<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos adaptados de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0</span><span>Leonida Atlas v0.11.8</span></footer>
 <script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script src="assets/community-objectives.js?v=0117"></script><script>
 (() => {
 'use strict';
@@ -504,7 +517,9 @@ const placeTypes = {
 // The category and area provide a description for points without a proper name.
 const landmarks = (window.LEONIDA_LANDMARKS || []).map(([id, name, cat, wx, wy, full, reference, tags]) => {
  const unnamed = name === 'Ubicación ' + id;
- const area = full?.split(', ').slice(1).join(', ') || '';
+ const area = full === name ? '' : full?.startsWith(name + ', ')
+  ? full.slice(name.length + 2)
+  : full?.split(', ').slice(1).join(', ') || '';
  const type = placeTypes[cat] || 'Lugar';
  const description = area ? type + ' en ' + area.split(', ')[0] : type + ' sin identificar';
  return {id, name: unnamed ? description : name, cat, wx, wy, full, reference, tags, unnamed, area};
@@ -553,9 +568,23 @@ function categoryIcon(category) {
   'stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="' + path + '"/></svg>';
 }
 
-const KEY='leonida-v09-landmarks-progress';let done;try{done=new Set(JSON.parse(localStorage.getItem(KEY)||'[]').filter(id=>DATA.some(d=>d.id===id)))}catch(e){done=new Set()}
+const KEY = 'leonida-v09-landmarks-progress';
+const byId = new Map(DATA.map(place => [place.id, place]));
+let done;
+try {done = new Set(JSON.parse(localStorage.getItem(KEY) || '[]').filter(id => byId.has(id)));}
+catch {done = new Set();}
 let selected,term='',hide=false;
-const categories = new Set();const byId=new Map(DATA.map(d=>[d.id,d]));const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...done]));$('storageStatus').textContent='Progreso guardado en este navegador.'}catch(e){$('storageStatus').textContent='Almacenamiento no disponible; exporta tu progreso.'}};
+const categories = new Set();
+function save() {
+ try {
+  localStorage.setItem(KEY, JSON.stringify([...done]));
+  $('storageStatus').textContent = 'Progreso guardado en este navegador.';
+  return true;
+ } catch {
+  $('storageStatus').textContent = 'Almacenamiento no disponible. Exporta tu progreso.';
+  return false;
+ }
+}
 const photoIndex = window.LEONIDA_POI_PHOTOS || {};
 const filters = $('filters');
 filters.innerHTML = '<option value="all">Todas las categorías</option><option value="multiple" disabled>Varias categorías</option>' +
@@ -570,10 +599,51 @@ categoryOptions.innerHTML = Object.entries(labels).map(([id, label]) =>
  '<button type="button" data-only="' + id + '" aria-label="Mostrar solo ' + label + '">Solo</button></div>'
 ).join('');
 
-let activeZone = false;
-const isInKeyLento = place => place.area.split(', ').includes('Key Lento');
-const keyLento = DATA.filter(place => isInKeyLento(place) && projectLandmark(place));
+const districtNames = new Set([
+ 'Allied Crystal', 'Balsero', 'Bayside', 'Crosstown', 'Downtown', 'La Perle', 'Little Cuba',
+ 'Ocean Beach', 'Peacock Bay', 'Rockridge', 'Salton', 'Shoreline', 'Southside', 'Stockyard',
+ 'Tequesta', 'Tequesta Retreat', 'Vice Decor District', 'Washington Beach'
+]);
+const zoneAliases = {'vice city':'Vice City','y vice beach':'Vice Beach','stafish island':'Starfish Island',
+ 'port gellhorn international raceway':'Gellhorn International Raceway','decor district':'Vice Decor District'};
+const zones = new Map([['sin-zona', {name:'Sin zona indicada', places:[], ids:new Set()}]]);
+for (const place of DATA) {
+ const parts = place.area.split(',').map(part => part.trim()).filter(Boolean);
+ const main = parts.at(-1);
+ const names = new Set(parts.filter(part => part === main || districtNames.has(zoneAliases[part.toLowerCase()] || part)));
+ if (!main || main === 'Leonida') {
+  zones.get('sin-zona').places.push(place);
+  zones.get('sin-zona').ids.add(place.id);
+ }
+ for (const part of names) {
+  if (part === 'Leonida') continue;
+  const name = zoneAliases[part.toLowerCase()] || part;
+  const id = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  if (!zones.has(id)) zones.set(id, {name, places:[], ids:new Set()});
+  const zone = zones.get(id);
+  if (zone.ids.has(place.id)) continue;
+  zone.places.push(place);
+  zone.ids.add(place.id);
+ }
+}
+const zoneFilter = $('zoneFilter');
+zoneFilter.add(new Option('Toda Leonida', ''));
+for (const [id, zone] of [...zones].sort((a, b) => a[1].name.localeCompare(b[1].name, 'es'))) {
+ if (id !== 'sin-zona') zoneFilter.add(new Option(zone.name, id));
+}
+if (zones.get('sin-zona').places.length) zoneFilter.add(new Option(zones.get('sin-zona').name, 'sin-zona'));
+
+let activeZone = '';
+const keyLento = (zones.get('key-lento')?.places || []).filter(projectLandmark);
 const keyLentoIds = new Set(keyLento.map(place => place.id));
+const zonePlaces = () => zones.get(activeZone)?.places || DATA;
+
+function viewRoute(tab, zone = activeZone) {
+ const query = new URLSearchParams();
+ if (zone) query.set('zona', zone);
+ for (const cat of categories) query.append('categoria', cat);
+ return '#' + (tab === 'progress' ? 'progreso' : 'mapa') + (query.size ? '&' + query.toString() : '');
+}
 
 function show(tab) {
  for (const name of ['map', 'guide', 'progress']) {
@@ -587,11 +657,21 @@ function show(tab) {
  $('placeToolbar').classList.toggle('map-toolbar', tab === 'map');
  filters.hidden = tab === 'map';
  $('zoneBar').hidden = tab === 'guide' || !activeZone;
+ zoneFilter.value = activeZone;
+ $('zoneName').textContent = zones.get(activeZone)?.name || '';
+ $('zoneGuide').hidden = activeZone !== 'key-lento';
+ $('clearZone').href = viewRoute(tab, '');
 }
 
-$('mapTab').onclick = () => openRoute(activeZone ? '#mapa&zona=key-lento' : '#mapa');
+$('mapTab').onclick = () => openRoute(viewRoute('map'));
 $('guideTab').onclick = () => openRoute('#guia=key-lento');
-$('progressTab').onclick = () => openRoute(activeZone ? '#progreso&zona=key-lento' : '#progreso');
+$('progressTab').onclick = () => openRoute(viewRoute('progress'));
+zoneFilter.onchange = () => openRoute(viewRoute($('progressView').classList.contains('hidden') ? 'map' : 'progress', zoneFilter.value));
+$('clearZone').onclick = event => {
+ event.preventDefault();
+ zoneFilter.value = '';
+ zoneFilter.onchange();
+};
 
 function openRoute(hash) {
  if (location.hash === hash) readRoute();
@@ -600,10 +680,13 @@ function openRoute(hash) {
 
 function readRoute() {
  const route = new URLSearchParams(location.hash.slice(1));
+ if (!route.has('transferir') && progressTransfer.open) progressTransfer.close('cancel');
  const landmark = byId.get(route.get('lugar'));
- const requestedCategory = route.get('categoria');
+ const requestedCategories = route.getAll('categoria').filter(category => Object.hasOwn(labels, category));
  const wasScoped = activeZone;
- activeZone = route.get('zona') === 'key-lento' && (!landmark || keyLentoIds.has(landmark.id));
+ const requestedZone = route.get('zona');
+ const zone = zones.get(requestedZone);
+ activeZone = zone && (!landmark || zone.ids.has(landmark.id)) ? requestedZone : '';
  const tab = route.get('guia') === 'key-lento' ? 'guide' : route.has('progreso') ? 'progress' : 'map';
  show(tab);
  if (tab === 'guide') {
@@ -612,14 +695,14 @@ function readRoute() {
   window.scrollTo(0, 0);
   return;
  }
- if (wasScoped !== activeZone || landmark || Object.hasOwn(labels, requestedCategory)) {
+ if (wasScoped !== activeZone || landmark || requestedCategories.length) {
   term = '';
   search.value = '';
   results.replaceChildren();
   categories.clear();
   selected = focusedLandmark = undefined;
  }
- if (Object.hasOwn(labels, requestedCategory)) categories.add(requestedCategory);
+ for (const category of requestedCategories) categories.add(category);
  if (landmark && tab === 'map') {
   selectLandmark(landmark);
   return;
@@ -629,6 +712,10 @@ function readRoute() {
   else {resizeMap(); apply(false);}
  }
  render();
+ if (tab === 'progress' && route.has('transferir')) {
+  history.replaceState(null, '', viewRoute('progress'));
+  reviewTransferredProgress(route.get('transferir'));
+ }
 }
 
 window.addEventListener('hashchange', readRoute);
@@ -638,7 +725,7 @@ document.querySelector('.skip-link').onclick = event => {
 };
 
 function visible(d) {
- return (!activeZone || keyLentoIds.has(d.id)) &&
+ return (!activeZone || zones.get(activeZone).ids.has(d.id)) &&
   (!categories.size || categories.has(d.cat)) &&
   (!hide || !done.has(d.id)) &&
   (!term || [d.id, d.name, d.full, d.reference, ...d.tags].join(' ').toLocaleLowerCase('es').includes(term));
@@ -674,7 +761,7 @@ function renderPlaceIndex(shown) {
   const suggestion = new URL(newIssue);
   suggestion.search = new URLSearchParams({
    title: 'Caja fuerte nueva',
-   body: 'Zona: ' + (activeZone ? 'Key Lento' : '') +
+   body: 'Zona: ' + (zones.get(activeZone)?.name || '') +
     '\nEdificio o lugar:\nDónde está dentro del lugar:\nCómo se abre en tu partida:\nCaptura del mapa del juego y, si es posible, de la caja:\n'
   });
   $('suggestSafe').href = suggestion.href;
@@ -682,7 +769,7 @@ function renderPlaceIndex(shown) {
  $('indexTitle').textContent = filtered
   ? (categories.size === 1 ? labels[categories.values().next().value] : 'Categorías seleccionadas') + ' · ' + formatNumber.format(places.length)
   : term ? 'Resultados · ' + formatNumber.format(places.length)
-   : activeZone ? 'Key Lento · ' + formatNumber.format(places.length) : 'Lugares destacados';
+   : activeZone ? zones.get(activeZone).name + ' · ' + formatNumber.format(places.length) : 'Lugares destacados';
  quickPlaces.innerHTML = places.length ? places.map(place => {
   const area = areaOf(place);
   return '<button type="button" class="index-link" data-id="' + safe(place.id) +
@@ -909,8 +996,8 @@ const keyLentoRoute = [
  ['L341', 'Termina en el supermercado 24/7 de Key Lento.']
 ].map(([id, tip]) => ({place:byId.get(id), tip})).filter(({place}) => place && keyLentoIds.has(place.id));
 
-function placeRoute(place) {
- return '#lugar=' + encodeURIComponent(place.id) + (keyLentoIds.has(place.id) ? '&zona=key-lento' : '');
+function placeRoute(place, zone = zones.get(activeZone)?.ids.has(place.id) ? activeZone : keyLentoIds.has(place.id) ? 'key-lento' : '') {
+ return '#lugar=' + encodeURIComponent(place.id) + (zone ? '&zona=' + encodeURIComponent(zone) : '');
 }
 
 function renderGuide() {
@@ -971,20 +1058,23 @@ const formatNumber = new Intl.NumberFormat('es-ES');
 function render() {
  refreshMarkers();
  const shown = matchingPlaces();
- const pct = DATA.length ? Math.round(done.size / DATA.length * 100) : 0;
- const fraction = formatNumber.format(done.size) + '/' + formatNumber.format(DATA.length);
+ const scoped = zonePlaces();
+ const visited = activeZone ? scoped.filter(place => done.has(place.id)).length : done.size;
+ const pct = scoped.length ? Math.round(visited / scoped.length * 100) : 0;
+ const fraction = formatNumber.format(visited) + '/' + formatNumber.format(scoped.length);
  $('pct').textContent = pct + '%';
  $('fraction').textContent = fraction;
  $('fill').style.width = pct + '%';
  $('statPct').textContent = pct + '%';
  $('statCount').textContent = fraction + ' lugares';
  $('visibleCount').textContent = formatNumber.format(shown.length) + ' lugares';
+ $('shareProgress').disabled = done.size === 0;
  renderDetail();
  renderPlaceIndex(shown);
  updateCategoryOptions();
 
  $('catStats').innerHTML = Object.entries(labels).map(([id, label]) => {
-  const places = DATA.filter(d => d.cat === id);
+  const places = scoped.filter(d => d.cat === id);
   const visits = places.filter(d => done.has(d.id)).length;
   return '<button type="button" class="catstat" data-category="' + id + '" aria-pressed="' + categories.has(id) +
    '"><span class="row"><span class="category-name">' + categoryIcon(id) + label + '</span><span class="muted">' + visits + '/' + places.length +
@@ -992,7 +1082,7 @@ function render() {
    (places.length ? 100 * visits / places.length : 0) + '%"></span></span></button>';
  }).join('');
 
- const listed = !categories.size && !activeZone ? shown.slice(0, 100) : shown;
+ const listed = !categories.size && !activeZone && !term ? shown.slice(0, 100) : shown;
  $('progressList').innerHTML =
   '<p class="list-summary">' + (listed.length
     ? formatNumber.format(listed.length) + ' de ' + formatNumber.format(shown.length) + ' lugares'
@@ -1034,17 +1124,18 @@ function showSearchResults() {
 
 function updateCategoryOptions() {
  const counts = {};
- for (const place of activeZone ? keyLento : DATA) counts[place.cat] = (counts[place.cat] || 0) + 1;
+ for (const place of zonePlaces()) counts[place.cat] = (counts[place.cat] || 0) + 1;
  for (const input of categoryOptions.querySelectorAll('input')) {
   input.checked = categories.has(input.value);
   const count = counts[input.value] || 0;
   const option = input.closest('.category-option');
   option.querySelector('.category-count').textContent = count;
-  input.disabled = count === 0;
+  input.disabled = count === 0 && !input.checked;
   option.querySelector('button').disabled = count === 0;
  }
  $('categorySummary').textContent = categories.size ? 'Categorías · ' + categories.size : 'Categorías · Todas';
  filters.value = categories.size > 1 ? 'multiple' : categories.values().next().value || 'all';
+ $('clearZone').href = viewRoute($('progressView').classList.contains('hidden') ? 'map' : 'progress', '');
 }
 
 function refreshCategoryFilter() {
@@ -1053,7 +1144,7 @@ function refreshCategoryFilter() {
   focusedLandmark = undefined;
   if (!$('mapView').classList.contains('hidden')) {
    resetOverview();
-   history.replaceState(null, '', activeZone ? '#mapa&zona=key-lento' : '#mapa');
+   history.replaceState(null, '', viewRoute('map'));
   }
  }
  quickPlaces.scrollTop = 0;
@@ -1119,6 +1210,128 @@ $('hideDone').onchange = () => {
  render();
  showSearchResults();
 };
+const progressTransfer = $('progressTransfer');
+const validPlaceId = /^[a-z0-9][a-z0-9-]{0,95}$/i;
+const maxProgressPlaces = 20000;
+const maxProgressTokenLength = 24000;
+let incomingProgress = [];
+
+// Each group stores its own ID prefix, padding and range, so links survive catalog updates.
+function progressToken(ids) {
+ const groups = new Map();
+ const entries = [];
+ for (const id of ids) {
+  const match = /^(.*\D)(\d{1,6})$/.exec(id);
+  if (!match) {
+   entries.push(id);
+   continue;
+  }
+  const key = match[1] + '~' + match[2].length;
+  if (!groups.has(key)) groups.set(key, []);
+  groups.get(key).push({id, number:Number(match[2])});
+ }
+ for (const [key, places] of groups) {
+  const numbers = places.map(place => place.number);
+  const first = Math.min(...numbers);
+  const last = Math.max(...numbers);
+  const literal = places.map(place => place.id).join(',');
+  if (last - first + 1 <= maxProgressPlaces) {
+   const bytes = new Uint8Array(Math.floor((last - first) / 8) + 1);
+   for (const number of numbers) bytes[(number - first) >> 3] |= 1 << ((number - first) & 7);
+   const bits = btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+   const packed = key + '~' + first + '~' + bits;
+   if (packed.length < literal.length) {
+    entries.push(packed);
+    continue;
+   }
+  }
+  entries.push(literal);
+ }
+ return '1.' + entries.join(',');
+}
+
+function transferredIds(token) {
+ if (!token.startsWith('1.') || token.length > maxProgressTokenLength || token.length === 2) throw Error('Enlace incompatible');
+ const ids = new Set();
+ for (const entry of token.slice(2).split(',')) {
+  if (validPlaceId.test(entry)) ids.add(entry);
+  else {
+   const fields = /^([a-z0-9][a-z0-9-]{0,89})~([1-6])~(\d{1,6})~([a-z0-9_-]+)$/i.exec(entry);
+   if (!fields || fields[4].length > Math.ceil(maxProgressPlaces / 6)) throw Error('Grupo de visitas inválido');
+   const [, prefix, width, start, encoded] = fields;
+   const bytes = atob(encoded.replaceAll('-', '+').replaceAll('_', '/'));
+   for (let i = 0; i < bytes.length; i++) {
+    const byte = bytes.charCodeAt(i);
+    for (let bit = 0; bit < 8; bit++) {
+     if (!(byte & (1 << bit))) continue;
+     const suffix = String(Number(start) + i * 8 + bit);
+     if (suffix.length > Number(width)) throw Error('Identificador inválido');
+     ids.add(prefix + suffix.padStart(Number(width), '0'));
+     if (ids.size > maxProgressPlaces) throw Error('Demasiadas visitas');
+    }
+   }
+  }
+ }
+ return ids;
+}
+
+$('shareProgress').onclick = async () => {
+ const token = progressToken(done);
+ if (done.size > maxProgressPlaces || token.length > maxProgressTokenLength) {
+  $('storageStatus').textContent = 'Para un progreso de este tamaño, utiliza el archivo.';
+  return;
+ }
+ const link = atlasURL + '#progreso&' + new URLSearchParams({transferir:token});
+ const input = $('progressLinkValue');
+ input.value = link;
+ input.hidden = false;
+ try {
+  await navigator.clipboard.writeText(link);
+  $('storageStatus').textContent = 'Enlace copiado. Ábrelo en el otro dispositivo.';
+ } catch {
+  input.focus();
+  input.select();
+  $('storageStatus').textContent = 'Copia este enlace y ábrelo en el otro dispositivo.';
+ }
+};
+
+function reviewTransferredProgress(token) {
+ try {
+  const ids = transferredIds(token);
+  incomingProgress = [...ids].filter(id => byId.has(id));
+  const newVisits = incomingProgress.filter(id => !done.has(id)).length;
+  const unknown = ids.size - incomingProgress.length;
+  $('progressTransferSummary').textContent = newVisits
+   ? 'Se añadirán ' + formatNumber.format(newVisits) + ' visitas a las que ya tienes.' +
+    (unknown ? ' Este catálogo no reconoce ' + formatNumber.format(unknown) + ' lugares del enlace.' : '')
+   : incomingProgress.length ? 'Ya tienes guardadas las visitas de este enlace.' : 'Este catálogo no reconoce ningún lugar del enlace.';
+  $('mergeProgress').disabled = newVisits === 0;
+  progressTransfer.returnValue = '';
+  progressTransfer.showModal();
+ } catch {
+  $('storageStatus').textContent = 'Este enlace de progreso está incompleto o es incompatible.';
+ }
+}
+
+progressTransfer.addEventListener('close', () => {
+ if (progressTransfer.returnValue === 'merge') {
+  const before = done.size;
+  for (const id of incomingProgress) done.add(id);
+  const added = done.size - before;
+  if (save()) $('storageStatus').textContent = 'Visitas añadidas · ' + formatNumber.format(added);
+  render();
+ }
+ incomingProgress = [];
+});
+
+window.addEventListener('storage', event => {
+ if (event.key !== KEY && event.key !== null) return;
+ try {done = new Set(JSON.parse(event.newValue || '[]').filter(id => byId.has(id)));}
+ catch {return;}
+ if ($('guideView').classList.contains('hidden')) render();
+ else renderGuide();
+});
+
 $('exportProgress').onclick=()=>{const payload={app:'leonida-atlas',version:2,dataset:'gtadb-landmarks',completed:[...done],exportedAt:new Date().toISOString()};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='leonida-atlas-localizaciones-progreso.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 $('importProgress').onclick=()=>$('progressFile').click();$('progressFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const parsed=JSON.parse(await file.text());if(parsed.app!=='leonida-atlas'||parsed.dataset!=='gtadb-landmarks'||!Array.isArray(parsed.completed))throw Error('Formato incompatible');done=new Set(parsed.completed.filter(id=>byId.has(id)));save();render();$('storageStatus').textContent='Importados '+done.size+' lugares visitados.'}catch(err){$('storageStatus').textContent='Archivo incompatible: importa una copia de localizaciones v0.9.'}e.target.value=''};
 $('resetProgress').onclick=()=>{if(confirm('¿Reiniciar el progreso de localizaciones?')){done.clear();save();render()}};
@@ -1275,8 +1488,8 @@ function resizeMap() {
 }
 
 function resetOverview() {
- if (activeZone && keyLento.length) {
-  const positions = keyLento.map(projectLandmark);
+ const positions = activeZone && activeZone !== 'sin-zona' ? zonePlaces().map(projectLandmark).filter(Boolean) : [];
+ if (positions.length) {
   const us = positions.map(point => point.u), vs = positions.map(point => point.v);
   const left = Math.min(...us), right = Math.max(...us);
   const top = Math.min(...vs), bottom = Math.max(...vs);
@@ -1323,7 +1536,7 @@ function selectLandmark(landmark) {
  focusedLandmark = landmark.id;
  show('map');
  setDrawer('detail');
- const hash = '#lugar=' + encodeURIComponent(landmark.id) + (activeZone ? '&zona=key-lento' : '');
+ const hash = placeRoute(landmark, activeZone);
  if (location.hash !== hash) history.replaceState(null, '', hash);
  const position = projectLandmark(landmark);
  if (position) {
