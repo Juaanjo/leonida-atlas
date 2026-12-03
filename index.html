@@ -323,9 +323,92 @@ body:has(.map-expanded) {overflow:hidden}
  .drawer-body .detail {padding:12px 13px}
  .map-caption-actions {gap:7px}
 }
+/* The map fills the viewport beneath the navigation. Panels sit over the cartography. */
+.sr-only {position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.map-page {--map-header:60px;--panel-inset:16px}
+.map-page .masthead {background:#271529}
+.map-page .masthead .wrap {width:calc(100% - 32px);min-height:0;height:calc(var(--map-header) - 5px);align-items:center;padding:0;flex-wrap:nowrap}
+.map-page .brand h1 {font-size:clamp(22px,3vw,34px);white-space:nowrap;letter-spacing:-.03em}
+.map-page .tabs button {min-height:44px}
+.map-page #main {width:100%;margin:0}
+.map-page .map-layout {display:block;border:0}
+.map-column {position:relative}
+.map-page .mapbox {height:max(410px,calc(100dvh - var(--map-header)))}
+.map-column:fullscreen,.map-column.map-expanded {display:block}
+.map-column:fullscreen .mapbox,.map-column.map-expanded .mapbox {height:100dvh}
+.map-console {
+ position:absolute;z-index:7;top:var(--panel-inset);left:var(--panel-inset);
+ width:272px;color:#fff4ed;background:#2c1930;border-radius:12px;
+ box-shadow:0 6px 24px #170e28aa;
+}
+.map-console .toolbar {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;padding:12px 12px 8px}
+.map-console .search-field {grid-column:1/-1}
+.map-console .search-field > span {border-color:#e8c1d9}
+.map-console .search-field > span::after {background:#e8c1d9}
+.map-console input[type=search],.map-console select,.map-console-actions button {
+ color:#fff4ed;background:#392440;border:1px solid #795773;border-radius:6px;font-size:13px;
+}
+.map-console input::placeholder {color:#ebcddb}
+.map-console #zoneFilter {width:100%}
+.map-console .check {font-size:12px;padding:0}
+.map-console .zone-bar {padding:0 12px 4px;gap:6px 10px}
+.map-console .zone-bar strong,.map-console .zone-bar a {color:#ffe0e8}
+.map-console .zone-bar a {min-height:28px}
+.map-console .zone-bar strong {display:none}
+.map-console-actions {display:grid;grid-template-columns:auto minmax(0,1fr) 44px;gap:7px;padding:0 12px 12px}
+.map-console-actions select {width:100%;min-width:0}
+.map-console-actions button {min-height:44px;padding:0 10px;font-weight:650}
+.map-console-actions button[aria-expanded=true],.map-console-actions button:hover {background:#583452}
+#mapFullscreen {display:grid;place-items:center}
+#mapFullscreen svg {width:19px;height:19px}
+#searchResults {color:var(--ink);border-radius:8px;z-index:10}
+.map-console .map-categories {border:0;border-top:1px solid #654760;background:transparent}
+.map-console summary {border:0;min-height:44px;padding:10px 12px;color:#fff2e8}
+.map-console #clearCategories {min-height:38px;margin:0 10px}
+.map-console .category-options {display:block;max-height:clamp(74px,calc(100dvh - 322px),560px);border-radius:0 0 12px 12px}
+.map-console .category-option {gap:6px;font-size:13px}
+.map-console .category-option label {min-height:38px}
+.map-status {
+ position:absolute;z-index:4;bottom:10px;left:304px;display:flex;gap:11px;
+ padding:4px 9px;border-radius:5px;background:#2c1930;color:#ffe9e8;
+ font-size:11px;font-variant-numeric:tabular-nums;pointer-events:none;
+}
+.map-stage .field-notes {top:var(--panel-inset);right:var(--panel-inset);max-height:calc(100% - 32px);width:min(380px,38%);border:0;border-radius:12px}
+.map-stage:has(.field-notes:not([hidden])) .zoom {left:auto;right:var(--panel-inset);bottom:var(--panel-inset)}
+.map-stage:has(.field-notes:not([hidden])) .field-notes {max-height:calc(100% - 174px)}
+.zoom {border:0;border-radius:8px;overflow:hidden;box-shadow:0 4px 16px #28172e55}
+.category-group h3 {padding:8px 12px;color:#edc9df;background:#41283f;font-size:12px;font-weight:650}
+#mapDrawer .detail h2 {letter-spacing:-.035em}
+#quickPlaces .index-link {display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:center;gap:8px}
+#quickPlaces .index-link > .category-icon {color:var(--accent)}
+.real-pin:not(.visited,.selected)[data-category=card],
+.real-pin:not(.visited,.selected)[data-category=magazine] {background:#703b88}
+.real-pin:not(.visited,.selected)[data-category=natural],
+.real-pin:not(.visited,.selected)[data-category=charger] {background:#146252}
+.real-pin:not(.visited,.selected)[data-category=safe],
+.real-pin:not(.visited,.selected)[data-category=meteorite] {background:#93501d}
+@media (max-width:720px) {
+ .map-page {--map-header:54px;--panel-inset:8px}
+ .map-page .masthead .wrap {width:calc(100% - 16px);gap:10px}
+ .map-page .brand h1 {font-size:clamp(17px,5.5vw,25px)}
+ .map-page .tabs {gap:8px}
+ .map-page .tabs button {font-size:12px}
+ .map-console {width:min(315px,calc(100% - 16px))}
+ .map-console .toolbar {padding:8px 8px 6px}
+ .map-console-actions {padding:0 8px 7px}
+ .map-console .category-options {max-height:clamp(48px,calc(100dvh - 322px),220px)}
+ .map-stage .field-notes,.map-stage:has(.field-notes:not([hidden])) .field-notes {
+  inset:auto 8px 8px;width:auto;height:50%;max-height:none
+ }
+ .map-stage:has(.field-notes:not([hidden])) .zoom {top:auto;bottom:calc(50% + 16px)}
+ .map-status {left:8px;bottom:8px}
+ .map-column:has(.field-notes:not([hidden])) .map-status {display:none}
+ .map-column:has(.field-notes:not([hidden]) #detail:not([hidden])) .map-console :is(.map-console-actions,.map-categories,.zone-bar,.check,#zoneFilter) {display:none}
+ .map-column:has(.field-notes:not([hidden]) #detail:not([hidden])) .map-console .toolbar {padding-bottom:8px}
+}
 </style>
 </head>
-<body>
+<body class="map-page">
 <a class="skip-link" href="#main">Saltar al contenido</a>
 <header class="masthead">
  <div class="wrap">
@@ -341,10 +424,19 @@ body:has(.map-expanded) {overflow:hidden}
  </div>
 </header>
 <main id="main" class="wrap" tabindex="-1">
- <div class="toolbar" id="placeToolbar" aria-label="Buscar y filtrar lugares">
+ <div id="progressControls"></div>
+ <section id="mapView" aria-label="Mapa de Leonida">
+  <div class="map-source" hidden>
+   <label for="mapFile">Cargar imagen de mapa GTADB</label><input id="mapFile" type="file" accept="image/png,image/jpeg,image/webp">
+   <button id="clearMap" type="button">Restaurar mapa</button><small id="sourceLabel"></small>
+  </div>
+  <div class="map-layout">
+   <div id="mapColumn" class="map-column">
+    <div id="mapConsole" class="map-console" role="region" aria-label="Explorar Leonida">
+     <div id="mapSearchControls"> <div class="toolbar" id="placeToolbar" aria-label="Buscar y filtrar lugares">
   <div class="search-field">
    <span aria-hidden="true"></span>
-   <input id="search" type="search" placeholder="Buscar por nombre o zona" aria-label="Buscar lugares" autocomplete="off">
+   <input id="search" type="search" placeholder="Buscar lugar o zona" aria-label="Buscar lugares" autocomplete="off">
    <div id="searchResults" aria-label="Resultados"></div>
   </div>
   <select id="zoneFilter" aria-label="Zona del mapa"></select>
@@ -356,23 +448,18 @@ body:has(.map-expanded) {overflow:hidden}
   <a href="#guia=key-lento" id="zoneGuide">Ver guía</a>
   <a href="#mapa" id="clearZone">Ver toda Leonida</a>
  </div>
- <section id="mapView" aria-label="Mapa de Leonida">
-  <div class="map-source" hidden>
-   <label for="mapFile">Cargar imagen de mapa GTADB</label><input id="mapFile" type="file" accept="image/png,image/jpeg,image/webp">
-   <button id="clearMap" type="button">Restaurar mapa</button><small id="sourceLabel"></small>
-  </div>
-  <div class="map-layout" data-enter>
+     </div>
+     <div class="map-console-actions">
+      <button id="openPlaces" type="button" aria-controls="mapDrawer" aria-expanded="false">Lugares</button>
+      <div class="layer-picker"><label class="sr-only" for="mapLayerSelect">Capa del mapa</label><select id="mapLayerSelect"><option value="day">Mapa diurno</option><option value="yanis">YANIS v18</option><option value="night">Mapa nocturno</option></select></div>
+      <button id="mapFullscreen" type="button" aria-label="Pantalla completa" aria-pressed="false" title="Pantalla completa"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V3h4m6 0h4v4m0 6v4h-4m-6 0H3v-4"/></svg></button>
+     </div>
    <details id="mapCategories" class="map-categories">
     <summary id="categorySummary">Categorías</summary>
     <button id="clearCategories" type="button">Mostrar todas</button>
     <div id="categoryOptions" class="category-options" role="group" aria-label="Filtrar mapa por categorías"></div>
    </details>
-   <div id="mapColumn" class="map-column">
-    <div class="map-caption"><span id="mapStatus"></span><span class="map-caption-actions">
-     <span id="visibleCount" role="status"></span>
-     <button id="openPlaces" type="button" aria-controls="mapDrawer" aria-expanded="false">Lugares</button>
-     <button id="mapFullscreen" type="button" hidden aria-label="Pantalla completa" aria-pressed="false" title="Pantalla completa">⛶</button>
-    </span></div>
+    </div>
     <div class="map-stage">
      <div class="mapbox" id="mapbox" role="region" tabindex="-1" aria-label="Cartografía interactiva de Leonida">
       <canvas id="tileCanvas" aria-hidden="true"></canvas>
@@ -410,10 +497,7 @@ body:has(.map-expanded) {overflow:hidden}
      </div>
     </aside>
     </div>
-    <div class="map-tools">
-     <div class="layer-picker"><label for="mapLayerSelect">Capa</label><select id="mapLayerSelect"><option value="day">Day</option><option value="yanis">YANIS v18</option><option value="night">Nocturna</option></select></div>
-     <div class="map-legend" aria-label="Leyenda"><span>Lugar</span><span class="legend-visited">Visitado</span><span class="legend-selected" id="selectedLegend" hidden>Seleccionado</span></div>
-    </div>
+    <div class="map-status"><span id="mapStatus"></span><span id="visibleCount" role="status"></span></div>
    </div>
 
   </div>
@@ -502,7 +586,7 @@ body:has(.map-expanded) {overflow:hidden}
   <button class="btn secondary" value="cancel" autofocus>Cerrar</button>
  </form>
 </dialog>
-<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos adaptados de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0</span><span>Leonida Atlas v0.11.8</span></footer>
+<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos adaptados de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0</span><span>Leonida Atlas v0.12.0</span></footer>
 <script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script src="assets/community-objectives.js?v=0117"></script><script>
 (() => {
 'use strict';
@@ -591,12 +675,21 @@ filters.innerHTML = '<option value="all">Todas las categorías</option><option v
  Object.entries(labels).map(([id, label]) => '<option value="' + id + '">' + label + '</option>').join('');
 const search = $('search');
 const results = $('searchResults');
-$('mapCategories').open = matchMedia('(min-width:1121px)').matches;
+$('mapCategories').open = matchMedia('(min-width:960px) and (min-height:640px)').matches;
 const categoryOptions = $('categoryOptions');
-categoryOptions.innerHTML = Object.entries(labels).map(([id, label]) =>
+const categoryGroups = [
+ ['Coleccionables', ['card','magazine','meteorite','bottle']],
+ ['Botín y servicios', ['safe','charger','retail','restaurant','hotel','utilities','transportation']],
+ ['Exploración', ['residential','natural','industrial','leisure','government','events','public','landmark','enterable','other']]
+];
+categoryOptions.innerHTML = categoryGroups.map(([group, ids]) =>
+ '<section class="category-group"><h3>' + group + '</h3>' + ids.map(id => {
+ const label = labels[id];
+ return (
  '<div class="category-option"><label><input type="checkbox" value="' + id + '">' + categoryIcon(id) + label +
  '</label><span class="category-count" data-count="' + id + '"></span>' +
- '<button type="button" data-only="' + id + '" aria-label="Mostrar solo ' + label + '">Solo</button></div>'
+ '<button type="button" data-only="' + id + '" aria-label="Mostrar solo ' + label + '">Solo</button></div>');
+ }).join('') + '</section>'
 ).join('');
 
 const districtNames = new Set([
@@ -653,6 +746,8 @@ function show(tab) {
   $(name + 'Tab').setAttribute('aria-pressed', active);
  }
  document.body.classList.toggle('map-page', tab === 'map');
+ const controls = tab === 'map' ? $('mapSearchControls') : $('progressControls');
+ if ($('placeToolbar').parentElement !== controls) controls.append($('placeToolbar'), $('zoneBar'));
  $('placeToolbar').hidden = tab === 'guide';
  $('placeToolbar').classList.toggle('map-toolbar', tab === 'map');
  filters.hidden = tab === 'map';
@@ -747,14 +842,14 @@ function areaOf(d) {
  return d.full?.startsWith(d.name + ', ') ? d.full.slice(d.name.length + 2) : d.full === d.name ? '' : d.full;
 }
 
-const featuredPlaces = ['L266', 'L1', 'L3754'].map(id => byId.get(id)).filter(Boolean);
 const quickPlaces = $('quickPlaces');
 const atlasURL = 'https://juaanjo.github.io/leonida-atlas/';
 const newIssue = 'https://github.com/Juaanjo/leonida-atlas/issues/new';
 
 function renderPlaceIndex(shown) {
  const filtered = categories.size > 0;
- const places = filtered || term || activeZone ? shown : featuredPlaces.filter(visible);
+ const byViewport = !filtered && !term && !activeZone;
+ const places = byViewport ? placesInView(shown) : shown;
  const showSafeDirectory = categories.size === 1 && categories.has('safe');
  $('safeDirectory').hidden = !showSafeDirectory;
  if (showSafeDirectory) {
@@ -769,15 +864,35 @@ function renderPlaceIndex(shown) {
  $('indexTitle').textContent = filtered
   ? (categories.size === 1 ? labels[categories.values().next().value] : 'Categorías seleccionadas') + ' · ' + formatNumber.format(places.length)
   : term ? 'Resultados · ' + formatNumber.format(places.length)
-   : activeZone ? zones.get(activeZone).name + ' · ' + formatNumber.format(places.length) : 'Lugares destacados';
- quickPlaces.innerHTML = places.length ? places.map(place => {
+   : activeZone ? zones.get(activeZone).name + ' · ' + formatNumber.format(places.length) : 'En esta vista · ' + formatNumber.format(places.length);
+ const entries = byViewport ? places.slice(0, 60) : places;
+ quickPlaces.innerHTML = entries.length ? entries.map(place => {
   const area = areaOf(place);
   return '<button type="button" class="index-link" data-id="' + safe(place.id) +
-   '" aria-current="' + (selected === place.id) + '"><span>' + safe(place.name) +
+   '" aria-current="' + (selected === place.id) + '">' + categoryIcon(place.cat) + '<span>' + safe(place.name) +
    (place.unnamed ? '<small>Sin nombre · ' + safe(place.id) + '</small>'
     : area ? '<small>' + safe(area) + '</small>' : '') +
    '</span><span class="index-arrow" aria-hidden="true">↗</span></button>';
  }).join('') : '<p class="index-empty">No hay lugares para estos filtros.</p>';
+ if (entries.length < places.length) {
+  quickPlaces.insertAdjacentHTML('beforeend', '<p class="index-empty">Se muestran los 60 más cercanos al centro del mapa.</p>');
+ }
+}
+
+function placesInView(places) {
+ const {w, h, unit} = bounds();
+ const center = mapFocus({w, h});
+ const visiblePlaces = [];
+ for (const place of places) {
+  const position = projectLandmark(place);
+  if (!position || !unit) continue;
+  const x = tx + position.u * unit;
+  const y = ty + position.v * unit;
+  if (x >= 0 && x <= w && y >= 0 && y <= h) {
+   visiblePlaces.push({place, distance: Math.hypot(x - center.x, y - center.y)});
+  }
+ }
+ return visiblePlaces.sort((a, b) => a.distance - b.distance).map(entry => entry.place);
 }
 
 quickPlaces.onclick = event => {
@@ -798,6 +913,8 @@ function setDrawer(view) {
  $('placeIndex').hidden = detail;
  $('drawerProgress').hidden = detail;
  $('drawerBody').scrollTop = 0;
+ if (view && matchMedia('(max-width:720px)').matches) $('mapCategories').open = false;
+ if (view === 'list') renderPlaceIndex(matchingPlaces());
  if (lastViewport) lastViewport.center = mapFocus(lastViewport);
 }
 
@@ -925,7 +1042,6 @@ function renderDetail() {
  const d = byId.get(selected);
  $('drawerDetail').disabled = !d;
  if (!d && !mapDrawer.hidden && !$('detail').hidden) setDrawer('list');
- $('selectedLegend').hidden = !d;
  if (!d) {
   $('detail').innerHTML = '<h2>Explora Leonida</h2><p class="muted">Busca un lugar o elige un marcador para abrir su ficha y registrar tu visita.</p>';
   return;
@@ -1463,16 +1579,29 @@ function apply(refresh = true) {
  updateZoomControls();
  updateTiles();
  if (refresh) refreshMarkers();
+ if (!mapDrawer.hidden && !$('placeIndex').hidden && !categories.size && !term && !activeZone) {
+  clearTimeout(placeListUpdate);
+  placeListUpdate = setTimeout(() => {
+   if (!mapDrawer.hidden && !$('placeIndex').hidden && !quickPlaces.contains(document.activeElement)) renderPlaceIndex(matchingPlaces());
+  }, 125);
+ }
  svg.style.width = side + 'px';
  svg.style.height = side + 'px';
  svg.style.transformOrigin = '0 0';
  svg.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
 }
 
+let placeListUpdate;
 function mapFocus({w, h}) {
- if (mapDrawer.hidden || $('detail').hidden) return {x:w / 2, y:h / 2};
- if (matchMedia('(max-width:720px)').matches) return {x:w / 2, y:(h - mapDrawer.offsetHeight - 6) / 2};
- return {x:(w - mapDrawer.offsetWidth - 12) / 2, y:h / 2};
+ const detailOpen = !mapDrawer.hidden && !$('detail').hidden;
+ if (matchMedia('(max-width:720px)').matches) {
+  const top = detailOpen ? $('mapConsole').offsetHeight + 8 : $('mapSearchControls').offsetHeight + 60;
+  const bottom = detailOpen ? h - mapDrawer.offsetHeight - 8 : h;
+  return {x:w / 2, y:(top + bottom) / 2};
+ }
+ const left = $('mapConsole').offsetWidth + 16;
+ const right = detailOpen ? w - mapDrawer.offsetWidth - 16 : w;
+ return {x:(left + right) / 2, y:h / 2};
 }
 
 function resizeMap() {
@@ -1504,7 +1633,7 @@ function resetOverview() {
  }
  scale = 1.45;
  const {w, h, unit} = bounds();
- tx = w / 2 - 409 * unit;
+ tx = mapFocus({w, h}).x - 409 * unit;
  ty = h / 2 - 500 * unit;
  apply();
 }
