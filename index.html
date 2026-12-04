@@ -380,7 +380,44 @@ body:has(.map-expanded) {overflow:hidden}
 .map-stage:has(.field-notes:not([hidden])) .zoom {left:auto;right:var(--panel-inset);bottom:var(--panel-inset)}
 .map-stage:has(.field-notes:not([hidden])) .field-notes {max-height:calc(100% - 174px)}
 .zoom {border:0;border-radius:8px;overflow:hidden;box-shadow:0 4px 16px #28172e55}
-.category-group h3 {padding:8px 12px;color:#edc9df;background:#41283f;font-size:12px;font-weight:650}
+.map-console {
+ display:flex;flex-direction:column;width:306px;max-height:calc(100% - 32px);
+ background:#221727;box-shadow:0 6px 24px #170e2877;
+}
+.map-console .toolbar {padding:12px 12px 6px}
+.map-console-actions {grid-template-columns:minmax(0,1fr) 44px;padding:0 12px 8px}
+.explorer-tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:0 8px;border-bottom:1px solid #674459}
+.explorer-tabs button {min-height:44px;background:transparent;color:#ffe8ec;border:0;border-bottom:2px solid transparent;font-size:13px;font-weight:650}
+.explorer-tabs button:hover,.explorer-tabs button[aria-expanded=true] {background:#3e293e;border-bottom-color:#ff9baf;color:white}
+.map-console .map-categories,.map-console .place-index {min-height:0;overflow:auto;scrollbar-color:#916b83 #221727;border:0}
+.map-console .place-index {padding:8px 12px 12px}
+.map-console .place-index h2 {border:0;color:#ffbfd1}
+.map-console #quickPlaces {max-height:none;overflow:visible}
+.map-console .index-link {color:#fff4ed;border-color:#554050}
+.map-console .index-link small,.map-console .index-empty {color:#e4c9d7}
+.map-console .index-link:is(:hover,[aria-current=true]) {background:#4b3048}
+.map-console .safe-directory a,#quickPlaces .index-link > .category-icon {color:#ffc7d4}
+.category-tools {display:flex;align-items:center;gap:6px;padding:3px 8px 3px 12px;color:#f6d2e1;font-size:12px}
+.category-tools span {flex:1}
+.map-console .category-tools button {min-height:36px;margin:0;padding:0 5px;background:none;border:0;color:inherit;text-decoration:underline;text-underline-offset:3px}
+.category-tools button:disabled {opacity:.55}
+.map-console .category-options {max-height:none;overflow:visible;padding:0 6px 6px}
+.map-console .category-group summary {min-height:36px;padding:8px;color:#ffc9d6;font-size:12px}
+.map-console .category-option {min-height:42px;border-color:#52394c;border-radius:4px;background:transparent}
+.map-console .category-option:hover {background:#322233}
+.map-console .map-categories[data-filtered] .category-option:has(input:checked) {background:#482a43}
+.map-console .category-option label {gap:7px}
+.map-console .category-option .category-icon {width:23px;height:23px;padding:4px;background:#57394f;border-radius:5px}
+.map-console .category-option:is([data-category=natural],[data-category=charger],[data-category=fishing]) .category-icon {background:#185649}
+.map-console .category-option:is([data-category=safe],[data-category=treasure],[data-category=stunt]) .category-icon {background:#785023}
+.map-console .category-option:is([data-category=card],[data-category=magazine],[data-category=waink]) .category-icon {background:#613c80}
+.map-console .category-option:has(input:not(:checked)) label {color:#d8b7c8}
+.map-status {left:338px}
+.drawer-header > span {font-size:13px;font-weight:650}
+.detail-actions {display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+#mapDrawer .detail-actions .btn {width:auto;margin:0;font-size:13px}
+.detail-actions [aria-pressed=true]:not(#toggleDone) {background:var(--blush);color:var(--ink)}
+.search-result .result-kind {font-size:11px;color:var(--muted)}
 #mapDrawer .detail h2 {letter-spacing:-.035em}
 #quickPlaces .index-link {display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:center;gap:8px}
 #quickPlaces .index-link > .category-icon {color:var(--accent)}
@@ -400,13 +437,15 @@ body:has(.map-expanded) {overflow:hidden}
  .map-console .toolbar {padding:8px 8px 6px}
  .map-console-actions {padding:0 8px 7px}
  .map-console .category-options {max-height:clamp(48px,calc(100dvh - 322px),220px)}
+ .map-console {max-height:calc(72dvh - var(--map-header))}
+ .map-console .category-options {max-height:none}
  .map-stage .field-notes,.map-stage:has(.field-notes:not([hidden])) .field-notes {
   inset:auto 8px 8px;width:auto;height:50%;max-height:none
  }
  .map-stage:has(.field-notes:not([hidden])) .zoom {top:auto;bottom:calc(50% + 16px)}
  .map-status {left:8px;bottom:8px}
  .map-column:has(.field-notes:not([hidden])) .map-status {display:none}
- .map-column:has(.field-notes:not([hidden]) #detail:not([hidden])) .map-console :is(.map-console-actions,.map-categories,.zone-bar,.check,#zoneFilter) {display:none}
+ .map-column:has(.field-notes:not([hidden])) .map-console :is(.map-console-actions,.explorer-tabs,.map-categories,.place-index,.zone-bar,.check,#zoneFilter) {display:none}
  .map-column:has(.field-notes:not([hidden]) #detail:not([hidden])) .map-console .toolbar {padding-bottom:8px}
 }
 </style>
@@ -439,7 +478,7 @@ body:has(.map-expanded) {overflow:hidden}
      <div id="mapSearchControls"> <div class="toolbar" id="placeToolbar" aria-label="Buscar y filtrar lugares">
   <div class="search-field">
    <span aria-hidden="true"></span>
-   <input id="search" type="search" placeholder="Buscar lugar o zona" aria-label="Buscar lugares" autocomplete="off">
+   <input id="search" type="search" placeholder="Buscar lugares o categorías" aria-label="Buscar lugares o categorías" autocomplete="off">
    <div id="searchResults" aria-label="Resultados"></div>
   </div>
   <select id="zoneFilter" aria-label="Zona del mapa"></select>
@@ -453,15 +492,30 @@ body:has(.map-expanded) {overflow:hidden}
  </div>
      </div>
      <div class="map-console-actions">
-      <button id="openPlaces" type="button" aria-controls="mapDrawer" aria-expanded="false">Lugares</button>
       <div class="layer-picker"><label class="sr-only" for="mapLayerSelect">Capa del mapa</label><select id="mapLayerSelect"><option value="day">Mapa diurno</option><option value="yanis">YANIS v18</option><option value="night">Mapa nocturno</option></select></div>
       <button id="mapFullscreen" type="button" aria-label="Pantalla completa" aria-pressed="false" title="Pantalla completa"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V3h4m6 0h4v4m0 6v4h-4m-6 0H3v-4"/></svg></button>
      </div>
-   <details id="mapCategories" class="map-categories">
-    <summary id="categorySummary">Categorías</summary>
-    <button id="clearCategories" type="button">Mostrar todas</button>
-    <div id="categoryOptions" class="category-options" role="group" aria-label="Filtrar mapa por categorías"></div>
-   </details>
+     <div class="explorer-tabs" role="group" aria-label="Panel del mapa">
+      <button id="openCategories" type="button" aria-controls="mapCategories" aria-expanded="false">Categorías</button>
+      <button id="openPlaces" type="button" aria-controls="placeIndex" aria-expanded="false">Lugares</button>
+      <button id="openSaved" type="button" aria-controls="placeIndex" aria-expanded="false">Guardados</button>
+     </div>
+     <section id="mapCategories" class="map-categories" aria-labelledby="categorySummary" hidden>
+      <div class="category-tools">
+       <span id="categorySummary"></span>
+       <button id="clearCategories" type="button">Todas</button>
+       <button id="hideCategories" type="button">Ninguna</button>
+      </div>
+      <div id="categoryOptions" class="category-options" role="group" aria-label="Filtrar mapa por categorías"></div>
+     </section>
+     <section id="placeIndex" class="place-index" hidden aria-labelledby="indexTitle">
+      <h2 id="indexTitle" class="kicker">Lugares destacados</h2>
+      <div id="safeDirectory" class="safe-directory" hidden>
+       <a href="https://www.gtabase.com/gta-6/map/?feature=safe" target="_blank" rel="noopener">Consultar cajas en GTABase ↗</a>
+       <a id="suggestSafe" target="_blank" rel="noopener">Sugerir una caja ↗</a>
+      </div>
+      <div id="quickPlaces"></div>
+     </section>
     </div>
     <div class="map-stage">
      <div class="mapbox" id="mapbox" role="region" tabindex="-1" aria-label="Cartografía interactiva de Leonida">
@@ -474,29 +528,13 @@ body:has(.map-expanded) {overflow:hidden}
        <button id="resetMap" type="button" aria-label="Restablecer vista" title="Restablecer vista"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V3h4m6 0h4v4m0 6v4h-4m-6 0H3v-4m7-5v4m-2-2h4"/></svg></button>
       </div>
      </div>
-    <aside class="field-notes" id="mapDrawer" aria-label="Ficha y lugares" hidden>
+    <aside class="field-notes" id="mapDrawer" aria-label="Ficha del lugar" hidden>
      <div class="drawer-header">
-      <div role="group" aria-label="Contenido del panel">
-       <button id="drawerDetail" type="button" aria-pressed="true" aria-controls="detail">Ficha</button>
-       <button id="drawerList" type="button" aria-pressed="false" aria-controls="placeIndex">Lugares</button>
-      </div>
-      <button id="drawerClose" type="button" aria-label="Cerrar panel">Cerrar</button>
+      <span>Ficha del lugar</span>
+      <button id="drawerClose" type="button" aria-label="Cerrar ficha">Cerrar</button>
      </div>
      <div class="drawer-body" id="drawerBody">
      <div id="detail" class="detail" tabindex="-1" aria-live="polite"></div>
-     <section id="placeIndex" class="place-index" aria-labelledby="indexTitle">
-      <h2 id="indexTitle" class="kicker">Lugares destacados</h2>
-      <div id="safeDirectory" class="safe-directory" hidden>
-       <a href="https://www.gtabase.com/gta-6/map/?feature=safe" target="_blank" rel="noopener">Consultar cajas en GTABase ↗</a>
-       <a id="suggestSafe" target="_blank" rel="noopener">Sugerir una caja ↗</a>
-      </div>
-      <div id="quickPlaces"></div>
-     </section>
-     <div id="drawerProgress" class="field-progress">
-      <div class="row"><span class="kicker">Visitados</span><strong id="pct">0%</strong></div>
-      <span id="fraction" class="muted"></span>
-      <div class="track" aria-hidden="true"><div class="fill" id="fill"></div></div>
-     </div>
      </div>
     </aside>
     </div>
@@ -589,8 +627,8 @@ body:has(.map-expanded) {overflow:hidden}
   <button class="btn secondary" value="cancel" autofocus>Cerrar</button>
  </form>
 </dialog>
-<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos adaptados de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0</span><span>Leonida Atlas v0.12.2</span></footer>
-<script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script src="assets/community-objectives.js?v=0121"></script><script>
+<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos adaptados de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span>Leonida Atlas v0.13.0</span></footer>
+<script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script src="assets/community-objectives.js?v=0121"></script><script src="assets/game-locations.js?v=0130"></script><script>
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
@@ -612,18 +650,20 @@ const landmarks = (window.LEONIDA_LANDMARKS || []).map(([id, name, cat, wx, wy, 
  return {id, name: unnamed ? description : name, cat, wx, wy, full, reference, tags, unnamed, area};
 });
 // Open GTA 6 Map uses the same grid as Atlas, with coordinates in z=0 pixels.
-const objectives = (window.LEONIDA_COMMUNITY_OBJECTIVES || []).map(row => ({
+const objectives = [...(window.LEONIDA_COMMUNITY_OBJECTIVES || []), ...(window.LEONIDA_GAME_LOCATIONS || [])].map(row => ({
  id: row.id, name: row.name, cat: row.category, area: row.area || '',
  full: row.area ? row.name + ', ' + row.area : row.name,
  wx: row.x * 32 - 16384, wy: 16384 - row.y * 32, tags: [],
- note: row.note, sourceNote: row.sourceNote, opening: row.opening, screenshot: row.screenshot, community: true
+ note: row.note, sourceNote: row.sourceNote, opening: row.opening, screenshot: row.screenshot,
+ sourceKey: row.sourceKey, approximateArea: row.approximateArea, community: true
 }));
 const DATA = [...landmarks, ...objectives];
 const objectiveLabels = {
  safe:'Cajas fuertes', charger:'Cargadores eléctricos', card:'Cartas coleccionables',
  magazine:'Revistas y libros', meteorite:'Meteoritos', bottle:'Mensajes en botellas',
  stunt:'Saltos acrobáticos', bridge:'Vuelos bajo puentes', fishing:'Zonas de pesca',
- waink:'Escaneos WAiNK', treasure:'Tesoros', meditation:'Meditación', streetart:'Arte urbano de Ahol'
+ waink:'Escaneos WAiNK', treasure:'Tesoros', meditation:'Meditación', streetart:'Arte urbano de Ahol',
+ basketball:'Canastas de baloncesto', drone:'Carreras de drones'
 };
 const labels={"residential":"Residencial","retail":"Comercios","transportation":"Transporte","natural":"Naturaleza","industrial":"Industrial","hotel":"Hoteles","leisure":"Ocio","government":"Gobierno","events":"Eventos","utilities":"Servicios","restaurant":"Restaurantes","public":"Espacios públicos","landmark":"Lugares destacados","enterable":"Interiores accesibles","other":"Otros", ...objectiveLabels};
 // A single set of symbols for point markers and category controls.
@@ -655,6 +695,8 @@ const categoryPaths = {
  treasure: 'M3 8h14v8H3zM3 8l2-4h10l2 4m-8 3h2v3H9z',
  meditation: 'M10 15C5 15 3 12 3 8c3 0 6 2 7 7Zm0 0c5 0 7-3 7-7-3 0-6 2-7 7Zm-3-6 3-5 3 5',
  streetart: 'M4 6h7v11H4zM5 6V3h5v3m2-2h1m2-1h2m-2 4h2',
+ basketball: 'M16.5 10A6.5 6.5 0 1 1 3.5 10a6.5 6.5 0 1 1 13 0ZM5.5 5.5l9 9m-9 0 9-9M3.5 10c3.5-2 4.5-3 6.5-6.5m0 13c2-3.5 3-4.5 6.5-6.5',
+ drone: 'M4 5l12 10M16 5 4 15M2 5h4m8 0h4M2 15h4m8 0h4M8 8h4v4H8z',
  other: 'M16 8c0 4.5-6 9-6 9s-6-4.5-6-9a6 6 0 1 1 12 0Zm-4 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z'
 };
 
@@ -671,6 +713,16 @@ try {done = new Set(JSON.parse(localStorage.getItem(KEY) || '[]').filter(id => b
 catch {done = new Set();}
 let selected,term='',hide=false;
 const categories = new Set();
+let categoriesHidden = false;
+const savedKey = 'leonida-atlas-saved-places';
+let savedPlaces;
+try {savedPlaces = new Set(JSON.parse(localStorage.getItem(savedKey) || '[]').filter(id => byId.has(id)));}
+catch {savedPlaces = new Set();}
+const normalizeSearch = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es');
+const searchText = new Map(DATA.map(place => [
+ place.id, normalizeSearch([place.id, place.name, place.full, place.reference, ...place.tags].join(' '))
+]));
+const categoryVisible = id => !categoriesHidden && (!categories.size || categories.has(id));
 function save() {
  try {
   localStorage.setItem(KEY, JSON.stringify([...done]));
@@ -683,26 +735,26 @@ function save() {
 }
 const photoIndex = window.LEONIDA_POI_PHOTOS || {};
 const filters = $('filters');
-filters.innerHTML = '<option value="all">Todas las categorías</option><option value="multiple" disabled>Varias categorías</option>' +
+filters.innerHTML = '<option value="all">Todas las categorías</option><option value="none">Ninguna categoría</option><option value="multiple" disabled>Varias categorías</option>' +
  Object.entries(labels).map(([id, label]) => '<option value="' + id + '">' + label + '</option>').join('');
 const search = $('search');
 const results = $('searchResults');
-$('mapCategories').open = matchMedia('(min-width:960px) and (min-height:640px)').matches;
+
 const categoryOptions = $('categoryOptions');
 const categoryGroups = [
  ['Coleccionables', ['card','magazine','meteorite','bottle','waink','treasure','streetart']],
- ['Actividades', ['stunt','bridge','fishing','meditation']],
+ ['Actividades', ['stunt','bridge','fishing','basketball','drone','meditation']],
  ['Botín y servicios', ['safe','charger','retail','restaurant','hotel','utilities','transportation']],
  ['Exploración', ['residential','natural','industrial','leisure','government','events','public','landmark','enterable','other']]
 ];
 categoryOptions.innerHTML = categoryGroups.map(([group, ids]) =>
- '<section class="category-group"><h3>' + group + '</h3>' + ids.map(id => {
+ '<details class="category-group" open><summary>' + group + '</summary>' + ids.map(id => {
  const label = labels[id];
  return (
- '<div class="category-option"><label><input type="checkbox" value="' + id + '">' + categoryIcon(id) + label +
+ '<div class="category-option" data-category="' + id + '"><label><input type="checkbox" value="' + id + '">' + categoryIcon(id) + label +
  '</label><span class="category-count" data-count="' + id + '"></span>' +
  '<button type="button" data-only="' + id + '" aria-label="Mostrar solo ' + label + '">Solo</button></div>');
- }).join('') + '</section>'
+ }).join('') + '</details>'
 ).join('');
 
 const districtNames = new Set([
@@ -747,7 +799,8 @@ const zonePlaces = () => zones.get(activeZone)?.places || DATA;
 function viewRoute(tab, zone = activeZone) {
  const query = new URLSearchParams();
  if (zone) query.set('zona', zone);
- for (const cat of categories) query.append('categoria', cat);
+ if (categoriesHidden) query.set('categoria', 'ninguna');
+ else for (const cat of categories) query.append('categoria', cat);
  return '#' + (tab === 'progress' ? 'progreso' : 'mapa') + (query.size ? '&' + query.toString() : '');
 }
 
@@ -790,7 +843,8 @@ function readRoute() {
  const route = new URLSearchParams(location.hash.slice(1));
  if (!route.has('transferir') && progressTransfer.open) progressTransfer.close('cancel');
  const landmark = byId.get(route.get('lugar'));
- const requestedCategories = route.getAll('categoria').filter(category => Object.hasOwn(labels, category));
+ const routeCategories = route.getAll('categoria');
+ const requestedCategories = routeCategories.filter(category => Object.hasOwn(labels, category));
  const wasScoped = activeZone;
  const requestedZone = route.get('zona');
  const zone = zones.get(requestedZone);
@@ -803,11 +857,12 @@ function readRoute() {
   window.scrollTo(0, 0);
   return;
  }
- if (wasScoped !== activeZone || landmark || requestedCategories.length) {
+ if (wasScoped !== activeZone || landmark || routeCategories.length) {
   term = '';
   search.value = '';
   results.replaceChildren();
   categories.clear();
+  categoriesHidden = routeCategories.includes('ninguna');
   selected = focusedLandmark = undefined;
  }
  for (const category of requestedCategories) categories.add(category);
@@ -834,9 +889,9 @@ document.querySelector('.skip-link').onclick = event => {
 
 function visible(d) {
  return (!activeZone || zones.get(activeZone).ids.has(d.id)) &&
-  (!categories.size || categories.has(d.cat)) &&
+  categoryVisible(d.cat) &&
   (!hide || !done.has(d.id)) &&
-  (!term || [d.id, d.name, d.full, d.reference, ...d.tags].join(' ').toLocaleLowerCase('es').includes(term));
+  (!term || searchText.get(d.id).includes(term));
 }
 
 function matchingPlaces() {
@@ -856,14 +911,18 @@ function areaOf(d) {
 }
 
 const quickPlaces = $('quickPlaces');
+let explorerMode;
+let placeListLimit = 100;
 const atlasURL = 'https://juaanjo.github.io/leonida-atlas/';
 const newIssue = 'https://github.com/Juaanjo/leonida-atlas/issues/new';
 
 function renderPlaceIndex(shown) {
- const filtered = categories.size > 0;
- const byViewport = !filtered && !term && !activeZone;
- const places = byViewport ? placesInView(shown) : shown;
- const showSafeDirectory = categories.size === 1 && categories.has('safe');
+ if ($('placeIndex').hidden) return;
+ const favorites = explorerMode === 'saved';
+ const filtered = categoriesHidden || categories.size > 0;
+ const byViewport = !favorites && !filtered && !term && !activeZone;
+ const places = favorites ? [...savedPlaces].map(id => byId.get(id)) : byViewport ? placesInView(shown) : shown;
+ const showSafeDirectory = !favorites && categories.size === 1 && categories.has('safe');
  $('safeDirectory').hidden = !showSafeDirectory;
  if (showSafeDirectory) {
   const suggestion = new URL(newIssue);
@@ -874,21 +933,23 @@ function renderPlaceIndex(shown) {
   });
   $('suggestSafe').href = suggestion.href;
  }
- $('indexTitle').textContent = filtered
+ $('indexTitle').textContent = favorites ? 'Guardados · ' + formatNumber.format(places.length) : filtered
   ? (categories.size === 1 ? labels[categories.values().next().value] : 'Categorías seleccionadas') + ' · ' + formatNumber.format(places.length)
   : term ? 'Resultados · ' + formatNumber.format(places.length)
    : activeZone ? zones.get(activeZone).name + ' · ' + formatNumber.format(places.length) : 'En esta vista · ' + formatNumber.format(places.length);
- const entries = byViewport ? places.slice(0, 60) : places;
+ const entries = places.slice(0, byViewport ? 60 : placeListLimit);
  quickPlaces.innerHTML = entries.length ? entries.map(place => {
   const area = areaOf(place);
   return '<button type="button" class="index-link" data-id="' + safe(place.id) +
    '" aria-current="' + (selected === place.id) + '">' + categoryIcon(place.cat) + '<span>' + safe(place.name) +
    (place.unnamed ? '<small>Sin nombre · ' + safe(place.id) + '</small>'
     : area ? '<small>' + safe(area) + '</small>' : '') +
-   '</span><span class="index-arrow" aria-hidden="true">↗</span></button>';
- }).join('') : '<p class="index-empty">No hay lugares para estos filtros.</p>';
+   '</span><span class="index-arrow" aria-hidden="true">' + (done.has(place.id) ? '✓' : '↗') + '</span></button>';
+ }).join('') : '<p class="index-empty">' + (favorites ? 'Guarda un lugar desde su ficha para verlo aquí.' : 'No hay lugares para estos filtros.') + '</p>';
  if (entries.length < places.length) {
-  quickPlaces.insertAdjacentHTML('beforeend', '<p class="index-empty">Se muestran los 60 más cercanos al centro del mapa.</p>');
+  quickPlaces.insertAdjacentHTML('beforeend', byViewport
+   ? '<p class="index-empty">Se muestran los 60 más cercanos al centro del mapa.</p>'
+   : '<button type="button" class="index-link" id="morePlaces">Mostrar más lugares</button>');
  }
 }
 
@@ -909,37 +970,49 @@ function placesInView(places) {
 }
 
 quickPlaces.onclick = event => {
+ if (event.target.closest('#morePlaces')) {
+  const firstNew = placeListLimit;
+  placeListLimit += 100;
+  renderPlaceIndex(matchingPlaces());
+  quickPlaces.querySelectorAll('button[data-id]')[firstNew]?.focus();
+  return;
+ }
  const button = event.target.closest('button[data-id]');
- if (button) selectLandmark(byId.get(button.dataset.id));
+ if (!button) return;
+ const place = byId.get(button.dataset.id);
+ if (explorerMode === 'saved' && !visible(place)) openRoute(placeRoute(place));
+ else selectLandmark(place);
 };
 
 const mapDrawer = $('mapDrawer');
 
+const explorerButtons = {
+ categories: $('openCategories'), places: $('openPlaces'), saved: $('openSaved')
+};
+function setExplorer(mode) {
+ explorerMode = mode;
+ placeListLimit = 100;
+ for (const [view, button] of Object.entries(explorerButtons)) button.setAttribute('aria-expanded', view === mode);
+ $('mapCategories').hidden = mode !== 'categories';
+ $('placeIndex').hidden = mode !== 'places' && mode !== 'saved';
+ if (!$('placeIndex').hidden) {
+  $('placeIndex').scrollTop = 0;
+  renderPlaceIndex(matchingPlaces());
+ }
+}
+for (const [mode, button] of Object.entries(explorerButtons)) {
+ button.onclick = () => setExplorer(explorerMode === mode ? undefined : mode);
+}
+
 function setDrawer(view) {
- const detail = view === 'detail';
  mapDrawer.hidden = !view;
- $('openPlaces').setAttribute('aria-expanded', Boolean(view));
- $('drawerDetail').setAttribute('aria-pressed', detail);
- $('drawerDetail').disabled = !selected;
- $('drawerList').setAttribute('aria-pressed', view === 'list');
- $('detail').hidden = !detail;
- $('placeIndex').hidden = detail;
- $('drawerProgress').hidden = detail;
  $('drawerBody').scrollTop = 0;
- if (view && matchMedia('(max-width:720px)').matches) $('mapCategories').open = false;
- if (view === 'list') renderPlaceIndex(matchingPlaces());
  if (lastViewport) lastViewport.center = mapFocus(lastViewport);
 }
 
-$('openPlaces').onclick = () => {
- setDrawer('list');
- $('drawerList').focus({preventScroll:true});
-};
-$('drawerDetail').onclick = () => setDrawer('detail');
-$('drawerList').onclick = () => setDrawer('list');
 $('drawerClose').onclick = () => {
  setDrawer(null);
- $('openPlaces').focus({preventScroll:true});
+ (explorerButtons[explorerMode] || $('openPlaces')).focus({preventScroll:true});
 };
 const fullscreenButton = $('mapFullscreen');
 const mapColumn = $('mapColumn');
@@ -1053,8 +1126,7 @@ async function copyPlaceLink(place, button) {
 
 function renderDetail() {
  const d = byId.get(selected);
- $('drawerDetail').disabled = !d;
- if (!d && !mapDrawer.hidden && !$('detail').hidden) setDrawer('list');
+ if (!d && !mapDrawer.hidden) setDrawer(null);
  if (!d) {
   $('detail').innerHTML = '<h2>Explora Leonida</h2><p class="muted">Busca un lugar o elige un marcador para abrir su ficha y registrar tu visita.</p>';
   return;
@@ -1064,17 +1136,26 @@ function renderDetail() {
   '<p class="place-id">' + safe(d.id) + ' · ' + safe(labels[d.cat] || labels.other) + '</p>' +
   '<h2>' + safe(d.name) + '</h2>' +
   (d.unnamed ? '<p class="muted">Nombre sin identificar' + (area ? ' · ' + safe(area) : '') + '</p>'
-   : area ? '<p class="muted">' + safe(area) + '</p>' : '') +
+   : area ? '<p class="muted">' + (d.approximateArea ? 'Cerca de ' : '') + safe(area) + '</p>' : '') +
   renderPlacePhoto(d) +
   renderSafeOpening(d) +
   (d.community ? renderObjectiveDetail(d) : '') +
   (d.reference ? '<p class="muted">Referencia real<br>' + safe(d.reference) + '</p>' : '') +
-  '<button type="button" id="toggleDone" class="btn' + (visited ? ' secondary' : '') + '" aria-pressed="' + visited + '">' +
+  '<div class="detail-actions"><button type="button" id="toggleDone" class="btn' + (visited ? ' secondary' : '') + '" aria-pressed="' + visited + '">' +
   (visited ? '✓ Visitado · Desmarcar' : 'Marcar como visitado') + '</button>' +
+  '<button class="btn secondary" id="toggleSaved" type="button" aria-pressed="' + savedPlaces.has(d.id) + '">' +
+  (savedPlaces.has(d.id) ? 'Guardado' : 'Guardar') + '</button></div>' +
   '<div class="detail-tools"><button id="copyPlaceLink" type="button">Copiar enlace</button>' +
   '<span class="muted" id="placeLinkStatus" role="status"></span>' +
   '<input id="placeLinkValue" aria-label="Enlace a la ficha" type="url" readonly hidden></div>';
  $('copyPlaceLink').onclick = event => copyPlaceLink(d, event.currentTarget);
+ $('toggleSaved').onclick = () => {
+  if (savedPlaces.has(d.id)) savedPlaces.delete(d.id);
+  else savedPlaces.add(d.id);
+  try {localStorage.setItem(savedKey, JSON.stringify([...savedPlaces]));} catch {}
+  render();
+  $('toggleSaved').focus({preventScroll:true});
+ };
  const reportButton = $('reportPhoto');
  if (reportButton) reportButton.onclick = () => openPhotoReport(d);
  const photo = $('detail').querySelector('.poi-photo img');
@@ -1104,6 +1185,11 @@ function renderSafeOpening(place) {
 }
 
 function renderObjectiveDetail(place) {
+ if (place.sourceKey) {
+  const url = 'https://gta6help.com/map/?place=' + encodeURIComponent(place.sourceKey);
+  return '<p class="muted objective-source">Posición de los datos del juego · <a href="' + url +
+   '" target="_blank" rel="noopener">GTAVIMap en GTA6Help</a></p>';
+ }
  const source = 'https://fbritoferreira.github.io/gta6/?id=' + encodeURIComponent(place.id);
  return (place.note ? '<p>' + safe(place.note) + '</p>' : '') +
   (place.sourceNote ? '<p class="muted">Nota de la comunidad (original)<br>' + safe(place.sourceNote) + '</p>' : '') +
@@ -1191,9 +1277,6 @@ function render() {
  const visited = activeZone ? scoped.filter(place => done.has(place.id)).length : done.size;
  const pct = scoped.length ? Math.round(visited / scoped.length * 100) : 0;
  const fraction = formatNumber.format(visited) + '/' + formatNumber.format(scoped.length);
- $('pct').textContent = pct + '%';
- $('fraction').textContent = fraction;
- $('fill').style.width = pct + '%';
  $('statPct').textContent = pct + '%';
  $('statCount').textContent = fraction + ' lugares';
  $('visibleCount').textContent = formatNumber.format(shown.length) + ' lugares';
@@ -1230,7 +1313,21 @@ function showSearchResults() {
  results.replaceChildren();
  if (!term) return;
  const matches = matchingPlaces().slice(0, 25);
- if (!matches.length) {
+ const matchingCategories = Object.entries(labels).filter(([, label]) => normalizeSearch(label).includes(term)).slice(0, 5);
+ for (const [id, label] of matchingCategories) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'search-result';
+  button.innerHTML = '<span><strong>' + safe(label) + '</strong></span><span class="result-kind">Categoría</span>';
+  button.onclick = () => {
+   term = search.value = '';
+   applyCategory(id);
+   if ($('progressView').classList.contains('hidden')) setExplorer('places');
+   search.focus();
+  };
+  results.appendChild(button);
+ }
+ if (!matches.length && !matchingCategories.length) {
   results.innerHTML = '<p class="empty-results" role="status">No hay lugares con esa búsqueda.</p>';
   return;
  }
@@ -1253,21 +1350,31 @@ function showSearchResults() {
 
 function updateCategoryOptions() {
  const counts = {};
- for (const place of zonePlaces()) counts[place.cat] = (counts[place.cat] || 0) + 1;
+ const visits = {};
+ for (const place of zonePlaces()) {
+  counts[place.cat] = (counts[place.cat] || 0) + 1;
+  if (done.has(place.id)) visits[place.cat] = (visits[place.cat] || 0) + 1;
+ }
+ $('mapCategories').toggleAttribute('data-filtered', categories.size > 0);
  for (const input of categoryOptions.querySelectorAll('input')) {
-  input.checked = categories.has(input.value);
+  input.checked = categoryVisible(input.value);
   const count = counts[input.value] || 0;
   const option = input.closest('.category-option');
-  option.querySelector('.category-count').textContent = count;
-  input.disabled = count === 0 && !input.checked;
+  const counter = option.querySelector('.category-count');
+  counter.textContent = visits[input.value] ? visits[input.value] + '/' + count : count;
+  counter.title = (visits[input.value] || 0) + ' visitados de ' + count;
+  input.disabled = count === 0;
   option.querySelector('button').disabled = count === 0;
  }
- $('categorySummary').textContent = categories.size ? 'Categorías · ' + categories.size : 'Categorías · Todas';
- filters.value = categories.size > 1 ? 'multiple' : categories.values().next().value || 'all';
+ $('categorySummary').textContent = categoriesHidden ? '0 activas' : categories.size ? categories.size + ' activas' : 'Todas activas';
+ $('hideCategories').disabled = categoriesHidden;
+ $('clearCategories').disabled = !categoriesHidden && !categories.size;
+ filters.value = categoriesHidden ? 'none' : categories.size > 1 ? 'multiple' : categories.values().next().value || 'all';
  $('clearZone').href = viewRoute($('progressView').classList.contains('hidden') ? 'map' : 'progress', '');
 }
 
 function refreshCategoryFilter() {
+ placeListLimit = 100;
  if (selected && !visible(byId.get(selected))) {
   selected = undefined;
   focusedLandmark = undefined;
@@ -1276,7 +1383,7 @@ function refreshCategoryFilter() {
    history.replaceState(null, '', viewRoute('map'));
   }
  }
- quickPlaces.scrollTop = 0;
+ $('placeIndex').scrollTop = 0;
  $('progressList').scrollTop = 0;
  render();
  if (document.activeElement === search) showSearchResults();
@@ -1285,15 +1392,19 @@ function refreshCategoryFilter() {
 
 function applyCategory(value) {
  categories.clear();
- if (value !== 'all') categories.add(value);
+ categoriesHidden = value === 'none';
+ if (value !== 'all' && !categoriesHidden) categories.add(value);
  refreshCategoryFilter();
 }
 
 categoryOptions.onchange = event => {
  const input = event.target;
  if (!input.matches('input[type="checkbox"]')) return;
+ if (!categoriesHidden && !categories.size) for (const id of Object.keys(labels)) categories.add(id);
  if (input.checked) categories.add(input.value);
  else categories.delete(input.value);
+ categoriesHidden = categories.size === 0;
+ if (categories.size === Object.keys(labels).length) categories.clear();
  refreshCategoryFilter();
 };
 categoryOptions.onclick = event => {
@@ -1301,6 +1412,7 @@ categoryOptions.onclick = event => {
  if (only) applyCategory(only.dataset.only);
 };
 $('clearCategories').onclick = () => applyCategory('all');
+$('hideCategories').onclick = () => applyCategory('none');
 filters.onchange = () => applyCategory(filters.value);
 $('catStats').onclick = event => {
  const button = event.target.closest('button[data-category]');
@@ -1310,7 +1422,7 @@ $('catStats').onclick = event => {
  $('catStats').querySelector('[data-category="' + clicked + '"]').focus({preventScroll:true});
 };
 search.oninput = () => {
- term = search.value.trim().toLocaleLowerCase('es');
+ term = normalizeSearch(search.value.trim());
  render();
  showSearchResults();
 };
@@ -1596,10 +1708,10 @@ function apply(refresh = true) {
  updateZoomControls();
  updateTiles();
  if (refresh) refreshMarkers();
- if (!mapDrawer.hidden && !$('placeIndex').hidden && !categories.size && !term && !activeZone) {
+ if (explorerMode === 'places' && !categoriesHidden && !categories.size && !term && !activeZone) {
   clearTimeout(placeListUpdate);
   placeListUpdate = setTimeout(() => {
-   if (!mapDrawer.hidden && !$('placeIndex').hidden && !quickPlaces.contains(document.activeElement)) renderPlaceIndex(matchingPlaces());
+   if (explorerMode === 'places' && !quickPlaces.contains(document.activeElement)) renderPlaceIndex(matchingPlaces());
   }, 125);
  }
  svg.style.width = side + 'px';
@@ -1610,7 +1722,7 @@ function apply(refresh = true) {
 
 let placeListUpdate;
 function mapFocus({w, h}) {
- const detailOpen = !mapDrawer.hidden && !$('detail').hidden;
+ const detailOpen = !mapDrawer.hidden;
  if (matchMedia('(max-width:720px)').matches) {
   const top = detailOpen ? $('mapConsole').offsetHeight + 8 : $('mapSearchControls').offsetHeight + 60;
   const bottom = detailOpen ? h - mapDrawer.offsetHeight - 8 : h;
@@ -1766,6 +1878,7 @@ function refreshMarkers() {
  markerLayer.appendChild(markers);
 }
 
+setExplorer(matchMedia('(min-width:721px)').matches ? 'categories' : undefined);
 readRoute();
 })();
 </script>
