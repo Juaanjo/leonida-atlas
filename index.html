@@ -627,7 +627,7 @@ body:has(.map-expanded) {overflow:hidden}
   <button class="btn secondary" value="cancel" autofocus>Cerrar</button>
  </form>
 </dialog>
-<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos adaptados de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span>Leonida Atlas v0.13.0</span></footer>
+<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos adaptados de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span>Leonida Atlas v0.13.1</span></footer>
 <script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script src="assets/community-objectives.js?v=0121"></script><script src="assets/game-locations.js?v=0130"></script><script>
 (() => {
 'use strict';
@@ -812,6 +812,7 @@ function show(tab) {
   $(name + 'Tab').setAttribute('aria-pressed', active);
  }
  document.body.classList.toggle('map-page', tab === 'map');
+ if (tab !== 'map') results.replaceChildren();
  const controls = tab === 'map' ? $('mapSearchControls') : $('progressControls');
  if ($('placeToolbar').parentElement !== controls) controls.append($('placeToolbar'), $('zoneBar'));
  $('placeToolbar').hidden = tab === 'guide';
@@ -1311,7 +1312,8 @@ $('progressList').onclick = event => {
 
 function showSearchResults() {
  results.replaceChildren();
- if (!term) return;
+ // Mi progreso ya muestra las coincidencias en su lista; no cubrirla con otro menú.
+ if (!term || !$('progressView').classList.contains('hidden')) return;
  const matches = matchingPlaces().slice(0, 25);
  const matchingCategories = Object.entries(labels).filter(([, label]) => normalizeSearch(label).includes(term)).slice(0, 5);
  for (const [id, label] of matchingCategories) {
@@ -1429,7 +1431,10 @@ search.oninput = () => {
 search.addEventListener('focus', showSearchResults);
 search.addEventListener('keydown', event => {
  if (event.key === 'Enter' || event.key === 'ArrowDown') {
-  const first = results.querySelector('button');
+  const inProgress = !$('progressView').classList.contains('hidden');
+  const first = inProgress && term
+   ? $('progressList').querySelector('button[data-id]')
+   : results.querySelector('button');
   if (!first) return;
   event.preventDefault();
   if (event.key === 'Enter') first.click();
