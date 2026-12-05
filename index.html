@@ -146,6 +146,15 @@ select {padding:6px 9px;max-width:100%}
 .progress-list-panel {min-width:0}
 .list-summary {padding:5px 0 11px;border-bottom:1px solid var(--ink);color:var(--muted);font-size:13px}
 #progressList {max-height:590px;overflow:auto}
+.progress-list-tools {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px}
+.progress-list-tools h3 {margin:0}
+#pendingMode {min-height:44px;width:auto;margin:0;padding:8px 12px}
+#pendingMode[aria-pressed=true] {background:var(--ink);color:var(--cream)}
+.pending-group + .pending-group {margin-top:12px}
+.pending-group h4 {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 4px;margin:0;border-bottom:1px solid var(--rule);font-size:13px}
+#nextPending {margin-top:8px;max-width:100%;text-align:left}
+#nextPending small {display:block;margin-top:3px;font-size:12px;font-weight:400}
+.guide-actions {display:flex;flex-wrap:wrap;gap:0 10px}
 .listitem {padding-inline:8px}
 .listitem small {margin-left:5px}
 .visit-status {color:var(--green);font-weight:700}
@@ -542,7 +551,10 @@ body:has(.map-expanded) {overflow:hidden}
     <p class="kicker">Leonida Keys</p>
     <h2 id="guideTitle" tabindex="-1">Key Lento</h2>
     <p>En los Keys, Brian deja a Jason vivir en una de sus propiedades a cambio de que le eche una mano. Puedes reconocer la casa y el taller náutico de Brian en esta ruta.</p>
-    <a class="btn" href="#mapa&zona=key-lento">Explorar Key Lento en el mapa <span aria-hidden="true">↗</span></a>
+    <div class="guide-actions">
+     <a class="btn" href="#mapa&zona=key-lento">Explorar Key Lento en el mapa <span aria-hidden="true">↗</span></a>
+     <a class="btn secondary" href="#progreso&zona=key-lento&pendientes=1">Ver pendientes</a>
+    </div>
    </div>
    <img src="assets/poi-photos/L266.jpg" width="960" height="432" loading="lazy" decoding="async" alt="La casa elevada de Jason en Key Lento">
   </div>
@@ -573,7 +585,10 @@ body:has(.map-expanded) {overflow:hidden}
   </div>
   <div class="progress-layout">
    <section class="progress-list-panel" aria-labelledby="listTitle">
-    <h3 id="listTitle">Localizaciones</h3>
+    <div class="progress-list-tools">
+     <h3 id="listTitle">Localizaciones</h3>
+     <button id="pendingMode" class="btn secondary" type="button" aria-pressed="false" hidden>Qué me falta</button>
+    </div>
     <div id="progressList"></div>
    </section>
    <aside class="progress-side" aria-label="Categorías y copia de progreso">
@@ -620,7 +635,7 @@ body:has(.map-expanded) {overflow:hidden}
   <button class="btn secondary" value="cancel" autofocus>Cerrar</button>
  </form>
 </dialog>
-<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos adaptados de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span>Leonida Atlas v0.13.2</span></footer>
+<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos adaptados de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span>Leonida Atlas v0.13.3</span></footer>
 <script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script src="assets/community-objectives.js?v=0121"></script><script src="assets/game-locations.js?v=0130"></script><script>
 (() => {
 'use strict';
@@ -790,14 +805,15 @@ for (const [id, zone] of [...zones].sort((a, b) => a[1].name.localeCompare(b[1].
 }
 if (zones.get('sin-zona').places.length) zoneFilter.add(new Option(zones.get('sin-zona').name, 'sin-zona'));
 
-let activeZone = '';
+let activeZone = '', pendingMode = false;
 const keyLento = (zones.get('key-lento')?.places || []).filter(projectLandmark);
 const keyLentoIds = new Set(keyLento.map(place => place.id));
 const zonePlaces = () => zones.get(activeZone)?.places || DATA;
 
-function viewRoute(tab, zone = activeZone) {
+function viewRoute(tab, zone = activeZone, onlyPending = pendingMode) {
  const query = new URLSearchParams();
  if (zone) query.set('zona', zone);
+ if (tab === 'progress' && zone === 'key-lento' && onlyPending) query.set('pendientes', '1');
  if (categoriesHidden) query.set('categoria', 'ninguna');
  else for (const cat of categories) query.append('categoria', cat);
  return '#' + (tab === 'progress' ? 'progreso' : 'mapa') + (query.size ? '&' + query.toString() : '');
@@ -834,10 +850,23 @@ $('clearZone').onclick = event => {
  zoneFilter.onchange();
 };
 
+// Keep search and filters local to the browser's history entry, not in shared links.
+function rememberRoute() {
+ history.replaceState({
+  atlasRoute:location.hash, query:search.value, categories:[...categories],
+  categoriesHidden, hide, progressScroll:$('progressList').scrollTop
+ }, '', location.href);
+}
+
 function openRoute(hash) {
  if (location.hash === hash) readRoute();
- else location.hash = hash;
+ else {
+  rememberRoute();
+  location.hash = hash;
+ }
 }
+
+$('pendingMode').onclick = () => openRoute(viewRoute('progress', 'key-lento', !pendingMode));
 
 function readRoute() {
  const route = new URLSearchParams(location.hash.slice(1));
@@ -850,6 +879,8 @@ function readRoute() {
  const zone = zones.get(requestedZone);
  activeZone = zone && (!landmark || zone.ids.has(landmark.id)) ? requestedZone : '';
  const tab = route.get('guia') === 'key-lento' ? 'guide' : route.has('progreso') ? 'progress' : 'map';
+ pendingMode = tab === 'progress' && activeZone === 'key-lento' && route.get('pendientes') === '1';
+ const previous = history.state?.atlasRoute === location.hash ? history.state : null;
  show(tab);
  if (tab === 'guide') {
   renderGuide();
@@ -866,15 +897,26 @@ function readRoute() {
   selected = focusedLandmark = undefined;
  }
  for (const category of requestedCategories) categories.add(category);
+ if (previous) {
+  search.value = previous.query;
+  term = normalizeSearch(search.value.trim());
+  results.replaceChildren();
+  categories.clear();
+  for (const category of previous.categories) categories.add(category);
+  categoriesHidden = previous.categoriesHidden;
+  $('hideDone').checked = hide = previous.hide;
+ }
  if (landmark && tab === 'map') {
-  selectLandmark(landmark);
+  selectLandmark(landmark, {fromRoute:true});
   return;
  }
+ selected = focusedLandmark = undefined;
  if (tab === 'map') {
   if (!lastViewport || wasScoped !== activeZone || activeZone) resetOverview();
   else {resizeMap(); apply(false);}
  }
  render();
+ if (tab === 'progress' && previous) $('progressList').scrollTop = previous.progressScroll;
  if (tab === 'progress' && route.has('transferir')) {
   history.replaceState(null, '', viewRoute('progress'));
   reviewTransferredProgress(route.get('transferir'));
@@ -1124,6 +1166,17 @@ async function copyPlaceLink(place, button) {
  }
 }
 
+function nextKeyLentoPending(place) {
+ if (!keyLentoIds.has(place.id)) return null;
+ let best = null, bestDistance = Infinity;
+ for (const candidate of keyLento) {
+  if (candidate.id === place.id || done.has(candidate.id)) continue;
+  const distance = (place.wx - candidate.wx) ** 2 + (place.wy - candidate.wy) ** 2;
+  if (distance < bestDistance) {best = candidate; bestDistance = distance;}
+ }
+ return best;
+}
+
 function renderDetail() {
  const d = byId.get(selected);
  if (!d && !mapDrawer.hidden) setDrawer(null);
@@ -1131,7 +1184,7 @@ function renderDetail() {
   $('detail').innerHTML = '<h2>Explora Leonida</h2><p class="muted">Busca un lugar o elige un marcador para abrir su ficha y registrar tu visita.</p>';
   return;
  }
- const visited = done.has(d.id), area = areaOf(d);
+ const visited = done.has(d.id), area = areaOf(d), next = nextKeyLentoPending(d);
  $('detail').innerHTML =
   '<p class="place-id">' + safe(d.id) + ' · ' + safe(labels[d.cat] || labels.other) + '</p>' +
   '<h2>' + safe(d.name) + '</h2>' +
@@ -1145,9 +1198,12 @@ function renderDetail() {
   (visited ? '✓ Visitado · Desmarcar' : 'Marcar como visitado') + '</button>' +
   '<button class="btn secondary" id="toggleSaved" type="button" aria-pressed="' + savedPlaces.has(d.id) + '">' +
   (savedPlaces.has(d.id) ? 'Guardado' : 'Guardar') + '</button></div>' +
+  (next ? '<button id="nextPending" class="btn secondary" type="button">Siguiente pendiente <small>' +
+   safe(next.name) + '</small></button>' : '') +
   '<div class="detail-tools"><button id="copyPlaceLink" type="button">Copiar enlace</button>' +
   '<span class="muted" id="placeLinkStatus" role="status"></span>' +
   '<input id="placeLinkValue" aria-label="Enlace a la ficha" type="url" readonly hidden></div>';
+ if (next) $('nextPending').onclick = () => selectLandmark(next, {clearSearch:true, zone:'key-lento'});
  $('copyPlaceLink').onclick = event => copyPlaceLink(d, event.currentTarget);
  $('toggleSaved').onclick = () => {
   if (savedPlaces.has(d.id)) savedPlaces.delete(d.id);
@@ -1294,20 +1350,42 @@ function render() {
    (places.length ? 100 * visits / places.length : 0) + '%"></span></span></button>';
  }).join('');
 
- const listed = !categories.size && !activeZone && !term ? shown.slice(0, 100) : shown;
- $('progressList').innerHTML =
-  '<p class="list-summary">' + (listed.length
-    ? formatNumber.format(listed.length) + ' de ' + formatNumber.format(shown.length) + ' lugares'
-    : 'Sin lugares para estos filtros') + '</p>' +
-  listed.map(d => '<button type="button" class="listitem" data-id="' + safe(d.id) + '"><span class="category-label">' +
+ const pendingToggle = $('pendingMode');
+ pendingToggle.hidden = activeZone !== 'key-lento';
+ pendingToggle.setAttribute('aria-pressed', pendingMode);
+ $('listTitle').textContent = pendingMode ? 'Pendientes de Key Lento' : 'Localizaciones';
+ const row = d => '<button type="button" class="listitem" data-id="' + safe(d.id) + '"><span class="category-label">' +
    categoryIcon(d.cat) + '<span>' + safe(d.name) + ' <small class="muted">' + safe(d.id) +
    '</small></span></span><span class="visit-status">' +
-   (done.has(d.id) ? '<span aria-label="Visitado">✓</span>' : '<span aria-label="Pendiente">○</span>') + '</span></button>').join('');
+   (done.has(d.id) ? '<span aria-label="Visitado">✓</span>' : '<span aria-label="Pendiente">○</span>') + '</span></button>';
+ if (pendingMode) {
+  const groups = new Map();
+  for (const d of shown) {
+   if (done.has(d.id)) continue;
+   if (!groups.has(d.cat)) groups.set(d.cat, []);
+   groups.get(d.cat).push(d);
+  }
+  $('progressList').innerHTML = '<p class="list-summary" role="status">' + (groups.size
+   ? formatNumber.format([...groups.values()].reduce((n, items) => n + items.length, 0)) + ' pendientes en esta lista'
+   : 'No hay pendientes con estos filtros.') + '</p>' +
+   Object.entries(labels).filter(([id]) => groups.has(id)).map(([id, label]) => {
+    const places = groups.get(id);
+    return '<section class="pending-group" aria-labelledby="pending-' + id + '"><h4 id="pending-' + id +
+     '"><span class="category-name">' + categoryIcon(id) + safe(label) + '</span><span class="muted">' +
+     formatNumber.format(places.length) + '</span></h4>' + places.map(row).join('') + '</section>';
+   }).join('');
+ } else {
+  const listed = !categories.size && !activeZone && !term ? shown.slice(0, 100) : shown;
+  $('progressList').innerHTML =
+   '<p class="list-summary">' + (listed.length
+    ? formatNumber.format(listed.length) + ' de ' + formatNumber.format(shown.length) + ' lugares'
+    : 'Sin lugares para estos filtros') + '</p>' + listed.map(row).join('');
+ }
 }
 
 $('progressList').onclick = event => {
  const button = event.target.closest('button[data-id]');
- if (button) selectLandmark(byId.get(button.dataset.id));
+ if (button) selectLandmark(byId.get(button.dataset.id), {clearSearch:true});
 };
 
 function showSearchResults() {
@@ -1340,12 +1418,7 @@ function showSearchResults() {
   button.className = 'search-result';
   button.innerHTML = '<span class="category-label">' + categoryIcon(d.cat) + '<span><strong>' + safe(d.name) + '</strong>' +
    (area ? '<small>' + safe(area) + '</small>' : '') + '</span></span><span class="place-id">' + safe(d.id) + '</span>';
-  button.onclick = () => {
-   term = '';
-   search.value = '';
-   results.replaceChildren();
-   selectLandmark(d);
-  };
+  button.onclick = () => selectLandmark(d, {clearSearch:true});
   results.appendChild(button);
  }
 }
@@ -1794,13 +1867,24 @@ function projectLandmark(landmark) {
  return u >= 0 && u < 1024 && v >= 0 && v < 1024 ? {u, v} : null;
 }
 
-function selectLandmark(landmark) {
+function selectLandmark(landmark, {fromRoute = false, clearSearch = false, zone = activeZone} = {}) {
+ const hash = placeRoute(landmark, zone);
+ const navigation = !fromRoute && location.hash !== hash;
+ if (navigation) {
+  rememberRoute();
+  history.pushState(null, '', hash);
+ }
+ if (clearSearch) {
+  term = search.value = '';
+  results.replaceChildren();
+ }
+ activeZone = zone;
+ pendingMode = false;
  selected = landmark.id;
  focusedLandmark = landmark.id;
  show('map');
  setDrawer('detail');
- const hash = placeRoute(landmark, activeZone);
- if (location.hash !== hash) history.replaceState(null, '', hash);
+ if (navigation) rememberRoute();
  const position = projectLandmark(landmark);
  if (position) {
   scale = maxScale;

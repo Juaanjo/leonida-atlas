@@ -10,6 +10,8 @@ Sirve la raíz del repositorio con `python3 -m http.server 8765 --bind 127.0.0.1
 2. En **Mapa**, busca `Jason` y selecciona **Jason's House (L266)**: deben verse la ficha y su marcador seleccionado.
 3. En **Mi progreso**, busca `Jason` y selecciona esa misma fila: debe volver al mapa y abrir L266, no otro resultado. Repite desde el teclado con Intro y en pantalla estrecha.
 4. Marca L266 como visitado, recarga y comprueba que sigue marcado.
-5. Tras publicar, comprueba el número de versión y repite la prueba afectada en la web pública.
+5. En «Mi progreso», selecciona Key Lento, busca Jason y abre L266. Atrás debe restaurar la zona y la búsqueda; Adelante debe reabrir la ficha. Recargar también debe recuperar el lugar y la zona.
+6. Abre «Qué me falta» desde Key Lento. Debe agrupar por categoría y omitir los visitados. Marca un pendiente, abre «Siguiente pendiente» y vuelve hacia atrás dos veces: el visitado no debe estar en la lista. Repite en pantalla estrecha.
+7. Tras publicar, comprueba el número de versión y repite la prueba afectada en la web pública.
 
 La versión 1.0 queda reservada para el lanzamiento final.
