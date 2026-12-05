@@ -23,7 +23,8 @@ Sirve la raíz del repositorio con `python3 -m http.server 8765 --bind 127.0.0.1
 15. En «Mi progreso», comprueba que las zonas en marcha se ordenen por objetivos pendientes. Los dos recuentos deben abrir la lista exacta de objetivos o lugares que faltan, sin duplicados.
 16. Guarda un lugar y un objetivo desde sus fichas. En «Mi vuelta» comprueba el estado pendiente, que «Ver en el mapa» muestre solo los puntos guardados y que al cerrar una ficha el mapa vuelva a encuadrarlos. Marca uno como visitado, recarga y comprueba que se conserva en la lista con el mismo estado que en «Mi progreso». Quitar un punto de la lista no debe borrar su visita.
 17. Abre «Buzón» desde Mapa, Guías y Mi progreso y comprueba los dos tipos de mensaje. Desde una ficha, «Reportar un problema» debe enviar el código del lugar; los reportes de foto deben seguir usando su propio formulario. Cierra el buzón y comprueba que la vista no cambie.
-18. Tras publicar, comprueba el número de versión y repite la prueba afectada en la web pública.
+18. En «Mi vuelta», abre una parada de la lista o su marcador. Al marcarla, la ficha debe seguir abierta y ofrecer «Siguiente parada» con el pendiente más cercano de la lista, aunque sea de otra categoría. El último punto debe mostrar «Vuelta completada»; desmarcarlo debe volver a abrir la vuelta.
+19. Tras publicar, comprueba el número de versión y repite la prueba afectada en la web pública.
 
 La versión 1.0 queda reservada para el lanzamiento final.
 

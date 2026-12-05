@@ -192,10 +192,12 @@ select {padding:6px 9px;max-width:100%}
 .other-pending summary {min-height:44px;padding:11px 6px;font-size:13px;font-weight:650;cursor:pointer}
 .other-pending summary:hover {background:var(--hover)}
 .pending-group h4 {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 4px;margin:0;border-bottom:1px solid var(--rule);font-size:13px}
-#nextPending {margin-top:8px;max-width:100%;text-align:left}
+:is(#nextPending,#nextRoundStop) {margin-top:8px;max-width:100%;text-align:left}
 .category-run-progress {display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;padding:7px 9px;margin:9px 0;border:1px solid var(--rule);border-radius:5px;background:var(--hover);font-size:13px;font-variant-numeric:tabular-nums}
 .category-run-end {margin-top:8px;color:var(--green);font-weight:650;font-size:13px}
-#nextPending small {display:block;margin-top:3px;font-size:12px;font-weight:400}
+:is(#nextPending,#nextRoundStop) small {display:block;margin-top:3px;font-size:12px;font-weight:400}
+.round-run {margin-top:8px;font-size:13px;font-variant-numeric:tabular-nums}
+.round-run strong {color:var(--green)}
 .guide-actions {display:flex;flex-wrap:wrap;gap:0 10px}
 .listitem {padding-inline:8px}
 .listitem small {margin-left:5px}
@@ -804,7 +806,7 @@ body:has(.map-expanded) {overflow:hidden}
   <button class="btn secondary" value="cancel" autofocus>Cerrar</button>
  </form>
 </dialog>
-<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos y capturas de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Gracias a quienes aportan capturas · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span id="atlasVersion">Leonida Atlas v0.13.24</span></footer>
+<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos y capturas de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Gracias a quienes aportan capturas · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span id="atlasVersion">Leonida Atlas v0.13.25</span></footer>
 <script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script src="assets/community-objectives.js?v=0121"></script><script src="assets/game-locations.js?v=0130"></script><script>
 (() => {
 'use strict';
@@ -1393,7 +1395,8 @@ function renderPlaceIndex(shown) {
  $('roundListTools').hidden = !favorites;
  if (favorites) {
   const count = places.filter(place => !done.has(place.id)).length;
-  $('roundListStatus').textContent = count + (count === 1 ? ' pendiente' : ' pendientes');
+  $('roundListStatus').textContent = places.length && !count ? 'Vuelta completada' :
+   count + (count === 1 ? ' pendiente' : ' pendientes');
   const mapLink = $('roundMapLink');
   mapLink.hidden = !places.some(projectLandmark);
   mapLink.href = roundRoute;
@@ -1460,7 +1463,7 @@ quickPlaces.onclick = event => {
  const button = event.target.closest('button[data-id]');
  if (!button) return;
  const place = byId.get(button.dataset.id);
- if (explorerMode === 'saved' && !visible(place)) openRoute(placeRoute(place));
+ if (explorerMode === 'saved' && !roundMap) openRoute(placeRoute(place, '') + '&vuelta=1');
  else selectLandmark(place);
 };
 
@@ -1800,6 +1803,24 @@ function nextGuidePending(place, zone, candidates = guides.get(zone)?.places) {
  return best;
 }
 
+function roundStopAfter(place) {
+ const origin = projectLandmark(place);
+ let best = null, fallback = null, distance = Infinity;
+ for (const candidate of roundPlaces()) {
+  if (candidate.id === place.id || done.has(candidate.id)) continue;
+  fallback ??= candidate;
+  const point = projectLandmark(candidate);
+  if (!origin || !point) continue;
+  const candidateDistance = (origin.u - point.u) ** 2 + (origin.v - point.v) ** 2;
+  if (candidateDistance < distance) {
+   best = candidate;
+   distance = candidateDistance;
+  }
+ }
+ // Without coordinates, continue in the user's list order instead of guessing proximity.
+ return best || fallback;
+}
+
 function renderApproximateArea(place) {
  if (!place.approximateArea) return '';
  // The zone assignment is approximate, not the marker coordinates.
@@ -1828,7 +1849,10 @@ function renderDetail() {
   return;
  }
  const visited = done.has(d.id), area = areaOf(d);
- const run = categoryRunFor(d);
+ const run = roundMap ? null : categoryRunFor(d);
+ const inRound = roundMap && savedPlaces.has(d.id);
+ const remainingRound = inRound ? roundPending() : 0;
+ const roundNext = inRound && visited ? roundStopAfter(d) : null;
  const zone = run ? activeZone : guides.get(activeZone)?.ids.has(d.id) ? activeZone : guideZoneOf(d);
  const next = roundMap ? null : nextGuidePending(d, zone, run?.places);
  const nextLabel = !run ? 'Siguiente pendiente' : d.cat === 'card' ? 'Siguiente carta pendiente' : 'Siguiente de esta categoría';
@@ -1851,6 +1875,11 @@ function renderDetail() {
   '<button class="btn secondary" id="toggleSaved" type="button" aria-pressed="' + savedPlaces.has(d.id) + '">' +
   (savedPlaces.has(d.id) ? '✓ En mi vuelta · Quitar' : 'Añadir a mi vuelta') + '</button></div>' +
   '<p id="roundSaveStatus" class="muted" role="status"></p>' +
+  (inRound ? '<div class="round-run"><p id="roundRunStatus" role="status"><span>Mi vuelta · ' +
+   (savedPlaces.size - remainingRound) + ' de ' + savedPlaces.size + ' visitados</span>' +
+   (remainingRound ? '' : ' <strong>· Vuelta completada</strong>') + '</p>' +
+   (roundNext ? '<button id="nextRoundStop" class="btn" type="button">Siguiente parada <small>' +
+    safe(roundNext.name) + (projectLandmark(roundNext) ? '' : ' · Sin posición en el mapa') + '</small></button>' : '') + '</div>' : '') +
   (next ? '<button id="nextPending" class="btn secondary" type="button">' + nextLabel + ' <small>' +
    safe(next.name) + '</small></button>' : run && !roundMap ?
    '<p class="category-run-end" id="categoryRunEnd">' +
@@ -1859,6 +1888,7 @@ function renderDetail() {
   '<button id="reportPlaceProblem" type="button" aria-haspopup="dialog">Reportar un problema</button>' +
   '<span class="muted" id="placeLinkStatus" role="status"></span>' +
   '<input id="placeLinkValue" aria-label="Enlace a la ficha" type="url" readonly hidden></div>';
+ if (roundNext) $('nextRoundStop').onclick = () => selectLandmark(roundNext, {clearSearch:true, zone:''});
  if (next) $('nextPending').onclick = () => {
   if (run?.guided && !guidePartIds.has(next.id)) openRoute(guideLocationRoute(next, zone));
   else selectLandmark(next, {clearSearch:true, zone});
