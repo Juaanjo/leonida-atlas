@@ -14,6 +14,7 @@ Sirve la raíz del repositorio con `python3 -m http.server 8765 --bind 127.0.0.1
 6. Abre «Qué me falta» desde Key Lento. Debe agrupar por categoría y omitir los visitados. Marca un pendiente, abre «Siguiente pendiente» y vuelve hacia atrás dos veces: el visitado no debe estar en la lista. Repite en pantalla estrecha.
 7. Busca «casa de Jason» a 390 px: el marcador L266 debe quedar visible entre la barra y la ficha, con zoom adicional disponible. Abre el número del marcador y comprueba que la casa y el punto de meditación tienen fichas distintas y accesibles.
 8. En Safari y Chrome, escribe «Jason» y pulsa su resultado con el ratón, sin usar Intro ni la acción de accesibilidad. Debe abrir L266 al primer clic. Comprueba también Intro y que un clic fuera cierre el desplegable.
-9. Tras publicar, comprueba el número de versión y repite la prueba afectada en la web pública.
+9. Desde Guías, abre Cartas coleccionables → Ver en el mapa a 390 px: deben verse las 37 cartas, sin grupos ni puntos tapados. Abre y cierra una ficha y comprueba que vuelven a verse todos.
+10. Tras publicar, comprueba el número de versión y repite la prueba afectada en la web pública.
 
 La versión 1.0 queda reservada para el lanzamiento final.

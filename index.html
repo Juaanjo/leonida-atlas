@@ -69,7 +69,7 @@ select {padding:6px 9px;max-width:100%}
 .map-column {min-width:0}
 .map-caption {min-height:40px;padding:7px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--dusk);color:var(--cream)}
 .map-caption span:last-child {white-space:nowrap}
-.mapbox {position:relative;overflow:hidden;background:var(--water);touch-action:none;user-select:none;cursor:grab}
+.mapbox {position:relative;overflow:hidden;overflow:clip;background:var(--water);touch-action:none;user-select:none;cursor:grab}
 .mapbox:active {cursor:grabbing}
 .map-raster {position:absolute;inset:0;overflow:hidden;background:#2f90b0;pointer-events:none}
 .map-raster[data-layer=yanis],.map-raster[data-layer=night] {background:#2c66a5}
@@ -78,6 +78,9 @@ select {padding:6px 9px;max-width:100%}
 #map {position:relative;z-index:1;display:block;width:100%;height:100%}
 #map > :not(#pins) {display:none}
 #realMarkers {position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.marker-leaders {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.marker-leaders line {stroke:#492f46;stroke-width:1.75;filter:drop-shadow(0 0 1px #fff)}
+.marker-leaders circle {fill:#492f46;stroke:#fff;stroke-width:1}
 .real-pin,.real-cluster {position:absolute;transform:translate(-50%,-50%);border:1.5px solid var(--cream);background:var(--accent);color:#fff;pointer-events:auto;padding:0;box-shadow:0 1px 5px #142b2e65}
 /* Shape carries the category even when visited or selected changes the pin color. */
 .real-pin {--pin-color:var(--category-color,var(--accent));--icon-cut:var(--pin-color);display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--pin-color)}
@@ -670,7 +673,7 @@ body:has(.map-expanded) {overflow:hidden}
   <button class="btn secondary" value="cancel" autofocus>Cerrar</button>
  </form>
 </dialog>
-<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos adaptados de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span>Leonida Atlas v0.13.7</span></footer>
+<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos adaptados de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span>Leonida Atlas v0.13.8</span></footer>
 <script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script src="assets/community-objectives.js?v=0121"></script><script src="assets/game-locations.js?v=0130"></script><script>
 (() => {
 'use strict';
@@ -841,7 +844,7 @@ for (const [id, zone] of [...zones].sort((a, b) => a[1].name.localeCompare(b[1].
 }
 if (zones.get('sin-zona').places.length) zoneFilter.add(new Option(zones.get('sin-zona').name, 'sin-zona'));
 
-let activeZone = '', pendingMode = false;
+let activeZone = '', pendingMode = false, guideCategory = '';
 const keyLento = (zones.get('key-lento')?.places || []).filter(projectLandmark);
 const keyLentoIds = new Set(keyLento.map(place => place.id));
 const zonePlaces = () => zones.get(activeZone)?.places || DATA;
@@ -916,6 +919,9 @@ function readRoute() {
  const zone = zones.get(requestedZone);
  activeZone = zone && (!landmark || zone.ids.has(landmark.id)) ? requestedZone : '';
  const tab = route.get('guia') === 'key-lento' ? 'guide' : route.has('progreso') ? 'progress' : 'map';
+ const guideFilter = route.get('objetivos');
+ guideCategory = tab === 'map' && activeZone === 'key-lento' && Object.hasOwn(objectiveLabels, guideFilter) &&
+  (!landmark || (landmark.community && landmark.cat === guideFilter)) ? guideFilter : '';
  pendingMode = tab === 'progress' && activeZone === 'key-lento' && route.get('pendientes') === '1';
  const previous = history.state?.atlasRoute === location.hash ? history.state : null;
  show(tab);
@@ -943,6 +949,13 @@ function readRoute() {
   categoriesHidden = previous.categoriesHidden;
   $('hideDone').checked = hide = previous.hide;
  }
+ if (guideCategory) {
+  categories.clear();
+  categories.add(guideCategory);
+  categoriesHidden = false;
+  if (!previous) $('hideDone').checked = hide = false;
+  setExplorer(undefined);
+ }
  if (landmark && tab === 'map') {
   selectLandmark(landmark, {fromRoute:true});
   return;
@@ -953,6 +966,16 @@ function readRoute() {
   else {resizeMap(); apply(false);}
  }
  render();
+ if (tab === 'map' && guideCategory) {
+  // History can restore the scroll and controls after a transition from a detail or the long guide.
+  const hash = location.hash;
+  window.scrollTo(0, 0);
+  requestAnimationFrame(() => {
+   if (location.hash !== hash || focusedLandmark) return;
+   window.scrollTo(0, 0);
+   fitGuidePoints();
+  });
+ }
  if (tab === 'progress' && previous) $('progressList').scrollTop = previous.progressScroll;
  if (tab === 'progress' && route.has('transferir')) {
   history.replaceState(null, '', viewRoute('progress'));
@@ -1090,6 +1113,10 @@ function setDrawer(view) {
 }
 
 $('drawerClose').onclick = () => {
+ if (guideCategory && focusedLandmark) {
+  openRoute(viewRoute('map') + '&objetivos=' + guideCategory);
+  return;
+ }
  setDrawer(null);
  (explorerButtons[explorerMode] || $('openPlaces')).focus({preventScroll:true});
 };
@@ -1403,7 +1430,7 @@ function renderGuideObjectives(keepOpen) {
    '><summary><span class="guide-chevron" aria-hidden="true"></span><span class="guide-objective-name">' + categoryIcon(category) + safe(label) +
    '</span><span class="muted guide-objective-count" data-objective-count="' + category + '" role="status">' +
    visited + '/' + places.length + ' visitados</span></summary><div class="guide-objective-body">' +
-   '<a class="guide-layer-link" href="#mapa&zona=key-lento&categoria=' + category + '">Ver en el mapa ↗</a>' +
+   '<a class="guide-layer-link" href="#mapa&zona=key-lento&categoria=' + category + '&objetivos=' + category + '">Ver en el mapa ↗</a>' +
    '<ul class="guide-checklist">' + places.map(place =>
     '<li class="guide-stop"><label class="guide-check"><input type="checkbox" value="' + safe(place.id) +
     '" aria-label="Visitado: ' + safe(place.name) + '"' + (done.has(place.id) ? ' checked' : '') +
@@ -1557,6 +1584,10 @@ function updateCategoryOptions() {
 }
 
 function refreshCategoryFilter() {
+ if (guideCategory && (categoriesHidden || categories.size !== 1 || !categories.has(guideCategory))) {
+  guideCategory = '';
+  history.replaceState(null, '', viewRoute('map'));
+ }
  placeListLimit = 100;
  if (selected && !visible(byId.get(selected))) {
   selected = undefined;
@@ -1931,6 +1962,7 @@ function mapFocus({w, h}) {
 function resizeMap() {
  const {w, h, side} = bounds();
  if (!side || (w === lastViewport?.w && h === lastViewport?.h)) return;
+ if (guideCategory && !focusedLandmark && fitGuidePoints()) return;
  if (lastViewport) {
   const ratio = side / lastViewport.side;
   const center = mapFocus({w, h});
@@ -1940,7 +1972,38 @@ function resizeMap() {
  apply();
 }
 
+function guideCanvas({w, h}, padding = 18) {
+ const base = box.getBoundingClientRect();
+ const panel = $('mapConsole').getBoundingClientRect();
+ if (w <= 720) {
+  return {left:padding, right:Math.max(padding + 64, w - 56), top:Math.min(h - 104, Math.max(292 + padding, panel.bottom - base.top + padding)), bottom:h - padding - 16};
+ }
+ return {left:Math.min(w - 120, Math.max(padding, panel.right - base.left + padding)), right:w - 57, top:padding, bottom:h - padding};
+}
+
+function fitGuidePoints() {
+ const viewport = bounds();
+ if (!viewport.side) return false;
+ const points = zonePlaces().filter(place => place.community && place.cat === guideCategory && visible(place))
+  .map(projectLandmark).filter(Boolean);
+ if (!points.length) return false;
+ const xs = points.map(p => p.u), ys = points.map(p => p.v);
+ const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+ const area = guideCanvas(viewport, 38);
+ const unit = Math.min((area.right - area.left) / Math.max(4, x1 - x0), (area.bottom - area.top) / Math.max(4, y1 - y0));
+ scale = Math.max(minScale, Math.min(82, unit * 1024 / viewport.side));
+ const size = bounds().unit;
+ tx = (area.left + area.right - (x0 + x1) * size) / 2;
+ ty = (area.top + area.bottom - (y0 + y1) * size) / 2;
+ apply();
+ return true;
+}
+
 function resetOverview() {
+ if (guideCategory && !focusedLandmark) {
+  setDrawer(null);
+  if (fitGuidePoints()) return;
+ }
  const positions = activeZone && activeZone !== 'sin-zona' ? zonePlaces().map(projectLandmark).filter(Boolean) : [];
  if (positions.length) {
   const us = positions.map(point => point.u), vs = positions.map(point => point.v);
@@ -1985,7 +2048,9 @@ function projectLandmark(landmark) {
 }
 
 function selectLandmark(landmark, {fromRoute = false, clearSearch = false, zone = activeZone} = {}) {
- const hash = placeRoute(landmark, zone);
+ const keepGuide = guideCategory && zone === 'key-lento' && landmark.community && landmark.cat === guideCategory;
+ if (!keepGuide) guideCategory = '';
+ const hash = placeRoute(landmark, zone) + (keepGuide ? '&categoria=' + guideCategory + '&objetivos=' + guideCategory : '');
  const navigation = !fromRoute && location.hash !== hash;
  if (navigation) {
   rememberRoute();
@@ -2063,12 +2128,52 @@ function refreshMarkers() {
  const radius = Math.max(34, 50 / Math.sqrt(scale));
  const canChoose = scale >= 16;
  const markers = document.createDocumentFragment();
+ const individual = Boolean(guideCategory);
+ const placed = [];
+ const individualEdge = individual && !focusedLandmark ? guideCanvas({w, h}) : {left:12,right:w-12,top:12,bottom:h-12};
+ const svgNS = 'http://www.w3.org/2000/svg';
+ const leaders = individual ? document.createElementNS(svgNS, 'svg') : null;
+ if (leaders) {
+  leaders.classList.add('marker-leaders');
+  leaders.setAttribute('aria-hidden', 'true');
+  markers.append(leaders);
+ }
+
+ function placeIndividual(x, y, position, landmark) {
+  const edge = individualEdge;
+  // Keep the true map coordinate. If icon hit areas collide, fan the icons out and draw a leader back to the real point.
+  const inside = (a,b) => a >= edge.left && a <= edge.right && b >= edge.top && b <= edge.bottom;
+  const clear = (a,b) => placed.every(pin => (pin.x - a) ** 2 + (pin.y - b) ** 2 >= 28 ** 2);
+  let px = x, py = y;
+  if (landmark.id !== focusedLandmark && (!inside(x,y) || !clear(x,y))) {
+   let found = false;
+   for (let r = 28; r <= 224 && !found; r += 14) {
+    const samples = Math.ceil(2 * Math.PI * r / 21);
+    for (let k = 0; k < samples; k++) {
+     const angle = 2 * Math.PI * k / samples;
+     const a = x + r * Math.cos(angle), b = y + r * Math.sin(angle);
+     if (!inside(a,b) || !clear(a,b)) continue;
+     px = a; py = b; found = true; break;
+    }
+   }
+  }
+  placed.push({x:px,y:py});
+  if (px !== x || py !== y) {
+   const line = document.createElementNS(svgNS, 'line');
+   for (const [key,value] of Object.entries({x1:x,y1:y,x2:px,y2:py})) line.setAttribute(key, value);
+   const dot = document.createElementNS(svgNS, 'circle');
+   for (const [key,value] of Object.entries({cx:x,cy:y,r:3})) dot.setAttribute(key, value);
+   leaders.append(line, dot);
+  }
+  groups.push({x:px,y:py,position,places:[landmark]});
+ }
 
  function collect(landmark) {
   const position = projectLandmark(landmark);
   if (!position) return;
   const x = tx + position.u * unit, y = ty + position.v * unit;
   if (x < 0 || x > w || y < 0 || y > h) return;
+  if (individual) {placeIndividual(x, y, position, landmark); return;}
   const col = Math.floor(x / radius), row = Math.floor(y / radius);
   let nearest, limit = radius * radius;
   // Check adjacent cells, and leave group anchors in place so their hit areas cannot stack.
@@ -2089,7 +2194,8 @@ function refreshMarkers() {
  // Anchor the selected point at its real projected coordinates, even inside a group.
  const focused = byId.get(focusedLandmark);
  if (focused) collect(focused);
- for (const place of DATA) if (place !== focused && visible(place)) collect(place);
+ const candidates = individual ? zonePlaces().filter(place => place.community && place.cat === guideCategory) : DATA;
+ for (const place of candidates) if (place !== focused && visible(place)) collect(place);
 
  for (const {x, y, position, places} of groups) {
   const first = places[0], count = places.length;
@@ -2130,6 +2236,9 @@ function refreshMarkers() {
  markerLayer.appendChild(markers);
 }
 
+new ResizeObserver(() => {
+ if (guideCategory && !focusedLandmark && !$('mapView').classList.contains('hidden')) fitGuidePoints();
+}).observe($('mapConsole'));
 setExplorer(matchMedia('(min-width:721px)').matches ? 'categories' : undefined);
 readRoute();
 })();
