@@ -290,14 +290,23 @@ footer.wrap {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;c
 }
 .guide-objectives {border-top:1px solid var(--rule);padding-top:20px;margin-top:16px}
 .guide-objectives h3 {font:normal 32px/1.1 var(--serif);margin-bottom:6px}
-.guide-objective-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px;margin-top:16px}
-.guide-objective-grid h4 {margin:0;font-size:17px;display:flex;align-items:center;gap:8px}
+.guide-objective-grid {display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:14px}
+.guide-objective {border:1px solid var(--rule);border-radius:7px;min-width:0}
+.guide-objective summary {display:grid;grid-template-columns:12px minmax(0,1fr) auto;align-items:center;gap:8px;padding:9px 11px;min-height:44px;list-style:none;cursor:pointer}
+.guide-objective summary::-webkit-details-marker {display:none}
+.guide-objective summary:hover {background:var(--hover)}
+.guide-objective summary:focus-visible {outline-offset:-3px}
+.guide-chevron {display:block;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg)}
+.guide-objective[open] .guide-chevron {transform:rotate(45deg)}
+.guide-objective-name {display:flex;align-items:center;gap:8px;min-width:0;font-size:14px;font-weight:650;line-height:1.3}
+.guide-objective-count {font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.guide-objective-body {padding:0 10px 8px;border-top:1px solid var(--rule)}
 .guide-objective-grid .guide-stop {align-items:center}
 .guide-objective-grid .guide-stop p {margin-top:0}
 .guide-objective-grid .guide-checklist {margin-top:6px}
 .guide-layer-link {display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-size:13px}
 .objective-source {border-top:1px solid var(--rule);padding-top:9px;font-size:13px}
-@media(max-width:720px) {.guide-objective-grid {grid-template-columns:minmax(0,1fr);gap:22px}}
+@media(max-width:420px) {.guide-objective summary {gap:6px;padding-inline:8px}.guide-objective-name {font-size:13px}}
 .map-page .masthead .wrap {align-items:center;padding-top:0;min-height:69px}
 .map-page .brand {padding-bottom:0}
 .map-page .brand p {display:none}
@@ -661,7 +670,7 @@ body:has(.map-expanded) {overflow:hidden}
   <button class="btn secondary" value="cancel" autofocus>Cerrar</button>
  </form>
 </dialog>
-<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos adaptados de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span>Leonida Atlas v0.13.6</span></footer>
+<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos adaptados de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span>Leonida Atlas v0.13.7</span></footer>
 <script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script src="assets/community-objectives.js?v=0121"></script><script src="assets/game-locations.js?v=0130"></script><script>
 (() => {
 'use strict';
@@ -1357,7 +1366,7 @@ function placeRoute(place, zone = zones.get(activeZone)?.ids.has(place.id) ? act
  return '#lugar=' + encodeURIComponent(place.id) + (zone ? '&zona=' + encodeURIComponent(zone) : '');
 }
 
-function renderGuide() {
+function renderGuide({keepObjectiveOpen = false} = {}) {
  const named = keyLento.filter(place => !place.community && !place.unnamed && !/^["?]/.test(place.name) && !place.name.endsWith('?'));
  const visited = keyLentoRoute.filter(({place}) => done.has(place.id)).length;
  $('guideProgress').textContent = visited + ' de ' + keyLentoRoute.length + ' paradas visitadas';
@@ -1371,7 +1380,7 @@ function renderGuide() {
   keyLento.filter(place => !place.community).length + ' puntos de GTADB.';
  $('guidePlaces').innerHTML = named.map(place => '<li><a href="' + placeRoute(place) + '"><span>' +
   safe(place.name) + '</span><small class="muted">' + safe(place.id) + '</small></a></li>').join('');
- renderGuideObjectives();
+ renderGuideObjectives(keepObjectiveOpen);
 }
 
 $('guideChecklist').onchange = event => {
@@ -1382,21 +1391,24 @@ $('guideChecklist').onchange = event => {
  $('guideProgress').textContent = visited + ' de ' + keyLentoRoute.length + ' paradas visitadas';
 };
 
-function renderGuideObjectives() {
+function renderGuideObjectives(keepOpen) {
+ const expanded = new Set(keepOpen ? [...$('guideObjectiveLists').querySelectorAll('details[open]')].map(group => group.dataset.guideCategory) : []);
  const items = objectives.filter(place => keyLentoIds.has(place.id));
  $('guideObjectives').hidden = !items.length;
  $('guideObjectiveLists').innerHTML = Object.entries(objectiveLabels).map(([category, label]) => {
   const places = items.filter(place => place.cat === category);
   if (!places.length) return '';
   const visited = places.filter(place => done.has(place.id)).length;
-  return '<section><h4>' + categoryIcon(category) + safe(label) + '</h4>' +
-   '<p class="muted" data-objective-count="' + category + '" role="status">' + visited + ' de ' + places.length + ' visitados</p>' +
+  return '<details class="guide-objective" data-guide-category="' + category + '"' + (expanded.has(category) ? ' open' : '') +
+   '><summary><span class="guide-chevron" aria-hidden="true"></span><span class="guide-objective-name">' + categoryIcon(category) + safe(label) +
+   '</span><span class="muted guide-objective-count" data-objective-count="' + category + '" role="status">' +
+   visited + '/' + places.length + ' visitados</span></summary><div class="guide-objective-body">' +
    '<a class="guide-layer-link" href="#mapa&zona=key-lento&categoria=' + category + '">Ver en el mapa ↗</a>' +
    '<ul class="guide-checklist">' + places.map(place =>
     '<li class="guide-stop"><label class="guide-check"><input type="checkbox" value="' + safe(place.id) +
     '" aria-label="Visitado: ' + safe(place.name) + '"' + (done.has(place.id) ? ' checked' : '') +
     '></label><a href="' + placeRoute(place) + '">' + safe(place.name) + '</a></li>'
-   ).join('') + '</ul></section>';
+   ).join('') + '</ul></div></details>';
  }).join('');
 }
 
@@ -1408,7 +1420,7 @@ $('guideObjectiveLists').onchange = event => {
  const places = objectives.filter(item => item.cat === place.cat && keyLentoIds.has(item.id));
  const visited = places.filter(item => done.has(item.id)).length;
  $('guideObjectiveLists').querySelector('[data-objective-count="' + place.cat + '"]').textContent =
-  visited + ' de ' + places.length + ' visitados';
+  visited + '/' + places.length + ' visitados';
 };
 
 const formatNumber = new Intl.NumberFormat('es-ES');
@@ -1753,7 +1765,7 @@ window.addEventListener('storage', event => {
  try {done = new Set(JSON.parse(event.newValue || '[]').filter(id => byId.has(id)));}
  catch {return;}
  if ($('guideView').classList.contains('hidden')) render();
- else renderGuide();
+ else renderGuide({keepObjectiveOpen:true});
 });
 
 $('exportProgress').onclick=()=>{const payload={app:'leonida-atlas',version:2,dataset:'gtadb-landmarks',completed:[...done],exportedAt:new Date().toISOString()};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='leonida-atlas-localizaciones-progreso.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
