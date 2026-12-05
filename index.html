@@ -326,13 +326,27 @@ footer.wrap {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;c
 #photoExternalForm {font-size:13px;color:var(--accent)}
 @media(max-width:480px) {#photoReport[data-photo-form] {padding:14px}}
 .report-photo {border:0;background:transparent;color:var(--accent);padding:0 2px;min-height:40px;text-decoration:underline;text-underline-offset:.2em;white-space:nowrap}
-:is(#photoReport,#progressTransfer,#nearbyDialog) {width:min(460px,calc(100% - 30px));max-height:calc(100% - 30px);border:1px solid var(--rule);background:var(--cream);color:var(--ink);padding:22px}
-:is(#photoReport,#progressTransfer,#nearbyDialog)::backdrop {background:#28172eb8}
-:is(#photoReport,#progressTransfer,#nearbyDialog) h2 {font:normal 32px/1.1 var(--serif);margin-bottom:7px}
+:is(#photoReport,#progressTransfer,#nearbyDialog,#feedbackDialog) {width:min(460px,calc(100% - 30px));max-height:calc(100% - 30px);border:1px solid var(--rule);background:var(--cream);color:var(--ink);padding:22px}
+:is(#photoReport,#progressTransfer,#nearbyDialog,#feedbackDialog)::backdrop {background:#28172eb8}
+:is(#photoReport,#progressTransfer,#nearbyDialog,#feedbackDialog) h2 {font:normal 32px/1.1 var(--serif);margin-bottom:7px}
 #progressLinkValue {width:100%;margin-top:8px}
 #photoReport label {display:grid;gap:5px;margin:15px 0}
 .report-actions {display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:16px}
 .report-actions .btn {display:inline-flex;align-items:center;text-decoration:none}
+#feedbackDialog[open][data-form] {width:min(580px,calc(100% - 24px))}
+#feedbackDialog .feedback-types {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+#feedbackDialog .feedback-types .btn {min-height:44px;text-align:left}
+#feedbackSummary {font-size:13px;margin-top:8px;overflow-wrap:anywhere}
+#feedbackFrame {display:block;width:100%;height:345px;border:0;margin-top:10px;color-scheme:light}
+#feedbackDialog .report-actions {justify-content:space-between}
+#feedbackDialog .report-actions form {margin-left:auto}
+#feedbackExternal {font-size:13px}
+@media(max-width:390px) {
+ #feedbackDialog {padding:15px}
+ #feedbackDialog .feedback-types {grid-template-columns:1fr}
+ .map-page .masthead .tabs {gap:5px}
+ .map-page .brand h1 {font-size:clamp(16px,5.25vw,21px)}
+}
 @media(max-width:1120px) {
  .map-categories {grid-column:1/-1;border-right:0;border-bottom:1px solid var(--ink)}
  .category-options {grid-template-columns:repeat(auto-fit,minmax(175px,1fr));max-height:220px}
@@ -553,6 +567,7 @@ body:has(.map-expanded) {overflow:hidden}
    <button id="mapTab" class="active" aria-controls="mapView" aria-pressed="true" type="button">Mapa</button>
    <button id="guideTab" aria-controls="guideView" aria-pressed="false" type="button">Guías</button>
    <button id="progressTab" aria-controls="progressView" aria-pressed="false" type="button">Mi progreso</button>
+   <button id="feedbackButton" type="button" aria-haspopup="dialog" aria-controls="feedbackDialog">Buzón</button>
   </nav>
  </div>
 </header>
@@ -748,6 +763,20 @@ body:has(.map-expanded) {overflow:hidden}
   </div>
  </section>
 </main>
+<dialog id="feedbackDialog" aria-labelledby="feedbackTitle" aria-describedby="feedbackIntro">
+ <h2 id="feedbackTitle">Buzón de Leonida Atlas</h2>
+ <p id="feedbackIntro" class="muted" tabindex="-1">Envía una idea o avisa de algo que falla. No necesitas cuenta ni correo; el mensaje se recibe de forma privada.</p>
+ <p id="feedbackSummary" class="muted" hidden></p>
+ <div id="feedbackTypes" class="feedback-types">
+  <button class="btn secondary" type="button" data-feedback="Sugerencia" autofocus>Enviar una sugerencia</button>
+  <button class="btn secondary" type="button" data-feedback="Problema">Reportar un problema</button>
+ </div>
+ <iframe id="feedbackFrame" title="Formulario del buzón de Leonida Atlas" referrerpolicy="no-referrer" hidden></iframe>
+ <div class="report-actions">
+  <a id="feedbackExternal" target="_blank" rel="noopener noreferrer" hidden>Abrir en otra pestaña ↗</a>
+  <form method="dialog"><button class="btn secondary" type="submit">Cerrar</button></form>
+ </div>
+</dialog>
 <dialog id="photoReport" aria-labelledby="photoReportTitle">
  <h2 id="photoReportTitle">Reportar foto</h2>
  <p id="photoReportPlace"></p>
@@ -775,7 +804,7 @@ body:has(.map-expanded) {overflow:hidden}
   <button class="btn secondary" value="cancel" autofocus>Cerrar</button>
  </form>
 </dialog>
-<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos y capturas de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Gracias a quienes aportan capturas · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span>Leonida Atlas v0.13.23</span></footer>
+<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos y capturas de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Gracias a quienes aportan capturas · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span id="atlasVersion">Leonida Atlas v0.13.24</span></footer>
 <script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script src="assets/community-objectives.js?v=0121"></script><script src="assets/game-locations.js?v=0130"></script><script>
 (() => {
 'use strict';
@@ -1512,7 +1541,7 @@ fullscreenButton.onclick = async () => {
 };
 document.addEventListener('fullscreenchange', updateFullscreen);
 document.addEventListener('keydown', event => {
- if (event.key !== 'Escape' || event.defaultPrevented || $('photoReport').open || $('nearbyDialog').open ||
+ if (event.key !== 'Escape' || event.defaultPrevented || $('photoReport').open || $('nearbyDialog').open || $('feedbackDialog').open ||
   !mapColumn.classList.contains('map-expanded')) return;
  mapColumn.classList.remove('map-expanded');
  updateFullscreen();
@@ -1609,6 +1638,59 @@ function renderPlacePhoto(place) {
   '<button type="button" class="report-photo" id="contributePhoto">Aportar una mejor</button>' +
   '<button type="button" class="report-photo" id="reportPhoto">Reportar foto</button></div></figcaption></figure>';
 }
+
+const feedbackDialog = $('feedbackDialog');
+const feedbackFrame = $('feedbackFrame');
+const feedbackExternal = $('feedbackExternal');
+const feedbackFormId = '5X1yyo';
+let feedbackContext = '';
+let feedbackTrigger;
+
+function showFeedback(trigger, type = '') {
+ const place = !mapDrawer.hidden && !$('mapView').classList.contains('hidden') ? byId.get(selected) : null;
+ const tab = !$('guideView').classList.contains('hidden') ? 'Guías' :
+  !$('progressView').classList.contains('hidden') ? 'Mi progreso' : roundMap ? 'Mi vuelta' : 'Mapa';
+ const zone = tab === 'Guías' ? activeGuide : activeZone;
+ // Send only public context. No raw URL, search text, visit history or saved list.
+ feedbackContext = [tab, zones.get(zone)?.name, place?.id, $('atlasVersion').textContent].filter(Boolean).join(' · ');
+ feedbackTrigger = trigger;
+ $('feedbackTypes').hidden = false;
+ $('feedbackIntro').textContent = 'Envía una idea o avisa de algo que falla. No necesitas cuenta ni correo; el mensaje se recibe de forma privada.';
+ $('feedbackSummary').hidden = true;
+ feedbackDialog.showModal();
+ if (type) loadFeedbackForm(type);
+}
+
+function loadFeedbackForm(type) {
+ const params = new URLSearchParams({tipo:type, contexto:feedbackContext});
+ feedbackExternal.href = 'https://tally.so/r/' + feedbackFormId + '?' + params;
+ params.set('hideTitle','1');
+ params.set('alignLeft','1');
+ feedbackFrame.src = 'https://tally.so/embed/' + feedbackFormId + '?' + params;
+ feedbackDialog.setAttribute('data-form','');
+ $('feedbackTypes').hidden = true;
+ $('feedbackIntro').textContent = type === 'Problema' ? 'Describe qué pasó y cómo reproducirlo.' : 'Cuéntanos qué cambiarías o qué te gustaría ver.';
+ $('feedbackSummary').textContent = 'Contexto adjunto: ' + feedbackContext + '.';
+ $('feedbackSummary').hidden = false;
+ feedbackFrame.hidden = feedbackExternal.hidden = false;
+ $('feedbackIntro').focus({preventScroll:true});
+}
+
+$('feedbackButton').onclick = event => showFeedback(event.currentTarget);
+$('feedbackTypes').onclick = event => {
+ const type = event.target.closest('button[data-feedback]')?.dataset.feedback;
+ if (type) loadFeedbackForm(type);
+};
+feedbackDialog.addEventListener('close', () => {
+ if (feedbackDialog.open) return;
+ feedbackFrame.removeAttribute('src');
+ feedbackExternal.removeAttribute('href');
+ feedbackFrame.hidden = feedbackExternal.hidden = true;
+ feedbackDialog.removeAttribute('data-form');
+ if (feedbackTrigger?.isConnected) feedbackTrigger.focus({preventScroll:true});
+ feedbackTrigger = null;
+ feedbackContext = '';
+});
 
 const photoDialog = $('photoReport');
 const photoReason = $('photoReason');
@@ -1774,6 +1856,7 @@ function renderDetail() {
    '<p class="category-run-end" id="categoryRunEnd">' +
     (run.visited === run.places.length ? 'Categoría completada.' : 'Solo queda este punto.') + '</p>' : '') +
   '<div class="detail-tools"><button id="copyPlaceLink" type="button">Copiar enlace</button>' +
+  '<button id="reportPlaceProblem" type="button" aria-haspopup="dialog">Reportar un problema</button>' +
   '<span class="muted" id="placeLinkStatus" role="status"></span>' +
   '<input id="placeLinkValue" aria-label="Enlace a la ficha" type="url" readonly hidden></div>';
  if (next) $('nextPending').onclick = () => {
@@ -1781,6 +1864,7 @@ function renderDetail() {
   else selectLandmark(next, {clearSearch:true, zone});
  };
  $('copyPlaceLink').onclick = event => copyPlaceLink(d, event.currentTarget);
+ $('reportPlaceProblem').onclick = event => showFeedback(event.currentTarget, 'Problema');
  $('toggleSaved').onclick = () => {
   const nextSaved = new Set(savedPlaces);
   const added = !nextSaved.has(d.id);

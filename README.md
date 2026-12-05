@@ -22,7 +22,8 @@ Sirve la raíz del repositorio con `python3 -m http.server 8765 --bind 127.0.0.1
 14. Abre una ficha desde una categoría y cierra la pestaña. Al volver al Atlas, el mapa sigue siendo la pantalla de inicio. En «Mi progreso», la tarjeta debe reabrir la ficha pendiente o saltar a la siguiente si ya se marcó, recordando la zona y la categoría.
 15. En «Mi progreso», comprueba que las zonas en marcha se ordenen por objetivos pendientes. Los dos recuentos deben abrir la lista exacta de objetivos o lugares que faltan, sin duplicados.
 16. Guarda un lugar y un objetivo desde sus fichas. En «Mi vuelta» comprueba el estado pendiente, que «Ver en el mapa» muestre solo los puntos guardados y que al cerrar una ficha el mapa vuelva a encuadrarlos. Marca uno como visitado, recarga y comprueba que se conserva en la lista con el mismo estado que en «Mi progreso». Quitar un punto de la lista no debe borrar su visita.
-17. Tras publicar, comprueba el número de versión y repite la prueba afectada en la web pública.
+17. Abre «Buzón» desde Mapa, Guías y Mi progreso y comprueba los dos tipos de mensaje. Desde una ficha, «Reportar un problema» debe enviar el código del lugar; los reportes de foto deben seguir usando su propio formulario. Cierra el buzón y comprueba que la vista no cambie.
+18. Tras publicar, comprueba el número de versión y repite la prueba afectada en la web pública.
 
 La versión 1.0 queda reservada para el lanzamiento final.
 
@@ -35,3 +36,8 @@ Para aprobar una aportación, comprueba que identifique el ID correcto, que corr
 ## Auditoría de guías
 
 Con Node 22 o posterior y Chrome instalado, ejecuta `node tests/audit-guides.mjs`. Usa un perfil temporal y prueba las guías en escritorio y dos tamaños de móvil. Comprueba los IDs contra el catálogo, los subtotales, las categorías plegadas y las portadas. Para probar una publicación, pasa la URL como argumento; para indicar otro ejecutable de Chrome, usa `ATLAS_CHROME`.
+
+
+## Buzón de sugerencias y problemas
+
+El buzón usa un formulario de Tally independiente del de fotos. Solo se pide el mensaje. El Atlas envía el tipo, la pantalla, la versión y, si procede, el código del lugar o la zona mostrada; nunca envía las búsquedas, las visitas registradas ni los sitios guardados. Las respuestas se revisan de forma privada en «Buzón de Leonida Atlas → Submissions» en Tally.
