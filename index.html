@@ -308,7 +308,6 @@ footer.wrap {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;c
 .guide-objective-grid .guide-stop p {margin-top:0}
 .guide-objective-grid .guide-checklist {margin-top:6px}
 .guide-layer-link {display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-size:13px}
-.objective-source {border-top:1px solid var(--rule);padding-top:9px;font-size:13px}
 @media(max-width:420px) {.guide-objective summary {gap:6px;padding-inline:8px}.guide-objective-name {font-size:13px}}
 .map-page .masthead .wrap {align-items:center;padding-top:0;min-height:69px}
 .map-page .brand {padding-bottom:0}
@@ -673,7 +672,7 @@ body:has(.map-expanded) {overflow:hidden}
   <button class="btn secondary" value="cancel" autofocus>Cerrar</button>
  </form>
 </dialog>
-<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos adaptados de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span>Leonida Atlas v0.13.9</span></footer>
+<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos adaptados de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span>Leonida Atlas v0.13.10</span></footer>
 <script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script src="assets/community-objectives.js?v=0121"></script><script src="assets/game-locations.js?v=0130"></script><script>
 (() => {
 'use strict';
@@ -1383,7 +1382,7 @@ function renderDetail() {
   renderVisualCue(d) +
   renderPlacePhoto(d) +
   renderSafeOpening(d) +
-  (d.community ? renderObjectiveDetail(d) : '') +
+  (d.community ? renderObjectiveNotes(d) : '') +
   (d.reference ? '<p class="muted">Referencia real<br>' + safe(d.reference) + '</p>' : '') +
   '<div class="detail-actions"><button type="button" id="toggleDone" class="btn' + (visited ? ' secondary' : '') + '" aria-pressed="' + visited + '">' +
   (visited ? '✓ Visitado · Desmarcar' : 'Marcar como visitado') + '</button>' +
@@ -1431,17 +1430,9 @@ function renderSafeOpening(place) {
  return '<dl class="safe-opening"><dt>Cómo se abre</dt><dd>' + detail + '</dd></dl>';
 }
 
-function renderObjectiveDetail(place) {
- if (place.sourceKey) {
-  const url = 'https://gta6help.com/map/?place=' + encodeURIComponent(place.sourceKey);
-  return '<p class="muted objective-source">Fuente del marcador · <a href="' + url +
-   '" target="_blank" rel="noopener">GTAVIMap en GTA6Help</a></p>';
- }
- const source = 'https://fbritoferreira.github.io/gta6/?id=' + encodeURIComponent(place.id);
+function renderObjectiveNotes(place) {
  return (place.note ? '<p>' + safe(place.note) + '</p>' : '') +
-  (place.sourceNote ? '<p class="muted">Nota de la comunidad (original)<br>' + safe(place.sourceNote) + '</p>' : '') +
-  '<p class="muted objective-source">Fuente del marcador · ' +
-  '<a href="' + source + '" target="_blank" rel="noopener">Ver punto en Open GTA 6 Map</a></p>';
+  (place.sourceNote ? '<p class="muted">Nota de la comunidad (original)<br>' + safe(place.sourceNote) + '</p>' : '');
 }
 
 function setVisit(id, visited) {
