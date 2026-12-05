@@ -17,7 +17,8 @@ Sirve la raíz del repositorio con `python3 -m http.server 8765 --bind 127.0.0.1
 9. Desde Guías, abre Cartas coleccionables → Ver en el mapa a 390 px: deben verse las 37 cartas, sin grupos ni puntos tapados. Abre y cierra una ficha y comprueba que vuelven a verse todos.
 10. Cambia a Vice Beach desde el selector de Guías. Comprueba las seis paradas, los objetivos plegados, los marcadores individuales de cada categoría y que al volver se mantengan la categoría abierta y su recuento.
 11. Abre «Todas las zonas», busca Port Gellhorn y entra a su guía. En una categoría grande como Cajas fuertes de Vice City, comprueba que las partes no repiten objetivos y que al regresar de una ficha se mantiene la parte. Las zonas con pocos datos deben ofrecer exploración sin inventar una ruta.
-12. Tras publicar, comprueba el número de versión y repite la prueba afectada en la web pública.
+12. En Downtown, comprueba la portada horizontal y que los 148 puntos equivalgan a 140 lugares y 8 objetivos. Abre «Hoteles» y verifica que sus marcadores, el contador y la posición se mantienen al volver de una ficha.
+13. Tras publicar, comprueba el número de versión y repite la prueba afectada en la web pública.
 
 La versión 1.0 queda reservada para el lanzamiento final.
 
