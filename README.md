@@ -18,7 +18,7 @@ Sirve la raíz del repositorio con `python3 -m http.server 8765 --bind 127.0.0.1
 10. Cambia a Vice Beach desde el selector de Guías. Comprueba las seis paradas, los objetivos plegados, los marcadores individuales de cada categoría y que al volver se mantengan la categoría abierta y su recuento.
 11. Abre «Todas las zonas», busca Port Gellhorn y entra a su guía. En una categoría grande como Cajas fuertes de Vice City, comprueba que las partes no repiten objetivos y que al regresar de una ficha se mantiene la parte. Las zonas con pocos datos deben ofrecer exploración sin inventar una ruta.
 12. En Downtown, comprueba la portada horizontal y que los 148 puntos equivalgan a 140 lugares y 8 objetivos. Abre «Hoteles» y verifica que sus marcadores, el contador y la posición se mantienen al volver de una ficha.
-13. En Key Lento, abre una carta desde su categoría: «Siguiente carta pendiente» no debe saltar a otra categoría y el contador debe subir al marcar. En una categoría partida, el salto debe conservar la categoría y abrir la parte de destino. Al terminar no debe ofrecer otro punto de la zona.
+13. Desde cualquier guía, abre una ficha desde su categoría. «Siguiente pendiente» debe conservar la zona y la categoría, incluso si cambia de parte, y el contador debe subir al marcar. Repite desde el mapa filtrando una sola categoría en una zona y luego en Toda Leonida: el alcance que indica la ficha debe coincidir y no cambiar al avanzar. Al terminar no debe saltar a otra categoría.
 14. Tras publicar, comprueba el número de versión y repite la prueba afectada en la web pública.
 
 La versión 1.0 queda reservada para el lanzamiento final.
