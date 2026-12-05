@@ -167,6 +167,10 @@ select {padding:6px 9px;max-width:100%}
 #pendingMode {min-height:44px;width:auto;margin:0;padding:8px 12px}
 #pendingMode[aria-pressed=true] {background:var(--ink);color:var(--cream)}
 .pending-group + .pending-group {margin-top:12px}
+#progressList .pending-label {margin:9px 0 0;color:var(--ink);font-size:13px;font-weight:700}
+.other-pending {margin:14px 0 5px;padding:0 6px;border:1px solid var(--rule);border-radius:5px}
+.other-pending summary {min-height:44px;padding:11px 6px;font-size:13px;font-weight:650;cursor:pointer}
+.other-pending summary:hover {background:var(--hover)}
 .pending-group h4 {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 4px;margin:0;border-bottom:1px solid var(--rule);font-size:13px}
 #nextPending {margin-top:8px;max-width:100%;text-align:left}
 #nextPending small {display:block;margin-top:3px;font-size:12px;font-weight:400}
@@ -657,7 +661,7 @@ body:has(.map-expanded) {overflow:hidden}
   <button class="btn secondary" value="cancel" autofocus>Cerrar</button>
  </form>
 </dialog>
-<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos adaptados de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span>Leonida Atlas v0.13.5</span></footer>
+<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos adaptados de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span>Leonida Atlas v0.13.6</span></footer>
 <script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script src="assets/community-objectives.js?v=0121"></script><script src="assets/game-locations.js?v=0130"></script><script>
 (() => {
 'use strict';
@@ -1441,21 +1445,31 @@ function render() {
    '</small></span></span><span class="visit-status">' +
    (done.has(d.id) ? '<span aria-label="Visitado">✓</span>' : '<span aria-label="Pendiente">○</span>') + '</span></button>';
  if (pendingMode) {
-  const groups = new Map();
+  const named = new Map(), other = new Map();
+  let namedCount = 0, otherCount = 0;
   for (const d of shown) {
    if (done.has(d.id)) continue;
+   const uncertain = d.unnamed || (!d.community && (/^["?]/.test(d.name) || d.name.endsWith('?')));
+   const groups = uncertain ? other : named;
    if (!groups.has(d.cat)) groups.set(d.cat, []);
    groups.get(d.cat).push(d);
+   if (uncertain) otherCount++; else namedCount++;
   }
-  $('progressList').innerHTML = '<p class="list-summary" role="status">' + (groups.size
-   ? formatNumber.format([...groups.values()].reduce((n, items) => n + items.length, 0)) + ' pendientes en esta lista'
+  const renderGroups = (groups, prefix) => Object.entries(labels).filter(([id]) => groups.has(id)).map(([id, label]) => {
+   const places = groups.get(id), heading = prefix + id;
+   return '<section class="pending-group" aria-labelledby="' + heading + '"><h4 id="' + heading +
+    '"><span class="category-name">' + categoryIcon(id) + safe(label) + '</span><span class="muted">' +
+    formatNumber.format(places.length) + '</span></h4>' + places.map(row).join('') + '</section>';
+  }).join('');
+  const showOther = Boolean(term || $('otherPending')?.open || !namedCount);
+  $('progressList').innerHTML = '<p class="list-summary" role="status">' + (namedCount + otherCount
+   ? formatNumber.format(namedCount + otherCount) + ' pendientes en esta lista'
    : 'No hay pendientes con estos filtros.') + '</p>' +
-   Object.entries(labels).filter(([id]) => groups.has(id)).map(([id, label]) => {
-    const places = groups.get(id);
-    return '<section class="pending-group" aria-labelledby="pending-' + id + '"><h4 id="pending-' + id +
-     '"><span class="category-name">' + categoryIcon(id) + safe(label) + '</span><span class="muted">' +
-     formatNumber.format(places.length) + '</span></h4>' + places.map(row).join('') + '</section>';
-   }).join('');
+   (namedCount ? '<h4 class="pending-label">Lugares y objetivos identificados</h4>' +
+    renderGroups(named, 'pending-named-') : '') +
+   (otherCount ? '<details class="other-pending" id="otherPending"' + (showOther ? ' open' : '') +
+    '><summary>Sin nombre o sin confirmar · ' + formatNumber.format(otherCount) + '</summary>' +
+    renderGroups(other, 'pending-other-') + '</details>' : '');
  } else {
   const listed = !categories.size && !activeZone && !term ? shown.slice(0, 100) : shown;
   $('progressList').innerHTML =
@@ -1603,8 +1617,17 @@ search.parentElement.addEventListener('keydown', event => {
   results.replaceChildren();
  }
 });
-search.parentElement.addEventListener('focusout', event => {
- if (!search.parentElement.contains(event.relatedTarget)) results.replaceChildren();
+// Safari can blur a search input before clicking a button without focusing it.
+const searchPanel = search.parentElement;
+function dismissSearchOutside(event) {
+ if (results.childElementCount && !searchPanel.contains(event.target)) results.replaceChildren();
+}
+document.addEventListener('pointerdown', dismissSearchOutside, true);
+document.addEventListener('keydown', event => {
+ if (event.key !== 'Tab' || !results.childElementCount) return;
+ requestAnimationFrame(() => {
+  if (!searchPanel.contains(document.activeElement)) results.replaceChildren();
+ });
 });
 $('hideDone').onchange = () => {
  hide = $('hideDone').checked;
@@ -1971,7 +1994,8 @@ function selectLandmark(landmark, {fromRoute = false, clearSearch = false, zone 
  if (position) {
   const {side} = bounds();
   // Show the surrounding streets on entry, without zooming out if the user was already closer.
-  const contextScale = Math.max(22, Math.min(55, 15 * 1024 / (side || 1)));
+  const overviewScale = Math.max(22, Math.min(55, 15 * 1024 / (side || 1)));
+  const contextScale = Math.min(82, overviewScale * 1.6);
   centerOn(position, Math.max(scale, contextScale), false);
  }
  render();
