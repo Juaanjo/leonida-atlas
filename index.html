@@ -90,6 +90,12 @@ select {padding:6px 9px;max-width:100%}
 .category-label {display:flex;align-items:center;gap:8px;min-width:0}
 .real-cluster {min-width:25px;height:25px;border-radius:50%;padding-inline:3px;background:#382039ed;font:650 11px var(--mono)}
 .real-pin:hover,.real-cluster:hover {outline:2px solid #fff}
+.real-cluster.nearby {min-width:30px;height:30px;border:2px solid var(--cream)}
+.pin-count {position:absolute;right:-5px;top:-7px;min-width:15px;padding:1px 3px;border-radius:10px;background:#382039;color:#fff;border:1px solid #fff;font:650 10px var(--mono);pointer-events:none}
+#nearbyDialog .nearby-list {max-height:46vh;overflow:auto;overscroll-behavior:contain}
+#nearbyDialog .listitem {min-height:44px}
+#nearbyDialog .nearby-place small {display:block;text-transform:none;letter-spacing:normal;color:var(--muted)}
+#nearbyDialog .report-actions {justify-content:flex-end}
 .zoom {position:absolute;right:13px;bottom:13px;z-index:4;display:grid;border:1px solid var(--ink);background:var(--cream)}
 .zoom button {width:44px;height:44px;border:0;background:transparent;font-size:23px}
 .zoom button + button {border-top:1px solid var(--rule)}
@@ -263,9 +269,9 @@ footer.wrap {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;c
 .photo-meta {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;color:var(--muted);font-size:12px}
 .poi-photo .photo-original:not(:has(img)) {display:inline-flex;align-items:center;min-height:40px;font-size:13px}
 .report-photo {border:0;background:transparent;color:var(--accent);padding:0 2px;min-height:40px;text-decoration:underline;text-underline-offset:.2em;white-space:nowrap}
-:is(#photoReport,#progressTransfer) {width:min(460px,calc(100% - 30px));max-height:calc(100% - 30px);border:1px solid var(--rule);background:var(--cream);color:var(--ink);padding:22px}
-:is(#photoReport,#progressTransfer)::backdrop {background:#28172eb8}
-:is(#photoReport,#progressTransfer) h2 {font:normal 32px/1.1 var(--serif);margin-bottom:7px}
+:is(#photoReport,#progressTransfer,#nearbyDialog) {width:min(460px,calc(100% - 30px));max-height:calc(100% - 30px);border:1px solid var(--rule);background:var(--cream);color:var(--ink);padding:22px}
+:is(#photoReport,#progressTransfer,#nearbyDialog)::backdrop {background:#28172eb8}
+:is(#photoReport,#progressTransfer,#nearbyDialog) h2 {font:normal 32px/1.1 var(--serif);margin-bottom:7px}
 #progressLinkValue {width:100%;margin-top:8px}
 #photoReport label {display:grid;gap:5px;margin:15px 0}
 .report-actions {display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:16px}
@@ -551,6 +557,12 @@ body:has(.map-expanded) {overflow:hidden}
     </aside>
     </div>
     <div class="map-status"><span id="mapStatus"></span><span id="visibleCount" role="status"></span></div>
+<dialog id="nearbyDialog" aria-labelledby="nearbyTitle">
+ <h2 id="nearbyTitle">Puntos juntos</h2>
+ <p class="muted" id="nearbySummary"></p>
+ <div id="nearbyList" class="nearby-list"></div>
+ <form class="report-actions" method="dialog"><button class="btn secondary" type="submit">Cerrar</button></form>
+</dialog>
    </div>
 
   </div>
@@ -645,7 +657,7 @@ body:has(.map-expanded) {overflow:hidden}
   <button class="btn secondary" value="cancel" autofocus>Cerrar</button>
  </form>
 </dialog>
-<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos adaptados de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span>Leonida Atlas v0.13.4</span></footer>
+<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos adaptados de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span>Leonida Atlas v0.13.5</span></footer>
 <script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script src="assets/community-objectives.js?v=0121"></script><script src="assets/game-locations.js?v=0130"></script><script>
 (() => {
 'use strict';
@@ -744,7 +756,8 @@ try {savedPlaces = new Set(JSON.parse(localStorage.getItem(savedKey) || '[]').fi
 catch {savedPlaces = new Set();}
 const normalizeSearch = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es');
 const searchText = new Map(DATA.map(place => [
- place.id, normalizeSearch([place.id, place.name, place.full, place.reference, ...place.tags].join(' '))
+ place.id, normalizeSearch([place.id, place.name, place.full, place.reference, ...place.tags,
+  place.id === 'L266' ? 'casa de jason' : ''].join(' '))
 ]));
 const categoryVisible = id => !categoriesHidden && (!categories.size || categories.has(id));
 function save() {
@@ -879,6 +892,7 @@ function openRoute(hash) {
 $('pendingMode').onclick = () => openRoute(viewRoute('progress', 'key-lento', !pendingMode));
 
 function readRoute() {
+ if ($('nearbyDialog').open) $('nearbyDialog').close();
  const route = new URLSearchParams(location.hash.slice(1));
  if (!route.has('transferir') && progressTransfer.open) progressTransfer.close('cancel');
  const landmark = byId.get(route.get('lugar'));
@@ -1097,7 +1111,7 @@ fullscreenButton.onclick = async () => {
 };
 document.addEventListener('fullscreenchange', updateFullscreen);
 document.addEventListener('keydown', event => {
- if (event.key !== 'Escape' || event.defaultPrevented || $('photoReport').open ||
+ if (event.key !== 'Escape' || event.defaultPrevented || $('photoReport').open || $('nearbyDialog').open ||
   !mapColumn.classList.contains('map-expanded')) return;
  mapColumn.classList.remove('map-expanded');
  updateFullscreen();
@@ -1955,12 +1969,10 @@ function selectLandmark(landmark, {fromRoute = false, clearSearch = false, zone 
  if (navigation) rememberRoute();
  const position = projectLandmark(landmark);
  if (position) {
-  scale = maxScale;
-  const {w, h, unit} = bounds();
-  const center = mapFocus({w, h});
-  tx = center.x - position.u * unit;
-  ty = center.y - position.v * unit;
-  apply(false);
+  const {side} = bounds();
+  // Show the surrounding streets on entry, without zooming out if the user was already closer.
+  const contextScale = Math.max(22, Math.min(55, 15 * 1024 / (side || 1)));
+  centerOn(position, Math.max(scale, contextScale), false);
  }
  render();
  if (position) {
@@ -1975,63 +1987,109 @@ function selectLandmark(landmark, {fromRoute = false, clearSearch = false, zone 
 
 }
 
+function centerOn(position, nextScale, refresh = true) {
+ scale = Math.max(minScale, Math.min(maxScale, nextScale));
+ const viewport = bounds();
+ const center = mapFocus(viewport);
+ tx = center.x - position.u * viewport.unit;
+ ty = center.y - position.v * viewport.unit;
+ apply(refresh);
+}
+
+function showNearbyPlaces(places) {
+ const dialog = $('nearbyDialog'), list = $('nearbyList');
+ $('nearbySummary').textContent = places.length + ' puntos muy próximos. Elige cuál quieres abrir.';
+ list.replaceChildren();
+ for (const place of places) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'listitem';
+  const category = labels[place.cat] || labels.other;
+  button.innerHTML = '<span class="category-label nearby-place">' + categoryIcon(place.cat) +
+   '<span>' + safe(place.name) + '<small>' + safe(category) + ' · ' + safe(place.id) + '</small></span></span>' +
+   (done.has(place.id) ? '<span aria-label="Visitado">✓</span>' : '');
+  button.onclick = () => {
+   dialog.close();
+   selectLandmark(place, {clearSearch:true});
+  };
+  list.append(button);
+ }
+ dialog.showModal();
+ list.scrollTop = 0;
+ list.firstElementChild?.focus({preventScroll:true});
+}
+
 function refreshMarkers() {
  markerLayer.replaceChildren();
  const {w, h, unit} = bounds();
  if (!unit) return;
- const grid = new Map();
- const cell = Math.max(22, 50 / Math.sqrt(scale));
+ const grid = new Map(), groups = [];
+ const radius = Math.max(34, 50 / Math.sqrt(scale));
+ const canChoose = scale >= 16;
  const markers = document.createDocumentFragment();
 
- function addMarker(x, y, count, landmark) {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = landmark ? 'real-pin' : 'real-cluster';
-  button.style.left = x + 'px';
-  button.style.top = y + 'px';
-  if (landmark) {
-   button.dataset.id = landmark.id;
-   button.dataset.category = landmark.cat;
-   button.style.setProperty('--category-color', '#' + categorySymbol(landmark.cat)[0]);
-   button.innerHTML = categoryIcon(landmark.cat, false);
-   const category = labels[landmark.cat] || labels.other;
-   button.title = landmark.name + ' · ' + category;
-   button.setAttribute('aria-label', button.title);
-   button.classList.toggle('visited', done.has(landmark.id));
-   button.classList.toggle('selected', landmark.id === focusedLandmark);
-   button.onclick = () => selectLandmark(landmark);
-  } else {
-   button.title = count + ' localizaciones';
-   button.setAttribute('aria-label', 'Acercar a ' + count + ' localizaciones');
-   button.textContent = count > 99 ? '99+' : String(count);
-   button.onclick = () => zoomAt(scale * 1.35, x, y);
+ function collect(landmark) {
+  const position = projectLandmark(landmark);
+  if (!position) return;
+  const x = tx + position.u * unit, y = ty + position.v * unit;
+  if (x < 0 || x > w || y < 0 || y > h) return;
+  const col = Math.floor(x / radius), row = Math.floor(y / radius);
+  let nearest, limit = radius * radius;
+  // Check adjacent cells, and leave group anchors in place so their hit areas cannot stack.
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+   for (const group of grid.get((col + dx) + ':' + (row + dy)) || []) {
+    const distance = (group.x - x) ** 2 + (group.y - y) ** 2;
+    if (distance < limit) {nearest = group; limit = distance;}
+   }
   }
-  markers.appendChild(button);
+  if (nearest) {nearest.places.push(landmark); return;}
+  const group = {x, y, position, places:[landmark]};
+  const key = col + ':' + row;
+  if (!grid.has(key)) grid.set(key, []);
+  grid.get(key).push(group);
+  groups.push(group);
  }
 
- for (const landmark of DATA) {
-  if (landmark.id !== focusedLandmark && !visible(landmark)) continue;
-  const position = projectLandmark(landmark);
-  if (!position) continue;
-  const x = tx + position.u * unit;
-  const y = ty + position.v * unit;
-  if (x < 0 || x > w || y < 0 || y > h) continue;
-  if (landmark.id === focusedLandmark) {
-   addMarker(x, y, 1, landmark);
-   continue;
+ // Anchor the selected point at its real projected coordinates, even inside a group.
+ const focused = byId.get(focusedLandmark);
+ if (focused) collect(focused);
+ for (const place of DATA) if (place !== focused && visible(place)) collect(place);
+
+ for (const {x, y, position, places} of groups) {
+  const first = places[0], count = places.length;
+  const selectedPin = first === focused, drawPin = count === 1 || selectedPin;
+  const openList = count > 1 && (canChoose || selectedPin);
+  const number = count > 99 ? '99+' : String(count);
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = drawPin ? 'real-pin' : 'real-cluster';
+  button.style.left = x + 'px';
+  button.style.top = y + 'px';
+  if (drawPin) {
+   button.dataset.id = first.id;
+   button.dataset.category = first.cat;
+   button.style.setProperty('--category-color', '#' + categorySymbol(first.cat)[0]);
+   button.innerHTML = categoryIcon(first.cat, false);
+   const category = labels[first.cat] || labels.other;
+   button.title = first.name + ' · ' + category;
+   button.classList.toggle('visited', done.has(first.id));
+   button.classList.toggle('selected', selectedPin);
+   if (openList) {
+    button.title += ' · Abrir ' + count + ' puntos juntos';
+    button.innerHTML += '<span class="pin-count" aria-hidden="true">' + number + '</span>';
+   }
+  } else {
+   button.classList.toggle('nearby', openList);
+   button.textContent = number;
+   button.title = openList ? 'Abrir ' + count + ' puntos juntos' : 'Acercar a ' + count + ' localizaciones';
   }
-  const key = Math.floor(x / cell) + ':' + Math.floor(y / cell);
-  let group = grid.get(key);
-  if (!group) {
-   group = {x: 0, y: 0, count: 0, landmark};
-   grid.set(key, group);
-  }
-  group.x += x;
-  group.y += y;
-  group.count++;
- }
- for (const {x, y, count, landmark} of grid.values()) {
-  addMarker(x / count, y / count, count, count === 1 ? landmark : null);
+  button.setAttribute('aria-label', button.title);
+  if (openList) {
+   button.setAttribute('aria-haspopup', 'dialog');
+   button.onclick = () => showNearbyPlaces(places);
+  } else if (count === 1) button.onclick = () => selectLandmark(first);
+  else button.onclick = () => centerOn(position, scale * 1.45);
+  markers.appendChild(button);
  }
  markerLayer.appendChild(markers);
 }
