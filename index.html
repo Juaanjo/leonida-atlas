@@ -673,7 +673,7 @@ body:has(.map-expanded) {overflow:hidden}
   <button class="btn secondary" value="cancel" autofocus>Cerrar</button>
  </form>
 </dialog>
-<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos adaptados de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span>Leonida Atlas v0.13.8</span></footer>
+<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos adaptados de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span>Leonida Atlas v0.13.9</span></footer>
 <script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script src="assets/community-objectives.js?v=0121"></script><script src="assets/game-locations.js?v=0130"></script><script>
 (() => {
 'use strict';
@@ -845,6 +845,8 @@ for (const [id, zone] of [...zones].sort((a, b) => a[1].name.localeCompare(b[1].
 if (zones.get('sin-zona').places.length) zoneFilter.add(new Option(zones.get('sin-zona').name, 'sin-zona'));
 
 let activeZone = '', pendingMode = false, guideCategory = '';
+const guideRoute = '#guia=key-lento';
+let lastGuidePosition;
 const keyLento = (zones.get('key-lento')?.places || []).filter(projectLandmark);
 const keyLentoIds = new Set(keyLento.map(place => place.id));
 const zonePlaces = () => zones.get(activeZone)?.places || DATA;
@@ -876,11 +878,17 @@ function show(tab) {
  zoneFilter.value = activeZone;
  $('zoneName').textContent = zones.get(activeZone)?.name || '';
  $('zoneGuide').hidden = activeZone !== 'key-lento';
+ $('zoneGuide').textContent = lastGuidePosition ? 'Volver a la guía' : 'Ver guía';
  $('clearZone').href = viewRoute(tab, '');
 }
 
 $('mapTab').onclick = () => openRoute(viewRoute('map'));
-$('guideTab').onclick = () => openRoute('#guia=key-lento');
+$('guideTab').onclick = openGuide;
+$('zoneGuide').onclick = event => {
+ if (!plainLinkClick(event)) return;
+ event.preventDefault();
+ openGuide();
+};
 $('progressTab').onclick = () => openRoute(viewRoute('progress'));
 zoneFilter.onchange = () => openRoute(viewRoute($('progressView').classList.contains('hidden') ? 'map' : 'progress', zoneFilter.value));
 $('clearZone').onclick = event => {
@@ -889,20 +897,78 @@ $('clearZone').onclick = event => {
  zoneFilter.onchange();
 };
 
-// Keep search and filters local to the browser's history entry, not in shared links.
-function rememberRoute() {
+function plainLinkClick(event) {
+ return !event.defaultPrevented && event.button === 0 &&
+  !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+}
+
+function guideLinkScope(link) {
+ const scope = link.closest('[data-guide-category], #guideChecklist, #guidePlaces, .guide-actions');
+ return scope?.dataset.guideCategory || scope?.id || 'intro';
+}
+
+function guidePosition(link) {
+ return {
+  expanded:[...$('guideObjectiveLists').querySelectorAll('details[open]')].map(group => group.dataset.guideCategory),
+  scroll:window.scrollY,
+  anchor:link ? {
+   href:link.getAttribute('href'), scope:guideLinkScope(link), top:link.getBoundingClientRect().top
+  } : null
+ };
+}
+
+// Keep local navigation context in history, not in links that people share.
+function rememberRoute(guideLink) {
+ const currentGuide = !$('guideView').classList.contains('hidden') ? guidePosition(guideLink) : null;
+ if (currentGuide) lastGuidePosition = currentGuide;
  history.replaceState({
   atlasRoute:location.hash, query:search.value, categories:[...categories],
-  categoriesHidden, hide, progressScroll:$('progressList').scrollTop
+  categoriesHidden, hide, progressScroll:$('progressList').scrollTop, guidePosition:currentGuide
  }, '', location.href);
 }
 
-function openRoute(hash) {
+function openRoute(hash, guideLink) {
  if (location.hash === hash) readRoute();
  else {
-  rememberRoute();
+  rememberRoute(guideLink);
   location.hash = hash;
  }
+}
+
+function openGuide() {
+ if (location.hash === guideRoute) return;
+ if (!lastGuidePosition) {
+  openRoute(guideRoute);
+  return;
+ }
+ rememberRoute();
+ history.pushState({atlasRoute:guideRoute, guidePosition:lastGuidePosition}, '', guideRoute);
+ readRoute();
+}
+
+$('guideView').onclick = event => {
+ const link = event.target.closest('a[href^="#"]');
+ if (!link || !plainLinkClick(event)) return;
+ event.preventDefault();
+ openRoute(link.getAttribute('href'), link);
+};
+
+function restoreGuide(position) {
+ renderGuide({expanded:position?.expanded || []});
+ const anchor = position?.anchor;
+ const link = anchor && [...$('guideView').querySelectorAll('a[href^="#"]')].find(item =>
+  item.getAttribute('href') === anchor.href && guideLinkScope(item) === anchor.scope && item.getClientRects().length);
+ if (link || !position) (link || $('guideTitle')).focus({preventScroll:true});
+ const restoreScroll = () => window.scrollTo(0, link
+  ? window.scrollY + link.getBoundingClientRect().top - anchor.top
+  : position?.scroll || 0);
+ restoreScroll();
+ // Browsers can restore their own scroll after Back/Forward, once the new view has rendered.
+ const hash = location.hash;
+ const state = history.state;
+ requestAnimationFrame(() => {
+  if (location.hash === hash && history.state === state) restoreScroll();
+ });
 }
 
 $('pendingMode').onclick = () => openRoute(viewRoute('progress', 'key-lento', !pendingMode));
@@ -926,9 +992,8 @@ function readRoute() {
  const previous = history.state?.atlasRoute === location.hash ? history.state : null;
  show(tab);
  if (tab === 'guide') {
-  renderGuide();
-  $('guideTitle').focus({preventScroll:true});
-  window.scrollTo(0, 0);
+  lastGuidePosition = previous?.guidePosition || undefined;
+  restoreGuide(lastGuidePosition);
   return;
  }
  if (wasScoped !== activeZone || landmark || routeCategories.length) {
@@ -940,7 +1005,7 @@ function readRoute() {
   selected = focusedLandmark = undefined;
  }
  for (const category of requestedCategories) categories.add(category);
- if (previous) {
+ if (previous && Array.isArray(previous.categories)) {
   search.value = previous.query;
   term = normalizeSearch(search.value.trim());
   results.replaceChildren();
@@ -1393,7 +1458,7 @@ function placeRoute(place, zone = zones.get(activeZone)?.ids.has(place.id) ? act
  return '#lugar=' + encodeURIComponent(place.id) + (zone ? '&zona=' + encodeURIComponent(zone) : '');
 }
 
-function renderGuide({keepObjectiveOpen = false} = {}) {
+function renderGuide({expanded = []} = {}) {
  const named = keyLento.filter(place => !place.community && !place.unnamed && !/^["?]/.test(place.name) && !place.name.endsWith('?'));
  const visited = keyLentoRoute.filter(({place}) => done.has(place.id)).length;
  $('guideProgress').textContent = visited + ' de ' + keyLentoRoute.length + ' paradas visitadas';
@@ -1407,7 +1472,7 @@ function renderGuide({keepObjectiveOpen = false} = {}) {
   keyLento.filter(place => !place.community).length + ' puntos de GTADB.';
  $('guidePlaces').innerHTML = named.map(place => '<li><a href="' + placeRoute(place) + '"><span>' +
   safe(place.name) + '</span><small class="muted">' + safe(place.id) + '</small></a></li>').join('');
- renderGuideObjectives(keepObjectiveOpen);
+ renderGuideObjectives(new Set(expanded));
 }
 
 $('guideChecklist').onchange = event => {
@@ -1418,8 +1483,7 @@ $('guideChecklist').onchange = event => {
  $('guideProgress').textContent = visited + ' de ' + keyLentoRoute.length + ' paradas visitadas';
 };
 
-function renderGuideObjectives(keepOpen) {
- const expanded = new Set(keepOpen ? [...$('guideObjectiveLists').querySelectorAll('details[open]')].map(group => group.dataset.guideCategory) : []);
+function renderGuideObjectives(expanded) {
  const items = objectives.filter(place => keyLentoIds.has(place.id));
  $('guideObjectives').hidden = !items.length;
  $('guideObjectiveLists').innerHTML = Object.entries(objectiveLabels).map(([category, label]) => {
@@ -1796,7 +1860,7 @@ window.addEventListener('storage', event => {
  try {done = new Set(JSON.parse(event.newValue || '[]').filter(id => byId.has(id)));}
  catch {return;}
  if ($('guideView').classList.contains('hidden')) render();
- else renderGuide({keepObjectiveOpen:true});
+ else renderGuide({expanded:guidePosition().expanded});
 });
 
 $('exportProgress').onclick=()=>{const payload={app:'leonida-atlas',version:2,dataset:'gtadb-landmarks',completed:[...done],exportedAt:new Date().toISOString()};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='leonida-atlas-localizaciones-progreso.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
