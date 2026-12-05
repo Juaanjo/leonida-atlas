@@ -24,7 +24,7 @@ La versión 1.0 queda reservada para el lanzamiento final.
 
 ## Aportaciones de fotos
 
-Las fichas permiten proponer una captura nueva o sustituir una de baja calidad. La ficha abre un formulario de Tally sin registro para el visitante. Las capturas son privadas en la bandeja «Submissions» del formulario, con el código en la columna `lugar`. El visitante no puede cambiar por su cuenta una ficha del mapa. Los reportes de errores en fotos (sin aportación) siguen separados en GitHub.
+Las fichas permiten proponer una captura nueva o sustituir una de baja calidad. La ficha abre un formulario de Tally sin registro para el visitante. Los reportes y las aportaciones llegan a la misma bandeja privada «Submissions», con el código en la columna `lugar`. En los reportes se rellena también `motivo` y la captura es opcional; al aportar una foto, Tally exige captura y autorización. Un adjunto en un reporte sin autorización sirve solo para revisarlo. El visitante no puede cambiar por su cuenta una ficha del mapa.
 
 Para aprobar una aportación, comprueba que identifique el ID correcto, que corresponda al lugar del juego, que no incluya datos personales y que la persona haya autorizado mostrarla en el Atlas. Guarda una copia JPEG sin metadatos personales en `assets/poi-photos/<ID>.jpg` y registra sus dimensiones reales en `assets/poi-photo-index.js`. La foto local registrada prevalece frente a cualquier captura comunitaria anterior. Publica el cambio por el flujo habitual y cierra la propuesta cuando se pueda comprobar en la ficha.
 

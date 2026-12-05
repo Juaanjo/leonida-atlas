@@ -297,11 +297,12 @@ footer.wrap {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;c
 .photo-actions {display:flex;flex-wrap:wrap;gap:0 12px}
 .photo-unavailable .btn {display:inline-flex;align-items:center;margin-top:8px;min-height:44px}
 #photoHelp {margin-top:9px}
-#photoContributionFrame {display:block;width:100%;height:min(505px,calc(100dvh - 222px));min-height:180px;border:0;margin-top:8px;color-scheme:light}
-#photoReport[data-contribute] {width:min(580px,calc(100% - 24px))}
-#photoReport[data-contribute] .report-actions {justify-content:space-between;margin-top:8px}
+#photoReport {position:fixed;inset:0}
+#photoContributionFrame {display:block;width:100%;height:min(490px,calc(100dvh - 260px));min-height:150px;flex:0 1 auto;border:0;margin-top:8px;color-scheme:light}
+#photoReport[open][data-photo-form] {display:flex;flex-direction:column;width:min(580px,calc(100% - 24px));max-height:calc(100dvh - 24px)}
+#photoReport[data-photo-form] .report-actions {flex:none;justify-content:space-between;margin-top:8px}
 #photoExternalForm {font-size:13px;color:var(--accent)}
-@media(max-width:480px) {#photoReport[data-contribute] {padding:14px}}
+@media(max-width:480px) {#photoReport[data-photo-form] {padding:14px}}
 .report-photo {border:0;background:transparent;color:var(--accent);padding:0 2px;min-height:40px;text-decoration:underline;text-underline-offset:.2em;white-space:nowrap}
 :is(#photoReport,#progressTransfer,#nearbyDialog) {width:min(460px,calc(100% - 30px));max-height:calc(100% - 30px);border:1px solid var(--rule);background:var(--cream);color:var(--ink);padding:22px}
 :is(#photoReport,#progressTransfer,#nearbyDialog)::backdrop {background:#28172eb8}
@@ -693,15 +694,15 @@ body:has(.map-expanded) {overflow:hidden}
  <label id="photoReasonField">Motivo
   <select id="photoReason">
    <option value="wrong">No corresponde al lugar</option>
-   <option value="quality">Mala calidad</option>
-   <option value="error">La foto no carga</option>
+   <option value="error">No carga</option>
+   <option value="quality">Se ve mal</option>
    <option value="other">Otro problema</option>
   </select>
  </label>
- <p id="photoHelp" class="muted"></p>
- <iframe id="photoContributionFrame" title="Formulario para aportar una captura" referrerpolicy="no-referrer" hidden></iframe>
+ <p id="photoHelp" class="muted" tabindex="-1"></p>
+ <iframe id="photoContributionFrame" title="Formulario de fotos de Leonida Atlas" referrerpolicy="no-referrer" hidden></iframe>
  <div class="report-actions">
-  <a id="photoReportLink" class="btn" target="_blank" rel="noopener">Abrir reporte en GitHub ↗</a>
+  <button id="photoReportContinue" class="btn" type="button">Continuar</button>
   <a id="photoExternalForm" target="_blank" rel="noopener noreferrer" hidden>Abrir formulario en otra pestaña ↗</a>
   <form method="dialog"><button class="btn secondary" type="submit">Cerrar</button></form>
  </div>
@@ -714,7 +715,7 @@ body:has(.map-expanded) {overflow:hidden}
   <button class="btn secondary" value="cancel" autofocus>Cerrar</button>
  </form>
 </dialog>
-<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos y capturas de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Gracias a quienes aportan capturas · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span>Leonida Atlas v0.13.17</span></footer>
+<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos y capturas de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Gracias a quienes aportan capturas · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span>Leonida Atlas v0.13.18</span></footer>
 <script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script src="assets/community-objectives.js?v=0121"></script><script src="assets/game-locations.js?v=0130"></script><script>
 (() => {
 'use strict';
@@ -1508,16 +1509,21 @@ const photoFrame = $('photoContributionFrame');
 const photoFormId = 'Vp5k9g';
 let reportPlace;
 
-function updatePhotoReportLink() {
- const atlas = new URL(placeRoute(reportPlace), atlasURL);
- const issue = new URL(newIssue);
- issue.search = new URLSearchParams({
-  title:'Reporte de foto · ' + reportPlace.id + ' · ' + reportPlace.name,
-  body:'Lugar: ' + reportPlace.name + ' (' + reportPlace.id + ')' +
-   '\nMotivo: ' + photoReason.selectedOptions[0].textContent + '\nFicha: ' + atlas.href +
-   '\nFoto: ' + new URL(photoPath(reportPlace), atlas.href).href + '\n\nDetalles del problema:'
- }).toString();
- $('photoReportLink').href = issue.href;
+function openPhotoForm(place, reason = '') {
+ const params = new URLSearchParams({lugar:place.id});
+ if (reason) params.set('motivo',reason);
+ $('photoExternalForm').href = 'https://tally.so/r/' + photoFormId + '?' + params;
+ params.set('hideTitle','1');
+ params.set('alignLeft','1');
+ photoFrame.src = 'https://tally.so/embed/' + photoFormId + '?' + params;
+ photoDialog.setAttribute('data-photo-form','');
+ $('photoReasonField').hidden = true;
+ $('photoReportContinue').hidden = true;
+ $('photoExternalForm').hidden = false;
+ photoFrame.hidden = false;
+ $('photoHelp').textContent = reason
+  ? 'Motivo: ' + reason + '. Puedes enviar el aviso sin adjuntar foto.'
+  : 'No necesitas cuenta. La captura se recibe en Tally y solo aparecerá en el Atlas si se aprueba.';
 }
 
 function openPhotoReport(place, {contribute = false, missing = false, error = false} = {}) {
@@ -1525,29 +1531,30 @@ function openPhotoReport(place, {contribute = false, missing = false, error = fa
  photoReason.value = error ? 'error' : Math.max(...(photoIndex[place.id] || [960])) < 320 ? 'quality' : 'wrong';
  $('photoReportTitle').textContent = contribute ? (missing ? 'Aportar foto' : 'Aportar una foto mejor') : 'Reportar foto';
  $('photoReportPlace').textContent = place.name + ' · ' + place.id;
- $('photoReasonField').hidden = contribute;
- $('photoHelp').textContent = contribute
-  ? 'No necesitas cuenta. La captura se recibe en Tally y solo aparecerá en el Atlas si se aprueba.'
-  : 'El reporte es público en GitHub. No incluyas datos personales.';
- photoDialog.toggleAttribute('data-contribute', contribute);
- $('photoReportLink').hidden = contribute;
- $('photoExternalForm').hidden = !contribute;
- photoFrame.hidden = !contribute;
- if (contribute) {
-  const params = new URLSearchParams({lugar:place.id});
-  $('photoExternalForm').href = 'https://tally.so/r/' + photoFormId + '?' + params;
-  params.set('hideTitle', '1');
-  params.set('alignLeft', '1');
-  photoFrame.src = 'https://tally.so/embed/' + photoFormId + '?' + params;
- } else updatePhotoReportLink();
+ if (contribute) openPhotoForm(place);
+ else {
+  photoDialog.removeAttribute('data-photo-form');
+  $('photoReasonField').hidden = false;
+  $('photoReportContinue').hidden = false;
+  $('photoExternalForm').hidden = true;
+  photoFrame.hidden = true;
+  $('photoHelp').textContent = 'Elige un motivo. No necesitas cuenta y la captura es opcional.';
+ }
+ $('photoHelp').toggleAttribute('autofocus',contribute);
  photoDialog.showModal();
 }
 
-photoReason.onchange = updatePhotoReportLink;
+$('photoReportContinue').onclick = () => {
+ if (!reportPlace) return;
+ openPhotoForm(reportPlace, photoReason.selectedOptions[0].textContent);
+ $('photoHelp').focus({preventScroll:true});
+};
 photoDialog.addEventListener('close', () => {
  // Do not load the external form on the map or any other ficha until requested.
  photoFrame.removeAttribute('src');
  photoFrame.hidden = true;
+ photoDialog.removeAttribute('data-photo-form');
+ reportPlace = null;
 });
 
 async function copyPlaceLink(place, button) {
