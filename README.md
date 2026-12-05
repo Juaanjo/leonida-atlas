@@ -24,7 +24,8 @@ Sirve la raíz del repositorio con `python3 -m http.server 8765 --bind 127.0.0.1
 16. Guarda un lugar y un objetivo desde sus fichas. En «Mi vuelta» comprueba el estado pendiente, que «Ver en el mapa» muestre solo los puntos guardados y que al cerrar una ficha el mapa vuelva a encuadrarlos. Marca uno como visitado, recarga y comprueba que se conserva en la lista con el mismo estado que en «Mi progreso». Quitar un punto de la lista no debe borrar su visita.
 17. Abre «Buzón» desde Mapa, Guías y Mi progreso y comprueba los dos tipos de mensaje. Desde una ficha, «Reportar un problema» debe enviar el código del lugar; los reportes de foto deben seguir usando su propio formulario. Cierra el buzón y comprueba que la vista no cambie.
 18. En «Mi vuelta», abre una parada de la lista o su marcador. Al marcarla, la ficha debe seguir abierta y ofrecer «Siguiente parada» con el pendiente más cercano de la lista, aunque sea de otra categoría. El último punto debe mostrar «Vuelta completada»; desmarcarlo debe volver a abrir la vuelta.
-19. Tras publicar, comprueba el número de versión y repite la prueba afectada en la web pública.
+19. En móvil, comprueba los filtros plegados, el acceso a Mi vuelta y la ficha con los botones visibles sin scroll. Marca un punto guardado y comprueba que la siguiente parada sea la acción principal, que se pueda desmarcar y quitar de Mi vuelta. Comprueba también que el Buzón y los controles de fotos siguen disponibles.
+20. Tras publicar, comprueba el número de versión y repite la prueba afectada en la web pública.
 
 La versión 1.0 queda reservada para el lanzamiento final.
 
@@ -42,3 +43,8 @@ Con Node 22 o posterior y Chrome instalado, ejecuta `node tests/audit-guides.mjs
 ## Buzón de sugerencias y problemas
 
 El buzón usa un formulario de Tally independiente del de fotos. Solo se pide el mensaje. El Atlas envía el tipo, la pantalla, la versión y, si procede, el código del lugar o la zona mostrada; nunca envía las búsquedas, las visitas registradas ni los sitios guardados. Las respuestas se revisan de forma privada en «Buzón de Leonida Atlas → Submissions» en Tally.
+
+
+## Copias de seguridad
+
+Conservar las dos versiones anteriores más recientes. Una copia marcada como **fija** se mantiene aunque quede fuera de esas dos, hasta que el propietario pida expresamente eliminarla. La **v0.13.25** (commit `b49c14dd`, anterior a Tablero Vice) está fijada y no se debe rotar.
