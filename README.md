@@ -15,7 +15,8 @@ Sirve la raíz del repositorio con `python3 -m http.server 8765 --bind 127.0.0.1
 7. Busca «casa de Jason» a 390 px: el marcador L266 debe quedar visible entre la barra y la ficha, con zoom adicional disponible. Abre el número del marcador y comprueba que la casa y el punto de meditación tienen fichas distintas y accesibles.
 8. En Safari y Chrome, escribe «Jason» y pulsa su resultado con el ratón, sin usar Intro ni la acción de accesibilidad. Debe abrir L266 al primer clic. Comprueba también Intro y que un clic fuera cierre el desplegable.
 9. Desde Guías, abre Cartas coleccionables → Ver en el mapa a 390 px: deben verse las 37 cartas, sin grupos ni puntos tapados. Abre y cierra una ficha y comprueba que vuelven a verse todos.
-10. Tras publicar, comprueba el número de versión y repite la prueba afectada en la web pública.
+10. Cambia a Vice Beach desde el selector de Guías. Comprueba las seis paradas, los objetivos plegados, los marcadores individuales de cada categoría y que al volver se mantengan la categoría abierta y su recuento.
+11. Tras publicar, comprueba el número de versión y repite la prueba afectada en la web pública.
 
 La versión 1.0 queda reservada para el lanzamiento final.
 
