@@ -120,10 +120,7 @@ select {padding:6px 9px;max-width:100%}
 .detail h2 {margin-top:7px;font:normal clamp(29px,3vw,48px)/.98 var(--serif);letter-spacing:-.045em}
 .detail p {margin-top:11px}
 .detail .place-id {color:var(--muted);margin:0 0 7px}
-.location-meta {display:flex;flex-wrap:wrap;gap:4px 6px;margin:9px 0 0}
-.location-badge {display:inline-flex;align-items:center;padding:3px 7px;border:1px solid #c8b7c5;border-radius:4px;background:#f4e9f1;color:#4b3048;font-size:12px;line-height:1.35;font-weight:650}
-.location-badge.game {border-color:#a6c1b6;background:#e6f4ee;color:#164b3c}
-.location-badge.approx {border-color:#cfad7d;background:#fff2da;color:#654315}
+.location-badge {display:inline-flex;margin-top:9px;padding:3px 7px;border:1px solid #cfad7d;border-radius:4px;background:#fff2da;color:#654315;font-size:12px;line-height:1.35;font-weight:650}
 .location-note {margin:5px 0 0;font-size:12px;color:var(--muted)}
 .visual-cue {margin:12px 0 0;padding:9px 10px;border-left:3px solid var(--accent);background:#f6edf2;border-radius:0 4px 4px 0}
 .visual-cue h3 {margin:0;color:#482a43;font-size:13px;font-weight:700}
@@ -672,7 +669,7 @@ body:has(.map-expanded) {overflow:hidden}
   <button class="btn secondary" value="cancel" autofocus>Cerrar</button>
  </form>
 </dialog>
-<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos adaptados de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span>Leonida Atlas v0.13.10</span></footer>
+<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos adaptados de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span>Leonida Atlas v0.13.11</span></footer>
 <script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script src="assets/community-objectives.js?v=0121"></script><script src="assets/game-locations.js?v=0130"></script><script>
 (() => {
 'use strict';
@@ -700,7 +697,7 @@ const objectives = [...(window.LEONIDA_COMMUNITY_OBJECTIVES || []), ...(window.L
  full: row.area ? row.name + ', ' + row.area : row.name,
  wx: row.x * 32 - 16384, wy: 16384 - row.y * 32, tags: [],
  note: row.note, sourceNote: row.sourceNote, opening: row.opening, screenshot: row.screenshot,
- sourceKey: row.sourceKey, approximateArea: row.approximateArea, community: true
+ approximateArea: row.approximateArea, community: true
 }));
 const DATA = [...landmarks, ...objectives];
 const objectiveLabels = {
@@ -1341,15 +1338,11 @@ function nextKeyLentoPending(place) {
  return best;
 }
 
-function renderLocationMetadata(place) {
- const game = Boolean(place.sourceKey);
- const label = game ? 'Datos del juego' : place.community ? 'Ubicación comunitaria' : 'Ubicación de GTADB';
- // approximateArea applies to the zone assignment, not the underlying coordinates.
- const approximate = place.approximateArea;
- return '<div class="location-meta" aria-label="Procedencia de la ubicación"><span class="location-badge' +
-  (game ? ' game' : '') + '">' + label + '</span>' +
-  (approximate ? '<span class="location-badge approx">Zona aproximada</span>' : '') + '</div>' +
-  (approximate ? '<p class="location-note">La asignación a esta zona es orientativa; el marcador usa las coordenadas de la fuente.</p>' : '');
+function renderApproximateArea(place) {
+ if (!place.approximateArea) return '';
+ // The zone assignment is approximate, not the marker coordinates.
+ return '<p class="location-badge">Zona aproximada</p>' +
+  '<p class="location-note">La asignación a esta zona es orientativa; el marcador usa las coordenadas de la fuente.</p>';
 }
 
 function renderVisualCue(place) {
@@ -1378,7 +1371,7 @@ function renderDetail() {
   '<h2>' + safe(d.name) + '</h2>' +
   (d.unnamed ? '<p class="muted">Nombre sin identificar' + (area ? ' · ' + safe(area) : '') + '</p>'
    : area ? '<p class="muted">' + (d.approximateArea ? 'Cerca de ' : '') + safe(area) + '</p>' : '') +
-  renderLocationMetadata(d) +
+  renderApproximateArea(d) +
   renderVisualCue(d) +
   renderPlacePhoto(d) +
   renderSafeOpening(d) +
