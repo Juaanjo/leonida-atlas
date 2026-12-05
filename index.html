@@ -656,6 +656,90 @@ body:has(.map-expanded) {overflow:hidden}
  .map-page .map-column:has(.field-notes:not([hidden])) #mapConsole #placeToolbar {padding-right:6px;padding-top:6px}
  .map-page .masthead .tabs button {font-size:clamp(11px,3.3vw,13px)}
 }
+/* Guías y progreso comparten la señalética, sin convertir cada fila en una tarjeta. */
+body:not(.map-page) {
+ color-scheme:dark;--paper:#19181e;--cream:#211f28;--ink:#f7edf7;--muted:#d0c4d2;
+ --rule:#56515f;--accent:#f6a3cd;--green:#e8f977;--dusk:#19181e;--hover:#302936;--blush:#382d3e;
+}
+body:not(.map-page) :is(#main,footer).wrap {width:min(1220px,100% - 56px)}
+body:not(.map-page) .masthead {background:#17161c;border:0;border-bottom:1px solid #625061}
+body:not(.map-page) .masthead .wrap {display:flex;align-items:center;width:calc(100% - 32px);min-height:59px;padding:0;gap:12px}
+body:not(.map-page) .brand {padding:0}
+body:not(.map-page) .brand p {display:none}
+body:not(.map-page) .brand h1 {display:flex;align-items:center;gap:6px;color:#f9eff7;font:800 italic clamp(18px,2.4vw,27px)/1 system-ui,sans-serif;letter-spacing:-.03em;text-transform:uppercase;white-space:nowrap}
+body:not(.map-page) .brand h1 svg {display:block;flex:none;width:21px;height:20px;color:#f6a3cd}
+body:not(.map-page) .brand h1 em {background:#f6a3cd;color:#211621;padding:2px 9px 3px 7px;font:inherit;clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%)}
+body:not(.map-page) .tabs button {min-height:48px;color:#e0d5e0;border-radius:0}
+body:not(.map-page) .tabs button.active {color:#fff4fb;border-color:var(--accent)}
+body:not(.map-page) :focus-visible {outline-color:var(--accent)}
+body:not(.map-page) :is(input[type=search],input[type=url],select) {background:#292632;border:1px solid #706778;color:var(--ink);border-radius:2px}
+body:not(.map-page) input::placeholder {color:#d8ccd9}
+body:not(.map-page) .search-field > span {border-color:var(--accent)}
+body:not(.map-page) .search-field > span::after {background:var(--accent)}
+body:not(.map-page) .btn {background:var(--green);border-color:var(--green);color:#22241b;border-radius:2px}
+body:not(.map-page) .btn:hover {background:#f4ffaf}
+body:not(.map-page) .btn.secondary {background:none;border-color:#706778;color:var(--ink)}
+body:not(.map-page) .btn.secondary:hover {background:var(--hover);border-color:var(--accent)}
+body:not(.map-page) :is(.guide-intro h2,.progress-title h2) {font:780 clamp(33px,4.6vw,57px)/1.07 system-ui,sans-serif;letter-spacing:-.035em;overflow-wrap:anywhere}
+body:not(.map-page) :is(.guide-content h3,.guide-objectives h3,.progress-resume h3,.progress-zones h3,.progress-layout h3) {font:730 clamp(19px,2.05vw,27px)/1.2 system-ui,sans-serif;letter-spacing:-.02em}
+#guideView {padding-top:16px}
+#guideView .guide-intro {border-color:var(--rule);gap:clamp(16px,3vw,34px);padding-block:21px}
+#guideKicker {display:inline-block;background:var(--accent);color:#241821;clip-path:polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%);padding:4px 14px 4px 8px;max-width:100%;overflow-wrap:anywhere}
+#guideView .guide-intro h2 {margin:8px 0}
+#guideView .guide-actions {gap:8px;margin-top:12px}
+#guideView .guide-actions .btn {margin:0;max-width:100%;letter-spacing:0;text-wrap:pretty}
+#guideView #guideHero {border-radius:2px}
+#guideView .guide-picker {gap:7px;margin-bottom:10px}
+#guideView .guide-picker a {min-height:44px;padding-inline:12px;border-radius:2px}
+#guideView .guide-picker [aria-current=page] {background:var(--hover);color:var(--accent);border-color:var(--accent);box-shadow:inset 0 -2px var(--accent)}
+#guideView .guide-directory {border-radius:2px;margin-bottom:14px}
+#guideView .guide-directory-list a {border-radius:2px;background:transparent}
+#guideView .guide-directory-list a:is(:hover,[aria-current=page]) {background:var(--hover)}
+#guideView .guide-totals {align-items:baseline;margin-top:12px;gap:4px 11px}
+#guideView .guide-totals strong {color:var(--green)}
+#guideView :is(.guide-check,.guide-objective,.guide-place-group) {border-radius:2px}
+#guideView .guide-objective-grid {gap:1px}
+#guideView :is(.guide-objective,.guide-place-group) {border:0;border-bottom:1px solid var(--rule);background:var(--cream)}
+#guideView :is(.guide-objective,.guide-place-group)[open] > summary {color:var(--accent)}
+#guideView .guide-layer-link {display:inline-flex;align-items:center;min-height:44px;color:var(--accent)}
+#guideProgress,.visit-status {color:var(--green)}
+#progressView {padding-top:16px}
+#progressView .progress-title {border-color:var(--rule);align-items:center;padding:11px 0 16px}
+#progressView .progress-number {min-width:76px;font-variant-numeric:tabular-nums}
+#progressView .progress-number strong {font:760 clamp(28px,4vw,44px)/1 system-ui,sans-serif;color:var(--green);letter-spacing:-.04em}
+#progressView .progress-number span {display:block;font-size:12px}
+#progressView :is(.progress-resume,.progress-zones) {border:1px solid var(--rule);border-radius:2px;padding:13px 15px}
+#progressView #progressResume {border-top:2px solid var(--accent)}
+#progressView .progress-zone-list {padding-inline:1px}
+#progressView .progress-zone-list li {border:0;border-bottom:1px solid var(--rule);border-radius:0;margin:0;padding:5px 2px}
+#progressView .progress-zone-actions a {min-height:44px}
+#progressView .progress-zone-group[open] > summary {color:var(--accent)}
+#progressView :is(.track,.list-summary) {background-color:transparent;border-color:var(--rule)}
+#progressView .track {background-color:#49404d}
+#progressView .catstat[aria-pressed=true] {box-shadow:inset 0 -2px var(--accent)}
+#progressView #pendingMode[aria-pressed=true] {background:var(--hover);border-color:var(--accent);color:var(--accent)}
+#progressView #progressControls .toolbar {flex-wrap:wrap;padding:9px 0 4px}
+#progressView #progressControls .search-field {flex:1 0 100%}
+#progressView #progressControls select {min-width:0}
+#progressView #progressControls #zoneBar {padding-top:4px}
+#progressView .listitem {color:var(--ink)}
+#progressView .listitem .category-label>span:last-child {overflow-wrap:anywhere}
+@media(max-width:720px) {
+ body:not(.map-page) :is(#main,footer).wrap {width:calc(100% - 24px)}
+ body:not(.map-page) {padding-bottom:calc(49px + env(safe-area-inset-bottom))}
+ html:has(body:not(.map-page)) {scroll-padding-bottom:calc(57px + env(safe-area-inset-bottom))}
+ body:not(.map-page) .masthead .wrap {width:calc(100% - 16px);min-height:53px}
+ body:not(.map-page) .masthead .tabs {position:fixed;inset:auto 0 0;z-index:10;height:calc(49px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;align-items:stretch;background:#17161c;border-top:1px solid #59505e}
+ body:not(.map-page) .tabs button {font-size:clamp(11px,3.3vw,13px);border:0;border-top:2px solid transparent}
+ body:not(.map-page) .tabs button.active {border-color:var(--accent)}
+ #guideView .guide-intro {padding-block:15px}
+ #guideView .guide-actions {gap:8px}
+ #guideView .guide-actions .btn {font-size:13px;padding:7px 10px}
+ #progressView .progress-layout {gap:15px}
+ #progressView .progress-zone-list li {display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+ #progressView .progress-zone-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px}
+ #progressView .progress-zone-actions a {line-height:1.28}
+}
 </style>
 </head>
 <body class="map-page">
@@ -676,7 +760,6 @@ body:has(.map-expanded) {overflow:hidden}
  </div>
 </header>
 <main id="main" class="wrap" tabindex="-1">
- <div id="progressControls"></div>
  <section id="mapView" aria-label="Mapa de Leonida">
   <div class="map-source" hidden>
    <label for="mapFile">Cargar imagen de mapa GTADB</label><input id="mapFile" type="file" accept="image/png,image/jpeg,image/webp">
@@ -789,7 +872,7 @@ body:has(.map-expanded) {overflow:hidden}
     <p id="guideIntro"></p>
     <p id="guideTotals" class="guide-totals"><strong id="guideTotal"></strong><span id="guidePlaceTotal"></span><span id="guideGoalTotal"></span></p>
     <div class="guide-actions">
-     <a class="btn" id="guideMapLink" href="#mapa&zona=key-lento"><span id="guideMapLabel">Explorar la zona en el mapa</span> <span aria-hidden="true">↗</span></a>
+     <a class="btn" id="guideMapLink" href="#mapa&zona=key-lento"><span id="guideMapLabel">Ver en el mapa</span> <span aria-hidden="true">↗</span></a>
      <a class="btn secondary" id="guidePendingLink" href="#progreso&zona=key-lento&pendientes=1">Ver pendientes</a>
     </div>
    </div>
@@ -848,6 +931,7 @@ body:has(.map-expanded) {overflow:hidden}
      <h3 id="listTitle">Localizaciones</h3>
      <button id="pendingMode" class="btn secondary" type="button" aria-pressed="false" hidden>Qué me falta</button>
     </div>
+    <div id="progressControls"></div>
     <div id="progressList"></div>
    </section>
    <aside class="progress-side" aria-label="Categorías y copia de progreso">
@@ -910,7 +994,7 @@ body:has(.map-expanded) {overflow:hidden}
   <button class="btn secondary" value="cancel" autofocus>Cerrar</button>
  </form>
 </dialog>
-<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos y capturas de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Gracias a quienes aportan capturas · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span id="atlasVersion">Leonida Atlas v0.13.26</span></footer>
+<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos y capturas de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Gracias a quienes aportan capturas · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span id="atlasVersion">Leonida Atlas v0.13.27</span></footer>
 <script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script src="assets/community-objectives.js?v=0121"></script><script src="assets/game-locations.js?v=0130"></script><script>
 (() => {
 'use strict';
@@ -2150,7 +2234,7 @@ function renderGuide({expanded = []} = {}) {
  $('guideGoalTotal').textContent = guide.objectiveCount + (guide.objectiveCount === 1 ? ' objetivo' : ' objetivos');
  $('guidePlacesTitle').textContent = 'Lugares del mapa (' + placeCount + ')';
  $('guideObjectivesTitle').textContent = 'Objetivos y actividades (' + guide.objectiveCount + ')';
- $('guideMapLabel').textContent = 'Explorar ' + guide.name + ' en el mapa';
+ $('guideMapLink').setAttribute('aria-label','Ver en el mapa: ' + guide.name);
  $('guideMapLink').href = '#mapa&zona=' + activeGuide;
  $('guidePendingLink').href = '#progreso&zona=' + activeGuide + '&pendientes=1';
  $('guideOfficialSource').hidden = !guide.official;

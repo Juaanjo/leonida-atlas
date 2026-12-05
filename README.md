@@ -25,7 +25,8 @@ Sirve la raíz del repositorio con `python3 -m http.server 8765 --bind 127.0.0.1
 17. Abre «Buzón» desde Mapa, Guías y Mi progreso y comprueba los dos tipos de mensaje. Desde una ficha, «Reportar un problema» debe enviar el código del lugar; los reportes de foto deben seguir usando su propio formulario. Cierra el buzón y comprueba que la vista no cambie.
 18. En «Mi vuelta», abre una parada de la lista o su marcador. Al marcarla, la ficha debe seguir abierta y ofrecer «Siguiente parada» con el pendiente más cercano de la lista, aunque sea de otra categoría. El último punto debe mostrar «Vuelta completada»; desmarcarlo debe volver a abrir la vuelta.
 19. En móvil, comprueba los filtros plegados, el acceso a Mi vuelta y la ficha con los botones visibles sin scroll. Marca un punto guardado y comprueba que la siguiente parada sea la acción principal, que se pueda desmarcar y quitar de Mi vuelta. Comprueba también que el Buzón y los controles de fotos siguen disponibles.
-20. Tras publicar, comprueba el número de versión y repite la prueba afectada en la web pública.
+20. En Guías y Mi progreso, comprueba el estilo Tablero Vice y la navegación inferior en móvil. Comprueba en Downtown que la foto es horizontal y los recuentos se mantienen, y en Mi progreso que puedes continuar, abrir pendientes y filtrar Localizaciones.
+21. Tras publicar, comprueba el número de versión y repite la prueba afectada en la web pública.
 
 La versión 1.0 queda reservada para el lanzamiento final.
 
