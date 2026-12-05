@@ -173,6 +173,8 @@ select {padding:6px 9px;max-width:100%}
 .other-pending summary:hover {background:var(--hover)}
 .pending-group h4 {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 4px;margin:0;border-bottom:1px solid var(--rule);font-size:13px}
 #nextPending {margin-top:8px;max-width:100%;text-align:left}
+.category-run-progress {display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;padding:7px 9px;margin:9px 0;border:1px solid var(--rule);border-radius:5px;background:var(--hover);font-size:13px;font-variant-numeric:tabular-nums}
+.category-run-end {margin-top:8px;color:var(--green);font-weight:650;font-size:13px}
 #nextPending small {display:block;margin-top:3px;font-size:12px;font-weight:400}
 .guide-actions {display:flex;flex-wrap:wrap;gap:0 10px}
 .listitem {padding-inline:8px}
@@ -334,6 +336,7 @@ footer.wrap {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;c
 .guide-objective-body {padding:0 10px 8px;border-top:1px solid var(--rule)}
 .guide-objective-grid .guide-stop {align-items:center}
 .guide-objective-grid .guide-stop p {margin-top:0}
+.guide-objective-body .guide-stop a {display:block;overflow-wrap:anywhere}
 .guide-objective-grid .guide-checklist {margin-top:6px}
 .guide-layer-link {display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-size:13px}
 @media(max-width:420px) {:is(.guide-objective,.guide-place-group) summary {gap:6px;padding-inline:8px}.guide-objective-name {font-size:13px}}
@@ -715,7 +718,7 @@ body:has(.map-expanded) {overflow:hidden}
   <button class="btn secondary" value="cancel" autofocus>Cerrar</button>
  </form>
 </dialog>
-<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos y capturas de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Gracias a quienes aportan capturas · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span>Leonida Atlas v0.13.18</span></footer>
+<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos y capturas de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Gracias a quienes aportan capturas · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span>Leonida Atlas v0.13.19</span></footer>
 <script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script src="assets/community-objectives.js?v=0121"></script><script src="assets/game-locations.js?v=0130"></script><script>
 (() => {
 'use strict';
@@ -1573,11 +1576,19 @@ async function copyPlaceLink(place, button) {
  }
 }
 
-function nextGuidePending(place, zone) {
- const guide = guides.get(zone);
- if (!guide?.ids.has(place.id)) return null;
+const categoryPilotZones = new Set(['key-lento']);
+
+function categoryRunFor(place, zone) {
+ if (zone !== activeZone || !categoryPilotZones.has(zone) || place.cat !== guideCategory ||
+  !guidePartIds?.has(place.id)) return null;
+ const places = guides.get(zone).parts.get(guideCategory).flat();
+ return {places, visited:places.filter(candidate => done.has(candidate.id)).length};
+}
+
+function nextGuidePending(place, zone, candidates = guides.get(zone)?.places) {
+ if (!guides.get(zone)?.ids.has(place.id)) return null;
  let best = null, bestDistance = Infinity;
- for (const candidate of guide.places) {
+ for (const candidate of candidates) {
   if (candidate.id === place.id || done.has(candidate.id)) continue;
   const distance = (place.wx - candidate.wx) ** 2 + (place.wy - candidate.wy) ** 2;
   if (distance < bestDistance) {best = candidate; bestDistance = distance;}
@@ -1614,13 +1625,18 @@ function renderDetail() {
  }
  const visited = done.has(d.id), area = areaOf(d);
  const zone = guides.get(activeZone)?.ids.has(d.id) ? activeZone : guideZoneOf(d);
- const next = nextGuidePending(d, zone);
+ const run = categoryRunFor(d, zone);
+ const next = nextGuidePending(d, zone, run?.places);
+ const nextLabel = !run ? 'Siguiente pendiente' : d.cat === 'card' ? 'Siguiente carta pendiente' : 'Siguiente de esta categoría';
+ const statusLabel = d.cat === 'card' ? ' visitadas' : ' visitados';
  $('detail').innerHTML =
   '<p class="place-id">' + safe(d.id) + ' · ' + safe(labels[d.cat] || labels.other) + '</p>' +
   '<h2>' + safe(d.name) + '</h2>' +
   (d.unnamed ? '<p class="muted">Nombre sin identificar' + (area ? ' · ' + safe(area) : '') + '</p>'
    : area ? '<p class="muted">' + (d.approximateArea ? 'Cerca de ' : '') + safe(area) + '</p>' : '') +
   renderApproximateArea(d) +
+  (run ? '<p class="category-run-progress" id="categoryRunProgress"><span class="muted">' + safe(labels[d.cat]) +
+   '</span><strong>' + run.visited + ' de ' + run.places.length + statusLabel + '</strong></p>' : '') +
   renderVisualCue(d) +
   renderPlacePhoto(d) +
   renderSafeOpening(d) +
@@ -1630,12 +1646,17 @@ function renderDetail() {
   (visited ? '✓ Visitado · Desmarcar' : 'Marcar como visitado') + '</button>' +
   '<button class="btn secondary" id="toggleSaved" type="button" aria-pressed="' + savedPlaces.has(d.id) + '">' +
   (savedPlaces.has(d.id) ? 'Guardado' : 'Guardar') + '</button></div>' +
-  (next ? '<button id="nextPending" class="btn secondary" type="button">Siguiente pendiente <small>' +
-   safe(next.name) + '</small></button>' : '') +
+  (next ? '<button id="nextPending" class="btn secondary" type="button">' + nextLabel + ' <small>' +
+   safe(next.name) + '</small></button>' : run ?
+   '<p class="category-run-end" id="categoryRunEnd">' +
+    (run.visited === run.places.length ? 'Categoría completada.' : 'Solo queda este punto.') + '</p>' : '') +
   '<div class="detail-tools"><button id="copyPlaceLink" type="button">Copiar enlace</button>' +
   '<span class="muted" id="placeLinkStatus" role="status"></span>' +
   '<input id="placeLinkValue" aria-label="Enlace a la ficha" type="url" readonly hidden></div>';
- if (next) $('nextPending').onclick = () => selectLandmark(next, {clearSearch:true, zone});
+ if (next) $('nextPending').onclick = () => {
+  if (run && !guidePartIds.has(next.id)) openRoute(guideLocationRoute(next, zone));
+  else selectLandmark(next, {clearSearch:true, zone});
+ };
  $('copyPlaceLink').onclick = event => copyPlaceLink(d, event.currentTarget);
  $('toggleSaved').onclick = () => {
   if (savedPlaces.has(d.id)) savedPlaces.delete(d.id);
@@ -1688,6 +1709,15 @@ function setVisit(id, visited) {
 
 function placeRoute(place, zone = zones.get(activeZone)?.ids.has(place.id) ? activeZone : guideZoneOf(place)) {
  return '#lugar=' + encodeURIComponent(place.id) + (zone ? '&zona=' + encodeURIComponent(zone) : '');
+}
+
+function guideLocationRoute(place, zone) {
+ const hash = placeRoute(place, zone);
+ if (!categoryPilotZones.has(zone)) return hash;
+ const parts = guides.get(zone)?.parts.get(place.cat);
+ const index = parts?.findIndex(items => items.includes(place)) ?? -1;
+ if (index < 0) return hash;
+ return hash + '&categoria=' + place.cat + '&objetivos=' + place.cat + (parts.length > 1 ? '&parte=' + (index + 1) : '');
 }
 
 function updateGuideProgress(guide) {
@@ -1798,7 +1828,7 @@ function guideCategoryList(guide, expanded, objectivesOnly) {
      (status ? ' · ' + status : '') + '</small>';
     return '<li class="guide-stop"><label class="guide-check"><input type="checkbox" value="' + safe(place.id) +
      '" aria-label="Visitado: ' + safe(place.name) + '"' + (done.has(place.id) ? ' checked' : '') +
-     '></label><div><a href="' + placeRoute(place, activeGuide) + '">' + safe(place.name) + '</a>' + note + '</div></li>';
+     '></label><div><a href="' + guideLocationRoute(place, activeGuide) + '">' + safe(place.name) + '</a>' + note + '</div></li>';
    }).join('') + '</ul></div></details>';
  }).join('');
 }
