@@ -27,3 +27,7 @@ La versión 1.0 queda reservada para el lanzamiento final.
 Las fichas permiten proponer una captura nueva o sustituir una de baja calidad. La ficha abre un formulario de Tally sin registro para el visitante. Las capturas son privadas en la bandeja «Submissions» del formulario, con el código en la columna `lugar`. El visitante no puede cambiar por su cuenta una ficha del mapa. Los reportes de errores en fotos (sin aportación) siguen separados en GitHub.
 
 Para aprobar una aportación, comprueba que identifique el ID correcto, que corresponda al lugar del juego, que no incluya datos personales y que la persona haya autorizado mostrarla en el Atlas. Guarda una copia JPEG sin metadatos personales en `assets/poi-photos/<ID>.jpg` y registra sus dimensiones reales en `assets/poi-photo-index.js`. La foto local registrada prevalece frente a cualquier captura comunitaria anterior. Publica el cambio por el flujo habitual y cierra la propuesta cuando se pueda comprobar en la ficha.
+
+## Auditoría de guías
+
+Con Node 22 o posterior y Chrome instalado, ejecuta `node tests/audit-guides.mjs`. Usa un perfil temporal y prueba las guías en escritorio y dos tamaños de móvil. Comprueba los IDs contra el catálogo, los subtotales, las categorías plegadas y las portadas. Para probar una publicación, pasa la URL como argumento; para indicar otro ejecutable de Chrome, usa `ATLAS_CHROME`.

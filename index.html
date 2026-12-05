@@ -714,7 +714,7 @@ body:has(.map-expanded) {overflow:hidden}
   <button class="btn secondary" value="cancel" autofocus>Cerrar</button>
  </form>
 </dialog>
-<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos y capturas de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Gracias a quienes aportan capturas · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span>Leonida Atlas v0.13.16</span></footer>
+<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos y capturas de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Gracias a quienes aportan capturas · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span>Leonida Atlas v0.13.17</span></footer>
 <script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script src="assets/community-objectives.js?v=0121"></script><script src="assets/game-locations.js?v=0130"></script><script>
 (() => {
 'use strict';
@@ -904,6 +904,27 @@ const featuredGuides = new Map([
   stops:['L1015','L39','L36','L32','L379','L644']
  }]
 ]);
+// Reviewed against the existing captures. null leaves the cover empty rather than showing a blurry crop or a map fragment.
+const reviewedGuideCovers = new Map([
+ ['abismo-key', ['L645', 'Vista aérea de una isla arbolada y el puente cercano, asociada a Abismo Key']],
+ ['buckskin', ['L2369', 'Cartel de precios junto a la carretera, en Buckskin']],
+ ['downtown', ['L190', 'El acceso a NINE1NINE iluminado en morado']],
+ ['gloriana-key', ['L509', 'Edificio de cubierta dentada junto a la carretera, en Gloriana Key']],
+ ['little-cuba', ['L212', 'Vista nocturna del edificio iluminado de El Gabeto Center']],
+ ['little-hardin-island', ['L3422', 'Faro junto a la costa en una captura asociada a Little Hardin Island']],
+ ['mariana-county', ['L430', 'Casas abovedadas sobre el agua en Mariana County']],
+ ['port-gellhorn', ['L538', 'Vista elevada de la estación de Port Gellhorn']],
+ ['salton', ['L511', 'Fachada nocturna del bar Hoodwinks en Salton']],
+ ['starfish-island', ['L3284', 'Vista desde el agua de las casas y palmeras de Starfish Island']],
+ ['balsero', null],
+ ['capri', null],
+ ['catalan-key', null],
+ ['emerald-springs', null],
+ ['gellhorn-international-raceway', null],
+ ['maroon-key', null],
+ ['port-vice-city', null],
+ ['vice-decor-district', null]
+]);
 const guides = new Map();
 const zoneSort = new Intl.Collator('es', {sensitivity:'base'});
 const identifiedPlace = place => !place.community && !place.unnamed && !/^["?]/.test(place.name) && !place.name.endsWith('?');
@@ -951,8 +972,10 @@ for (const [id, zone] of [...zones].sort((a,b) => zoneSort.compare(a[1].name,b[1
   const size = photoIndex[key];
   return size && size[0] >= 450 && size[0] / size[1] >= 1.35;
  };
- const hero = featured?.hero || (id === 'downtown' && places.some(place => place.id === 'L190') ? 'L190' : '') ||
-  stops.find(wide) || stops.find(key => photoQuality(byId.get(key)) >= 450);
+ const reviewed = reviewedGuideCovers.get(id);
+ const reviewedHero = reviewed && places.some(place => place.id === reviewed[0]) && photoIndex[reviewed[0]] ? reviewed[0] : '';
+ const hero = featured?.hero || reviewedHero || (reviewed === null ? '' :
+  stops.find(wide) || stops.find(key => photoQuality(byId.get(key)) >= 450));
  const byCategory = new Map();
  for (const place of places) if (Object.hasOwn(labels,place.cat)) {
   if (!byCategory.has(place.cat)) byCategory.set(place.cat,[]);
@@ -971,7 +994,7 @@ for (const [id, zone] of [...zones].sort((a,b) => zoneSort.compare(a[1].name,b[1
   routeTitle:stops.length >= 3 ? 'Ruta sugerida' : 'Lugares para orientarte',
   routeIntro:stops.length >= 3 ? 'El orden aproxima las paradas por cercanía. No indica un camino ni garantiza que se pueda ir a pie.' :
    'Puntos identificados del catálogo, sin proponer un recorrido.',
-  heroAlt:hero ? 'Foto asociada a ' + byId.get(hero).name + ' en ' + zone.name : '',
+  heroAlt:reviewedHero ? reviewed[1] : hero ? 'Foto asociada a ' + byId.get(hero).name + ' en ' + zone.name : '',
   ...featured
  });
 }
