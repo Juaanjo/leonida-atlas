@@ -20,7 +20,8 @@ Sirve la raíz del repositorio con `python3 -m http.server 8765 --bind 127.0.0.1
 12. En Downtown, comprueba la portada horizontal y que los 148 puntos equivalgan a 140 lugares y 8 objetivos. Abre «Hoteles» y verifica que sus marcadores, el contador y la posición se mantienen al volver de una ficha.
 13. Desde cualquier guía, abre una ficha desde su categoría. «Siguiente pendiente» debe conservar la zona y la categoría, incluso si cambia de parte, y el contador debe subir al marcar. Repite desde el mapa filtrando una sola categoría en una zona y luego en Toda Leonida: el alcance que indica la ficha debe coincidir y no cambiar al avanzar. Al terminar no debe saltar a otra categoría.
 14. Abre una ficha desde una categoría y cierra la pestaña. Al volver al Atlas, el mapa sigue siendo la pantalla de inicio. En «Mi progreso», la tarjeta debe reabrir la ficha pendiente o saltar a la siguiente si ya se marcó, recordando la zona y la categoría.
-15. Tras publicar, comprueba el número de versión y repite la prueba afectada en la web pública.
+15. En «Mi progreso», comprueba que las zonas en marcha se ordenen por objetivos pendientes. Los dos recuentos deben abrir la lista exacta de objetivos o lugares que faltan, sin duplicados.
+16. Tras publicar, comprueba el número de versión y repite la prueba afectada en la web pública.
 
 La versión 1.0 queda reservada para el lanzamiento final.
 

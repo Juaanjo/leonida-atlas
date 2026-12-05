@@ -164,6 +164,19 @@ select {padding:6px 9px;max-width:100%}
 @media(max-width:500px) {.progress-resume {grid-template-columns:minmax(0,1fr);gap:8px}.progress-resume .btn {justify-self:start;min-height:44px}}
 .progress-number {text-align:right}
 .progress-number strong {display:block;font:normal clamp(35px,4.8vw,64px)/.95 var(--serif);color:var(--accent);letter-spacing:-.07em}
+.progress-zones {margin-top:16px;padding:13px;border:1px solid var(--rule);border-radius:8px;background:var(--cream)}
+.progress-zones h3 {font:normal clamp(23px,3vw,30px)/1.12 var(--serif);margin-bottom:4px}
+.progress-zones-intro {font-size:13px;margin:0 0 11px}
+.progress-zone-group {border-top:1px solid var(--rule)}
+.progress-zone-group summary {min-height:44px;padding:9px 3px;cursor:pointer;font-weight:650}
+.progress-zone-list {list-style:none;margin:0 0 8px;padding:1px 5px 1px 1px;max-height:300px;overflow:auto}
+.progress-zone-list li {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px;padding:8px;border:1px solid var(--rule);border-radius:4px;margin-bottom:5px}
+.progress-zone-name {font-weight:700;overflow-wrap:anywhere}
+.progress-zone-actions {display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:13px;font-variant-numeric:tabular-nums}
+.progress-zone-actions a {display:inline-flex;align-items:center;min-height:38px;color:var(--accent)}
+.progress-zone-actions span {color:var(--muted)}
+.progress-zone-nav {display:flex;flex-wrap:wrap;gap:5px 15px;margin-top:12px}
+.progress-zone-nav a {display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-size:13px}
 .progress-layout {display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,31%);gap:30px;padding:22px 0}
 .progress-layout h3 {font:normal 28px/1.1 var(--serif);margin-bottom:12px}
 .progress-list-panel {min-width:0}
@@ -679,6 +692,15 @@ body:has(.map-expanded) {overflow:hidden}
    </div>
    <a id="progressResumeLink" class="btn" aria-describedby="progressResumeScope progressResumeCount progressResumeTarget">Continuar</a>
   </section>
+  <section id="progressZones" class="progress-zones" aria-labelledby="progressZonesTitle">
+   <h3 id="progressZonesTitle">Progreso por zonas</h3>
+   <p class="muted progress-zones-intro">Abre los objetivos o lugares que te falten. Algunas zonas se solapan y cada una tiene su propio recuento.</p>
+   <div id="progressZoneGroups"></div>
+  </section>
+  <nav id="progressZoneNav" class="progress-zone-nav" aria-label="Cambiar vista de pendientes" hidden>
+   <a href="#progreso" id="progressZonesBack">← Progreso por zonas</a>
+   <a href="#progreso" id="progressAllPending" hidden>Ver todos los pendientes</a>
+  </nav>
   <div class="progress-layout">
    <section class="progress-list-panel" aria-labelledby="listTitle">
     <div class="progress-list-tools">
@@ -733,7 +755,7 @@ body:has(.map-expanded) {overflow:hidden}
   <button class="btn secondary" value="cancel" autofocus>Cerrar</button>
  </form>
 </dialog>
-<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos y capturas de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Gracias a quienes aportan capturas · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span>Leonida Atlas v0.13.21</span></footer>
+<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos y capturas de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Gracias a quienes aportan capturas · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span>Leonida Atlas v0.13.22</span></footer>
 <script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script src="assets/community-objectives.js?v=0121"></script><script src="assets/game-locations.js?v=0130"></script><script>
 (() => {
 'use strict';
@@ -905,7 +927,7 @@ for (const [id, zone] of [...zones].sort((a, b) => a[1].name.localeCompare(b[1].
 }
 if (zones.get('sin-zona').places.length) zoneFilter.add(new Option(zones.get('sin-zona').name, 'sin-zona'));
 
-let activeZone = '', pendingMode = false, guideCategory = '', guidePart = 0;
+let activeZone = '', pendingMode = false, pendingKind = '', guideCategory = '', guidePart = 0;
 let guidePartIds = null;
 const defaultGuide = 'key-lento';
 const featuredGuides = new Map([
@@ -1039,7 +1061,10 @@ const zonePlaces = () => zones.get(activeZone)?.places || DATA;
 function viewRoute(tab, zone = activeZone, onlyPending = pendingMode) {
  const query = new URLSearchParams();
  if (zone) query.set('zona', zone);
- if (tab === 'progress' && guides.has(zone) && onlyPending) query.set('pendientes', '1');
+ if (tab === 'progress' && guides.has(zone) && onlyPending) {
+  query.set('pendientes', '1');
+  if (pendingKind) query.set('tipo',pendingKind);
+ }
  if (categoriesHidden) query.set('categoria', 'ninguna');
  else for (const cat of categories) query.append('categoria', cat);
  return '#' + (tab === 'progress' ? 'progreso' : 'mapa') + (query.size ? '&' + query.toString() : '');
@@ -1178,6 +1203,7 @@ function readRoute() {
  const routeCategories = route.getAll('categoria');
  const requestedCategories = routeCategories.filter(category => Object.hasOwn(labels, category));
  const wasScoped = activeZone;
+ const previousKind = pendingKind;
  const requestedZone = route.get('zona');
  const zone = zones.get(requestedZone);
  activeZone = zone && (!landmark || zone.ids.has(landmark.id)) ? requestedZone : '';
@@ -1193,6 +1219,8 @@ function readRoute() {
   : {category:'',part:0,ids:null};
  ({category:guideCategory,part:guidePart,ids:guidePartIds} = guided);
  pendingMode = tab === 'progress' && guides.has(activeZone) && route.get('pendientes') === '1';
+ const requestedKind = route.get('tipo');
+ pendingKind = pendingMode && (requestedKind === 'objetivos' || requestedKind === 'lugares') ? requestedKind : '';
  const previous = history.state?.atlasRoute === location.hash ? history.state : null;
  show(tab);
  if (tab === 'guide') {
@@ -1200,7 +1228,7 @@ function readRoute() {
   restoreGuide(previous?.guidePosition);
   return;
  }
- if (wasScoped !== activeZone || landmark || routeCategories.length) {
+ if (wasScoped !== activeZone || previousKind !== pendingKind || landmark || routeCategories.length) {
   term = '';
   search.value = '';
   results.replaceChildren();
@@ -1923,8 +1951,69 @@ function updateGuideCategoryProgress(event) {
 $('guidePlaces').onchange = $('guideObjectiveLists').onchange = updateGuideCategoryProgress;
 
 const formatNumber = new Intl.NumberFormat('es-ES');
+
+function zonePendingRoute(zone, kind = '') {
+ return '#progreso&zona=' + encodeURIComponent(zone) + '&pendientes=1' + (kind ? '&tipo=' + kind : '');
+}
+
+function renderProgressZones() {
+ const panel = $('progressZones');
+ panel.hidden = Boolean(activeZone);
+ $('progressZoneNav').hidden = !activeZone;
+ const all = $('progressAllPending');
+ all.hidden = !pendingKind;
+ if (pendingKind) all.href = zonePendingRoute(activeZone);
+ if (panel.hidden) return;
+ const groups = {active:[], untouched:[], complete:[]};
+ for (const [id, guide] of guides) {
+  let totalVisited = 0, goals = 0, places = 0;
+  for (const point of guide.places) {
+   if (done.has(point.id)) totalVisited++;
+   else if (point.community) goals++;
+   else places++;
+  }
+  const group = totalVisited === guide.places.length ? 'complete' : totalVisited ? 'active' : 'untouched';
+  groups[group].push({id,name:guide.name,goals,places});
+ }
+ groups.active.sort((a,b) => (a.goals || Infinity) - (b.goals || Infinity) ||
+  a.places - b.places || zoneSort.compare(a.name,b.name));
+ const node = $('progressZoneGroups');
+ const previous = new Map([...node.querySelectorAll('details')].map(e=>[e.dataset.zoneGroup,{open:e.open,scroll:e.querySelector('ul').scrollTop}]));
+ function countLink(row, count, kind, singular, plural) {
+  if (!count) return '<span>0 ' + plural + ' pendientes</span>';
+  const words = formatNumber.format(count) + ' ' + (count === 1 ? singular + ' pendiente' : plural + ' pendientes');
+  return '<a data-zone-kind="' + kind + '" href="' + zonePendingRoute(row.id,kind) + '" aria-label="Ver ' +
+   words + ' en ' + safe(row.name) + '">' + words + ' <span aria-hidden="true">↗</span></a>';
+ }
+ node.innerHTML = [['active','En marcha'],['untouched','Sin empezar'],['complete','Completadas']].map(([group,label])=> {
+  const rows = groups[group];
+  if (!rows.length) return '';
+  const open = previous.get(group)?.open ?? group === 'active';
+  return '<details class="progress-zone-group" data-zone-group="' + group + '"' + (open ? ' open' : '') + '><summary>' +
+   label + ' · ' + formatNumber.format(rows.length) + '</summary><ul class="progress-zone-list">' +
+   rows.map(row=>'<li data-progress-zone="' + row.id + '"><a class="progress-zone-name" href="' + guideHash(row.id) + '">' +
+    safe(row.name) + '</a><div class="progress-zone-actions">' +
+    countLink(row,row.goals,'objetivos','objetivo','objetivos') + countLink(row,row.places,'lugares','lugar','lugares') +
+    '</div></li>').join('') + '</ul></details>';
+ }).join('');
+ for (const details of node.querySelectorAll('details')) {
+  const position = previous.get(details.dataset.zoneGroup);
+  if (position && details.open) details.querySelector('ul').scrollTop = position.scroll;
+ }
+}
+
+function openProgressZoneLink(event) {
+ const link = event.target.closest('a[href^="#"]');
+ if (!link || !plainLinkClick(event)) return;
+ event.preventDefault();
+ openRoute(link.hash);
+}
+$('progressZones').onclick = $('progressZoneNav').onclick = openProgressZoneLink;
 function render() {
- if (!$('progressView').classList.contains('hidden')) renderProgressResume();
+ if (!$('progressView').classList.contains('hidden')) {
+  renderProgressResume();
+  renderProgressZones();
+ }
  refreshMarkers();
  const shown = matchingPlaces();
  const scoped = zonePlaces();
@@ -1951,7 +2040,9 @@ function render() {
  const pendingToggle = $('pendingMode');
  pendingToggle.hidden = !guides.has(activeZone);
  pendingToggle.setAttribute('aria-pressed', pendingMode);
- $('listTitle').textContent = pendingMode ? 'Pendientes de ' + zones.get(activeZone).name : 'Localizaciones';
+ const pendingTitle = pendingKind === 'objetivos' ? 'Objetivos pendientes de ' :
+  pendingKind === 'lugares' ? 'Lugares pendientes de ' : 'Pendientes de ';
+ $('listTitle').textContent = pendingMode ? pendingTitle + zones.get(activeZone).name : 'Localizaciones';
  const row = d => '<button type="button" class="listitem" data-id="' + safe(d.id) + '"><span class="category-label">' +
    categoryIcon(d.cat) + '<span>' + safe(d.name) + ' <small class="muted">' + safe(d.id) +
    '</small></span></span><span class="visit-status">' +
@@ -1961,6 +2052,7 @@ function render() {
   let namedCount = 0, otherCount = 0;
   for (const d of shown) {
    if (done.has(d.id)) continue;
+   if (pendingKind && (!projectLandmark(d) || Boolean(d.community) !== (pendingKind === 'objetivos'))) continue;
    const uncertain = d.unnamed || (!d.community && (/^["?]/.test(d.name) || d.name.endsWith('?')));
    const groups = uncertain ? other : named;
    if (!groups.has(d.cat)) groups.set(d.cat, []);
@@ -1977,7 +2069,8 @@ function render() {
   $('progressList').innerHTML = '<p class="list-summary" role="status">' + (namedCount + otherCount
    ? formatNumber.format(namedCount + otherCount) + ' pendientes en esta lista'
    : 'No hay pendientes con estos filtros.') + '</p>' +
-   (namedCount ? '<h4 class="pending-label">Lugares y objetivos identificados</h4>' +
+   (namedCount ? '<h4 class="pending-label">' + (pendingKind === 'objetivos' ? 'Objetivos' :
+    pendingKind === 'lugares' ? 'Lugares identificados' : 'Lugares y objetivos identificados') + '</h4>' +
     renderGroups(named, 'pending-named-') : '') +
    (otherCount ? '<details class="other-pending" id="otherPending"' + (showOther ? ' open' : '') +
     '><summary>Sin nombre o sin confirmar · ' + formatNumber.format(otherCount) + '</summary>' +
@@ -2552,6 +2645,7 @@ function selectLandmark(landmark, {fromRoute = false, clearSearch = false, zone 
  }
  activeZone = zone;
  pendingMode = false;
+ pendingKind = '';
  selected = landmark.id;
  focusedLandmark = landmark.id;
  rememberCategoryPosition(landmark);
