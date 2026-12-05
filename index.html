@@ -482,6 +482,7 @@ body:has(.map-expanded) {overflow:hidden}
 .map-console .toolbar {padding:12px 12px 6px}
 .map-console-actions {grid-template-columns:minmax(0,1fr) 44px;padding:0 12px 8px}
 .explorer-tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:0 8px;border-bottom:1px solid #674459}
+.explorer-tabs[data-round] {grid-template-columns:1fr}
 .explorer-tabs button {min-height:44px;background:transparent;color:#ffe8ec;border:0;border-bottom:2px solid transparent;font-size:13px;font-weight:650}
 .explorer-tabs button:hover,.explorer-tabs button[aria-expanded=true] {background:#3e293e;border-bottom-color:#ff9baf;color:white}
 .map-console .map-categories,.map-console .place-index {min-height:0;overflow:auto;scrollbar-color:#916b83 #221727;border:0}
@@ -492,6 +493,12 @@ body:has(.map-expanded) {overflow:hidden}
 .map-console .index-link small,.map-console .index-empty {color:#e4c9d7}
 .map-console .index-link:is(:hover,[aria-current=true]) {background:#4b3048}
 .map-console .safe-directory a {color:#ffc7d4}
+.round-list-tools,.round-map-bar {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;color:#ffe8ec;font-size:13px}
+.round-list-tools {padding:2px 0 6px}
+.round-map-bar {padding:6px 12px;border-bottom:1px solid #674459}
+.round-list-tools a,.round-map-bar a {display:inline-flex;align-items:center;min-height:44px;color:#ffc7d4;text-underline-offset:3px}
+#quickPlaces .round-row small {display:block}
+#quickPlaces .round-row .index-arrow {font-size:13px;font-weight:650}
 .category-tools {display:flex;align-items:center;gap:6px;padding:3px 8px 3px 12px;color:#f6d2e1;font-size:12px}
 .category-tools span {flex:1}
 .map-console .category-tools button {min-height:36px;margin:0;padding:0 5px;background:none;border:0;color:inherit;text-decoration:underline;text-underline-offset:3px}
@@ -529,7 +536,7 @@ body:has(.map-expanded) {overflow:hidden}
  .map-stage:has(.field-notes:not([hidden])) .zoom {top:auto;bottom:calc(50% + 16px)}
  .map-status {left:8px;bottom:8px}
  .map-column:has(.field-notes:not([hidden])) .map-status {display:none}
- .map-column:has(.field-notes:not([hidden])) .map-console :is(.map-console-actions,.explorer-tabs,.map-categories,.place-index,.zone-bar,.check,#zoneFilter) {display:none}
+ .map-column:has(.field-notes:not([hidden])) .map-console :is(.map-console-actions,.explorer-tabs,.map-categories,.place-index,.zone-bar,.check,#zoneFilter,.round-map-bar) {display:none}
  .map-column:has(.field-notes:not([hidden]) #detail:not([hidden])) .map-console .toolbar {padding-bottom:8px}
 }
 </style>
@@ -583,7 +590,11 @@ body:has(.map-expanded) {overflow:hidden}
      <div class="explorer-tabs" role="group" aria-label="Panel del mapa">
       <button id="openCategories" type="button" aria-controls="mapCategories" aria-expanded="false">Categorías</button>
       <button id="openPlaces" type="button" aria-controls="placeIndex" aria-expanded="false">Lugares</button>
-      <button id="openSaved" type="button" aria-controls="placeIndex" aria-expanded="false">Guardados</button>
+      <button id="openSaved" type="button" aria-controls="placeIndex" aria-expanded="false" aria-label="Mi próxima vuelta">Mi vuelta</button>
+     </div>
+     <div id="roundMapBar" class="round-map-bar" hidden>
+      <strong id="roundMapTitle">Solo mi vuelta</strong>
+      <a id="roundExit" href="#mapa&vuelta=lista">Salir de esta vista</a>
      </div>
      <section id="mapCategories" class="map-categories" aria-labelledby="categorySummary" hidden>
       <div class="category-tools">
@@ -598,6 +609,10 @@ body:has(.map-expanded) {overflow:hidden}
       <div id="safeDirectory" class="safe-directory" hidden>
        <a href="https://www.gtabase.com/gta-6/map/?feature=safe" target="_blank" rel="noopener">Consultar cajas en GTABase ↗</a>
        <a id="suggestSafe" target="_blank" rel="noopener">Sugerir una caja ↗</a>
+      </div>
+      <div id="roundListTools" class="round-list-tools" hidden>
+       <span id="roundListStatus" role="status"></span>
+       <a id="roundMapLink" href="#mapa&vuelta=1" hidden>Ver en el mapa ↗</a>
       </div>
       <div id="quickPlaces"></div>
      </section>
@@ -692,6 +707,11 @@ body:has(.map-expanded) {overflow:hidden}
    </div>
    <a id="progressResumeLink" class="btn" aria-describedby="progressResumeScope progressResumeCount progressResumeTarget">Continuar</a>
   </section>
+  <section id="progressRound" class="progress-resume" aria-labelledby="progressRoundTitle">
+   <div><h3 id="progressRoundTitle">Mi próxima vuelta</h3>
+    <p id="progressRoundStatus" class="progress-resume-target muted"></p></div>
+   <a id="progressRoundLink" class="btn secondary" href="#mapa&vuelta=lista">Abrir mi lista</a>
+  </section>
   <section id="progressZones" class="progress-zones" aria-labelledby="progressZonesTitle">
    <h3 id="progressZonesTitle">Progreso por zonas</h3>
    <p class="muted progress-zones-intro">Abre los objetivos o lugares que te falten. Algunas zonas se solapan y cada una tiene su propio recuento.</p>
@@ -755,7 +775,7 @@ body:has(.map-expanded) {overflow:hidden}
   <button class="btn secondary" value="cancel" autofocus>Cerrar</button>
  </form>
 </dialog>
-<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos y capturas de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Gracias a quienes aportan capturas · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span>Leonida Atlas v0.13.22</span></footer>
+<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos y capturas de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Gracias a quienes aportan capturas · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span>Leonida Atlas v0.13.23</span></footer>
 <script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script src="assets/community-objectives.js?v=0121"></script><script src="assets/game-locations.js?v=0130"></script><script>
 (() => {
 'use strict';
@@ -929,6 +949,11 @@ if (zones.get('sin-zona').places.length) zoneFilter.add(new Option(zones.get('si
 
 let activeZone = '', pendingMode = false, pendingKind = '', guideCategory = '', guidePart = 0;
 let guidePartIds = null;
+let roundMap = false;
+const roundRoute = '#mapa&vuelta=1';
+const roundListRoute = '#mapa&vuelta=lista';
+const roundPlaces = () => [...savedPlaces].map(id => byId.get(id));
+const roundPending = () => roundPlaces().filter(place => !done.has(place.id)).length;
 const defaultGuide = 'key-lento';
 const featuredGuides = new Map([
  ['key-lento', {
@@ -1081,7 +1106,10 @@ function show(tab) {
  if (tab !== 'map') results.replaceChildren();
  const controls = tab === 'map' ? $('mapSearchControls') : $('progressControls');
  if ($('placeToolbar').parentElement !== controls) controls.append($('placeToolbar'), $('zoneBar'));
- $('placeToolbar').hidden = tab === 'guide';
+ $('placeToolbar').hidden = tab === 'guide' || roundMap;
+ $('roundMapBar').hidden = !roundMap;
+ $('openCategories').hidden = $('openPlaces').hidden = roundMap;
+ $('openSaved').parentElement.toggleAttribute('data-round', roundMap);
  $('placeToolbar').classList.toggle('map-toolbar', tab === 'map');
  filters.hidden = tab === 'map';
  $('zoneBar').hidden = tab === 'guide' || !activeZone;
@@ -1204,12 +1232,18 @@ function readRoute() {
  const requestedCategories = routeCategories.filter(category => Object.hasOwn(labels, category));
  const wasScoped = activeZone;
  const previousKind = pendingKind;
+ const wasRound = roundMap;
  const requestedZone = route.get('zona');
  const zone = zones.get(requestedZone);
  activeZone = zone && (!landmark || zone.ids.has(landmark.id)) ? requestedZone : '';
  const requestedGuide = route.get('guia');
  const tab = guides.has(requestedGuide) ? 'guide' : route.has('progreso') ? 'progress' : 'map';
  if (tab === 'guide') activeGuide = requestedGuide;
+ roundMap = tab === 'map' && route.get('vuelta') === '1';
+ const roundList = tab === 'map' && route.get('vuelta') === 'lista';
+ if (roundMap || roundList) activeZone = '';
+ if (roundMap || roundList) setExplorer(roundList ? 'saved' : undefined);
+ else if (wasRound) setExplorer(undefined);
  const guideFilter = route.get('objetivos');
  const count = guides.get(activeZone)?.parts.get(guideFilter)?.length || 0;
  const parsedPart = Number(route.get('parte'));
@@ -1228,7 +1262,7 @@ function readRoute() {
   restoreGuide(previous?.guidePosition);
   return;
  }
- if (wasScoped !== activeZone || previousKind !== pendingKind || landmark || routeCategories.length) {
+ if (roundMap || roundList || wasRound || wasScoped !== activeZone || previousKind !== pendingKind || landmark || routeCategories.length) {
   term = '';
   search.value = '';
   results.replaceChildren();
@@ -1237,7 +1271,7 @@ function readRoute() {
   selected = focusedLandmark = undefined;
  }
  for (const category of requestedCategories) categories.add(category);
- if (previous && Array.isArray(previous.categories)) {
+ if (!roundMap && !roundList && previous && Array.isArray(previous.categories)) {
   search.value = previous.query;
   term = normalizeSearch(search.value.trim());
   results.replaceChildren();
@@ -1259,18 +1293,18 @@ function readRoute() {
  }
  selected = focusedLandmark = undefined;
  if (tab === 'map') {
-  if (!lastViewport || wasScoped !== activeZone || activeZone) resetOverview();
+  if (!lastViewport || wasScoped !== activeZone || activeZone || roundMap || wasRound || roundList) resetOverview();
   else {resizeMap(); apply(false);}
  }
  render();
- if (tab === 'map' && guideCategory) {
+ if (tab === 'map' && (guideCategory || roundMap)) {
   // History can restore the scroll and controls after a transition from a detail or the long guide.
   const hash = location.hash;
   window.scrollTo(0, 0);
   requestAnimationFrame(() => {
    if (location.hash !== hash || focusedLandmark) return;
    window.scrollTo(0, 0);
-   fitGuidePoints();
+   fitScopedPoints();
   });
  }
  if (tab === 'progress') {
@@ -1290,6 +1324,7 @@ document.querySelector('.skip-link').onclick = event => {
 };
 
 function visible(d) {
+ if (roundMap) return savedPlaces.has(d.id);
  return (!activeZone || zones.get(activeZone).ids.has(d.id)) &&
   (!guidePartIds || guidePartIds.has(d.id)) &&
   categoryVisible(d.cat) &&
@@ -1324,7 +1359,17 @@ function renderPlaceIndex(shown) {
  const favorites = explorerMode === 'saved';
  const filtered = categoriesHidden || categories.size > 0;
  const byViewport = !favorites && !filtered && !term && !activeZone;
- const places = favorites ? [...savedPlaces].map(id => byId.get(id)) : byViewport ? placesInView(shown) : shown;
+ const places = favorites ? roundPlaces().sort((a,b) => Number(done.has(a.id)) - Number(done.has(b.id))) :
+  byViewport ? placesInView(shown) : shown;
+ $('roundListTools').hidden = !favorites;
+ if (favorites) {
+  const count = places.filter(place => !done.has(place.id)).length;
+  $('roundListStatus').textContent = count + (count === 1 ? ' pendiente' : ' pendientes');
+  const mapLink = $('roundMapLink');
+  mapLink.hidden = !places.some(projectLandmark);
+  mapLink.href = roundRoute;
+  mapLink.textContent = roundMap ? 'Encuadrar mi vuelta' : 'Ver en el mapa ↗';
+ }
  const showSafeDirectory = !favorites && categories.size === 1 && categories.has('safe');
  $('safeDirectory').hidden = !showSafeDirectory;
  if (showSafeDirectory) {
@@ -1336,19 +1381,22 @@ function renderPlaceIndex(shown) {
   });
   $('suggestSafe').href = suggestion.href;
  }
- $('indexTitle').textContent = favorites ? 'Guardados · ' + formatNumber.format(places.length) : filtered
+ $('indexTitle').textContent = favorites ? 'Mi próxima vuelta · ' + formatNumber.format(places.length) : filtered
   ? (categories.size === 1 ? labels[categories.values().next().value] : 'Categorías seleccionadas') + ' · ' + formatNumber.format(places.length)
   : term ? 'Resultados · ' + formatNumber.format(places.length)
    : activeZone ? zones.get(activeZone).name + ' · ' + formatNumber.format(places.length) : 'En esta vista · ' + formatNumber.format(places.length);
  const entries = places.slice(0, byViewport ? 60 : placeListLimit);
  quickPlaces.innerHTML = entries.length ? entries.map(place => {
   const area = areaOf(place);
-  return '<button type="button" class="index-link" data-id="' + safe(place.id) +
+  const status = done.has(place.id) ? 'Visitado' : 'Pendiente';
+  const mapNote = favorites && !projectLandmark(place) ? '<small>Sin posición en el mapa</small>' : '';
+  return '<button type="button" class="index-link' + (favorites ? ' round-row' : '') + '" data-id="' + safe(place.id) +
    '" aria-current="' + (selected === place.id) + '">' + categoryIcon(place.cat) + '<span>' + safe(place.name) +
    (place.unnamed ? '<small>Sin nombre · ' + safe(place.id) + '</small>'
     : area ? '<small>' + safe(area) + '</small>' : '') +
-   '</span><span class="index-arrow" aria-hidden="true">' + (done.has(place.id) ? '✓' : '↗') + '</span></button>';
- }).join('') : '<p class="index-empty">' + (favorites ? 'Guarda un lugar desde su ficha para verlo aquí.' : 'No hay lugares para estos filtros.') + '</p>';
+   mapNote + '</span><span class="index-arrow"><span aria-hidden="true">' + (done.has(place.id) ? '✓' : '↗') +
+   '</span>' + (favorites ? '<span class="sr-only">' + status + '</span>' : '') + '</span></button>';
+ }).join('') : '<p class="index-empty">' + (favorites ? 'Abre una ficha del mapa o de una guía y pulsa «Añadir a mi vuelta».' : 'No hay lugares para estos filtros.') + '</p>';
  if (entries.length < places.length) {
   quickPlaces.insertAdjacentHTML('beforeend', byViewport
    ? '<p class="index-empty">Se muestran los 60 más cercanos al centro del mapa.</p>'
@@ -1387,6 +1435,13 @@ quickPlaces.onclick = event => {
  else selectLandmark(place);
 };
 
+for (const id of ['roundMapLink','roundExit','progressRoundLink']) $(id).onclick = event => {
+ if (!plainLinkClick(event)) return;
+ event.preventDefault();
+ openRoute(event.currentTarget.hash);
+ $('openSaved').focus({preventScroll:true});
+};
+
 const mapDrawer = $('mapDrawer');
 
 const explorerButtons = {
@@ -1414,6 +1469,11 @@ function setDrawer(view) {
 }
 
 $('drawerClose').onclick = () => {
+ if (roundMap) {
+  openRoute(roundRoute);
+  $('openSaved').focus({preventScroll:true});
+  return;
+ }
  if (guideCategory && focusedLandmark) {
   openRoute(viewRoute('map') + guidePartRoute());
   return;
@@ -1688,7 +1748,7 @@ function renderDetail() {
  const visited = done.has(d.id), area = areaOf(d);
  const run = categoryRunFor(d);
  const zone = run ? activeZone : guides.get(activeZone)?.ids.has(d.id) ? activeZone : guideZoneOf(d);
- const next = nextGuidePending(d, zone, run?.places);
+ const next = roundMap ? null : nextGuidePending(d, zone, run?.places);
  const nextLabel = !run ? 'Siguiente pendiente' : d.cat === 'card' ? 'Siguiente carta pendiente' : 'Siguiente de esta categoría';
  const statusLabel = d.cat === 'card' ? ' visitadas' : ' visitados';
  $('detail').innerHTML =
@@ -1707,9 +1767,10 @@ function renderDetail() {
   '<div class="detail-actions"><button type="button" id="toggleDone" class="btn' + (visited ? ' secondary' : '') + '" aria-pressed="' + visited + '">' +
   (visited ? '✓ Visitado · Desmarcar' : 'Marcar como visitado') + '</button>' +
   '<button class="btn secondary" id="toggleSaved" type="button" aria-pressed="' + savedPlaces.has(d.id) + '">' +
-  (savedPlaces.has(d.id) ? 'Guardado' : 'Guardar') + '</button></div>' +
+  (savedPlaces.has(d.id) ? '✓ En mi vuelta · Quitar' : 'Añadir a mi vuelta') + '</button></div>' +
+  '<p id="roundSaveStatus" class="muted" role="status"></p>' +
   (next ? '<button id="nextPending" class="btn secondary" type="button">' + nextLabel + ' <small>' +
-   safe(next.name) + '</small></button>' : run ?
+   safe(next.name) + '</small></button>' : run && !roundMap ?
    '<p class="category-run-end" id="categoryRunEnd">' +
     (run.visited === run.places.length ? 'Categoría completada.' : 'Solo queda este punto.') + '</p>' : '') +
   '<div class="detail-tools"><button id="copyPlaceLink" type="button">Copiar enlace</button>' +
@@ -1721,11 +1782,17 @@ function renderDetail() {
  };
  $('copyPlaceLink').onclick = event => copyPlaceLink(d, event.currentTarget);
  $('toggleSaved').onclick = () => {
-  if (savedPlaces.has(d.id)) savedPlaces.delete(d.id);
-  else savedPlaces.add(d.id);
-  try {localStorage.setItem(savedKey, JSON.stringify([...savedPlaces]));} catch {}
+  const nextSaved = new Set(savedPlaces);
+  const added = !nextSaved.has(d.id);
+  if (added) nextSaved.add(d.id);
+  else nextSaved.delete(d.id);
+  let persisted = true;
+  try {localStorage.setItem(savedKey, JSON.stringify([...nextSaved]));} catch {persisted = false;}
+  savedPlaces = nextSaved;
   render();
   $('toggleSaved').focus({preventScroll:true});
+  $('roundSaveStatus').textContent = persisted ? (added ? 'Añadido a tu próxima vuelta.' : 'Quitado de tu próxima vuelta.')
+   : 'Cambio aplicado solo durante esta sesión.';
  };
  const reportButton = $('reportPhoto');
  const contributeButton = $('contributePhoto');
@@ -2013,7 +2080,13 @@ function render() {
  if (!$('progressView').classList.contains('hidden')) {
   renderProgressResume();
   renderProgressZones();
+  const total = savedPlaces.size, pending = roundPending();
+  $('progressRound').hidden = Boolean(activeZone);
+  $('progressRoundStatus').textContent = total
+   ? pending + ' de ' + total + (total === 1 ? ' punto pendiente.' : ' puntos pendientes.')
+   : 'Guarda sitios desde sus fichas para planear qué visitar hoy.';
  }
+ if (roundMap) $('roundMapTitle').textContent = roundPlaces().some(projectLandmark) ? 'Solo mi vuelta' : 'No hay puntos para mostrar';
  refreshMarkers();
  const shown = matchingPlaces();
  const scoped = zonePlaces();
@@ -2535,7 +2608,7 @@ function mapFocus({w, h}) {
 function resizeMap() {
  const {w, h, side} = bounds();
  if (!side || (w === lastViewport?.w && h === lastViewport?.h)) return;
- if (guideCategory && !focusedLandmark && fitGuidePoints()) return;
+ if ((guideCategory || roundMap) && !focusedLandmark && fitScopedPoints()) return;
  if (lastViewport) {
   const ratio = side / lastViewport.side;
   const center = mapFocus({w, h});
@@ -2557,10 +2630,10 @@ function guideCanvas({w, h}, padding = 18) {
  return {left:Math.min(w - 120, Math.max(padding, panel.right - base.left + padding)), right, top:padding, bottom:h - padding};
 }
 
-function fitGuidePoints() {
+function fitScopedPoints() {
  const viewport = bounds();
  if (!viewport.side) return false;
- const points = zonePlaces().filter(place => place.cat === guideCategory && visible(place))
+ const points = (roundMap ? roundPlaces() : zonePlaces().filter(place => place.cat === guideCategory && visible(place)))
   .map(projectLandmark).filter(Boolean);
  if (!points.length) return false;
  const xs = points.map(p => p.u), ys = points.map(p => p.v);
@@ -2576,9 +2649,9 @@ function fitGuidePoints() {
 }
 
 function resetOverview() {
- if (guideCategory && !focusedLandmark) {
+ if ((guideCategory || roundMap) && !focusedLandmark) {
   setDrawer(null);
-  if (fitGuidePoints()) return;
+  if (fitScopedPoints()) return;
  }
  const positions = activeZone && activeZone !== 'sin-zona' ? zonePlaces().map(projectLandmark).filter(Boolean) : [];
  if (positions.length) {
@@ -2633,7 +2706,7 @@ function selectLandmark(landmark, {fromRoute = false, clearSearch = false, zone 
  }
  const keepCategory = zone === activeZone && singleCategory() === landmark.cat;
  const hash = placeRoute(landmark, zone) + (keepCategory ? '&categoria=' + landmark.cat : '') +
-  (keepGuide ? guidePartRoute() : '');
+  (keepGuide ? guidePartRoute() : '') + (roundMap ? '&vuelta=1' : '');
  const navigation = !fromRoute && location.hash !== hash;
  if (navigation) {
   rememberRoute();
@@ -2713,7 +2786,7 @@ function refreshMarkers() {
  const radius = Math.max(34, 50 / Math.sqrt(scale));
  const canChoose = scale >= 16;
  const markers = document.createDocumentFragment();
- const individual = Boolean(guideCategory);
+ const individual = Boolean(guideCategory || roundMap);
  const placed = [];
  const individualEdge = individual && !focusedLandmark ? guideCanvas({w, h}) : {left:12,right:w-12,top:12,bottom:h-12};
  const svgNS = 'http://www.w3.org/2000/svg';
@@ -2778,8 +2851,8 @@ function refreshMarkers() {
 
  // Anchor the selected point at its real projected coordinates, even inside a group.
  const focused = byId.get(focusedLandmark);
- if (focused) collect(focused);
- const candidates = individual ? zonePlaces().filter(place => place.cat === guideCategory) : DATA;
+ if (focused && (!roundMap || savedPlaces.has(focused.id))) collect(focused);
+ const candidates = roundMap ? roundPlaces() : individual ? zonePlaces().filter(place => place.cat === guideCategory) : DATA;
  for (const place of candidates) if (place !== focused && visible(place)) collect(place);
 
  for (const {x, y, position, places} of groups) {
@@ -2822,7 +2895,7 @@ function refreshMarkers() {
 }
 
 new ResizeObserver(() => {
- if (guideCategory && !focusedLandmark && !$('mapView').classList.contains('hidden')) fitGuidePoints();
+ if ((guideCategory || roundMap) && !focusedLandmark && !$('mapView').classList.contains('hidden')) fitScopedPoints();
 }).observe($('mapConsole'));
 setExplorer(matchMedia('(min-width:721px)').matches ? 'categories' : undefined);
 readRoute();
