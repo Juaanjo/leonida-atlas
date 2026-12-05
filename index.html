@@ -272,6 +272,9 @@ footer.wrap {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;c
 .category-option :disabled {opacity:.65;cursor:default}
 .photo-meta {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;color:var(--muted);font-size:12px}
 .poi-photo .photo-original:not(:has(img)) {display:inline-flex;align-items:center;min-height:40px;font-size:13px}
+.photo-actions {display:flex;flex-wrap:wrap;gap:0 12px}
+.photo-unavailable .btn {display:inline-flex;align-items:center;margin-top:8px;min-height:44px}
+#photoHelp {margin-top:9px}
 .report-photo {border:0;background:transparent;color:var(--accent);padding:0 2px;min-height:40px;text-decoration:underline;text-underline-offset:.2em;white-space:nowrap}
 :is(#photoReport,#progressTransfer,#nearbyDialog) {width:min(460px,calc(100% - 30px));max-height:calc(100% - 30px);border:1px solid var(--rule);background:var(--cream);color:var(--ink);padding:22px}
 :is(#photoReport,#progressTransfer,#nearbyDialog)::backdrop {background:#28172eb8}
@@ -647,15 +650,15 @@ body:has(.map-expanded) {overflow:hidden}
 <dialog id="photoReport" aria-labelledby="photoReportTitle">
  <h2 id="photoReportTitle">Reportar foto</h2>
  <p id="photoReportPlace"></p>
- <label>Motivo
+ <label id="photoReasonField">Motivo
   <select id="photoReason">
-   <option>No corresponde al lugar</option>
-   <option>Mala calidad</option>
-   <option>La foto no carga</option>
-   <option>Otro problema</option>
+   <option value="wrong">No corresponde al lugar</option>
+   <option value="quality">Mala calidad</option>
+   <option value="error">La foto no carga</option>
+   <option value="other">Otro problema</option>
   </select>
  </label>
- <p class="muted">El enlace abre un reporte público en GitHub. Puedes añadir una captura correcta antes de enviarlo.</p>
+ <p id="photoHelp" class="muted"></p>
  <div class="report-actions">
   <a id="photoReportLink" class="btn" target="_blank" rel="noopener">Abrir reporte en GitHub ↗</a>
   <form method="dialog"><button class="btn secondary" type="submit">Cerrar</button></form>
@@ -669,7 +672,7 @@ body:has(.map-expanded) {overflow:hidden}
   <button class="btn secondary" value="cancel" autofocus>Cerrar</button>
  </form>
 </dialog>
-<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos adaptados de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span>Leonida Atlas v0.13.11</span></footer>
+<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos y capturas de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Gracias a quienes aportan capturas · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span>Leonida Atlas v0.13.12</span></footer>
 <script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script src="assets/community-objectives.js?v=0121"></script><script src="assets/game-locations.js?v=0130"></script><script>
 (() => {
 'use strict';
@@ -1228,7 +1231,7 @@ mapDrawer.addEventListener('keydown', event => {
 const communityMedia = 'https://raw.githubusercontent.com/fbritoferreira/gta6/a1eda8d82b21e452be02196f0f26a7b120d72d6d/public/';
 
 function photoPath(place) {
- if (place.screenshot) return communityMedia + place.screenshot;
+ if (place.screenshot && !photoIndex[place.id]) return communityMedia + place.screenshot;
  return 'assets/poi-photos/' + encodeURIComponent(place.id) + '.jpg';
 }
 
@@ -1268,43 +1271,57 @@ const keyLentoVisuals = new Map([
 
 function renderPlacePhoto(place) {
  const size = photoIndex[place.id];
- if (!size && !place.screenshot) return place.community ? '<p class="photo-unavailable">Todavía no hay una captura de este punto.</p>'
-  : '<p class="photo-unavailable">Sin foto del juego para este lugar.</p>';
+ if (!size && !place.screenshot) return '<div class="photo-unavailable"><p>Todavía no hay una captura de este punto.</p>' +
+  '<button class="btn secondary" type="button" id="contributePhoto">Aportar foto</button></div>';
  const [width, height] = size || [960, 540];
  const path = photoPath(place);
  const small = Math.max(width, height) < 320;
+ const caption = [small ? 'Resolución baja · ' + width + ' × ' + height : '', keyLentoVisuals.get(place.id)?.photoNote]
+  .filter(Boolean).join(' · ');
  const preview = small ? '<span>Abrir foto</span>' :
-  '<img' + (place.screenshot ? ' class="community-photo" referrerpolicy="no-referrer"' : '') + ' src="' + path + '" width="' + width + '" height="' + height +
+  '<img' + (!size && place.screenshot ? ' class="community-photo" referrerpolicy="no-referrer"' : '') + ' src="' + path + '" width="' + width + '" height="' + height +
   '" style="--photo-width:' + width + 'px" loading="lazy" decoding="async" alt="' +
   safe(keyLentoVisuals.get(place.id)?.alt || ('Foto asociada a ' + place.name)) + '">';
  return '<figure class="poi-photo"><a class="photo-original" href="' + path + '" target="_blank" rel="noopener" ' +
   'aria-label="Abrir foto asociada a ' + safe(place.name) + '">' + preview + '</a>' +
-  '<figcaption class="photo-meta"><span id="photoCaption">' + (small ? 'Resolución baja · ' + width + ' × ' + height : place.screenshot ? 'Captura comunitaria · Open GTA 6 Map' : 'Foto de GTADB') +
-  (keyLentoVisuals.get(place.id)?.photoNote ? ' · ' + safe(keyLentoVisuals.get(place.id).photoNote) : '') +
-  '</span><button type="button" class="report-photo" id="reportPhoto">Reportar foto</button></figcaption></figure>';
+  '<figcaption class="photo-meta"><span id="photoCaption">' + safe(caption) + '</span><div class="photo-actions">' +
+  '<button type="button" class="report-photo" id="contributePhoto">Aportar una mejor</button>' +
+  '<button type="button" class="report-photo" id="reportPhoto">Reportar foto</button></div></figcaption></figure>';
 }
 
 const photoDialog = $('photoReport');
 const photoReason = $('photoReason');
-let reportPlace;
+let reportPlace, photoContribution;
 
 function updatePhotoReportLink() {
  const atlas = new URL(placeRoute(reportPlace), atlasURL);
  const issue = new URL(newIssue);
+ const reason = photoContribution ? photoContribution.reason : photoReason.selectedOptions[0].textContent;
+ const context = 'Lugar: ' + reportPlace.name + ' (' + reportPlace.id + ')' +
+  '\nMotivo: ' + reason + '\nFicha: ' + atlas.href;
+ const body = photoContribution
+  ? context + '\n\n### Captura propia del juego\nAdjunta aquí tu JPG o PNG.\n\n' +
+    '### Pista para encontrar el lugar (opcional)\n\n' +
+    '- [ ] Autorizo que Leonida Atlas muestre esta captura en esta ficha y he quitado datos personales de la imagen.'
+  : context + '\nFoto: ' + new URL(photoPath(reportPlace), atlas.href).href + '\n\nDetalles del problema:';
  issue.search = new URLSearchParams({
-  title: 'Foto · ' + reportPlace.id + ' · ' + reportPlace.name,
-  body: 'Lugar: ' + reportPlace.name + ' (' + reportPlace.id + ')' +
-   '\nMotivo: ' + photoReason.value + '\nFicha: ' + atlas.href +
-   '\nFoto: ' + new URL(photoPath(reportPlace), atlas.href).href +
-   '\n\nDetalles o una captura de reemplazo:'
+  title: (photoContribution ? 'Aportación de foto · ' : 'Reporte de foto · ') + reportPlace.id + ' · ' + reportPlace.name,
+  body
  }).toString();
  $('photoReportLink').href = issue.href;
 }
 
-function openPhotoReport(place, reason) {
+function openPhotoReport(place, {contribute = false, missing = false, error = false} = {}) {
  reportPlace = place;
- photoReason.selectedIndex = reason === 'error' ? 2 : Math.max(...(photoIndex[place.id] || [960])) < 320 ? 1 : 0;
+ photoContribution = contribute ? {reason:missing ? 'Sin foto' : error ? 'La foto no carga' : 'Mejorar la foto'} : null;
+ photoReason.value = error ? 'error' : Math.max(...(photoIndex[place.id] || [960])) < 320 ? 'quality' : 'wrong';
+ $('photoReportTitle').textContent = contribute ? (missing ? 'Aportar foto' : 'Aportar una foto mejor') : 'Reportar foto';
  $('photoReportPlace').textContent = place.name + ' · ' + place.id;
+ $('photoReasonField').hidden = contribute;
+ $('photoHelp').textContent = contribute
+  ? 'Adjunta una captura propia del juego, sin datos personales (JPG o PNG, hasta 10 MB), y confirma que podemos mostrarla. Necesitas una cuenta de GitHub: el adjunto será público allí, pero la foto no se añadirá al mapa hasta que se revise.'
+  : 'El reporte es público en GitHub. No incluyas datos personales.';
+ $('photoReportLink').textContent = contribute ? 'Adjuntar en GitHub ↗' : 'Abrir reporte en GitHub ↗';
  updatePhotoReportLink();
  photoDialog.showModal();
 }
@@ -1396,13 +1413,16 @@ function renderDetail() {
   $('toggleSaved').focus({preventScroll:true});
  };
  const reportButton = $('reportPhoto');
+ const contributeButton = $('contributePhoto');
  if (reportButton) reportButton.onclick = () => openPhotoReport(d);
+ if (contributeButton) contributeButton.onclick = () => openPhotoReport(d, {contribute:true, missing:!reportButton});
  const photo = $('detail').querySelector('.poi-photo img');
  photo?.addEventListener('error', () => {
   const caption = photo.closest('figure').querySelector('#photoCaption');
   photo.parentElement.hidden = true;
   caption.textContent = 'No se pudo cargar la foto.';
-  reportButton.onclick = () => openPhotoReport(d, 'error');
+  reportButton.onclick = () => openPhotoReport(d, {error:true});
+  contributeButton.onclick = () => openPhotoReport(d, {contribute:true, error:true});
  }, {once:true});
  $('toggleDone').onclick = () => {
   setVisit(d.id, !visited);

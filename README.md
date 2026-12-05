@@ -18,3 +18,9 @@ Sirve la raíz del repositorio con `python3 -m http.server 8765 --bind 127.0.0.1
 10. Tras publicar, comprueba el número de versión y repite la prueba afectada en la web pública.
 
 La versión 1.0 queda reservada para el lanzamiento final.
+
+## Aportaciones de fotos
+
+Las fichas permiten proponer una captura nueva o sustituir una de baja calidad. La propuesta se adjunta a una incidencia pública de GitHub; los visitantes no pueden cambiar por su cuenta una ficha del mapa.
+
+Para aprobar una aportación, comprueba que identifique el ID correcto, que corresponda al lugar del juego, que no incluya datos personales y que la persona haya autorizado mostrarla en el Atlas. Guarda una copia JPEG sin metadatos personales en `assets/poi-photos/<ID>.jpg` y registra sus dimensiones reales en `assets/poi-photo-index.js`. La foto local registrada prevalece frente a cualquier captura comunitaria anterior. Publica el cambio por el flujo habitual y cierra la propuesta cuando se pueda comprobar en la ficha.
