@@ -236,6 +236,19 @@ footer.wrap {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;c
 .guide-picker a {display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:5px;text-decoration:none;font-weight:650}
 .guide-picker a:hover {background:var(--hover)}
 .guide-picker [aria-current=page] {background:var(--dusk);border-color:var(--dusk);color:var(--cream)}
+.guide-directory {margin:0 0 16px;border:1px solid var(--rule);border-radius:8px;background:var(--cream)}
+.guide-directory summary {min-height:44px;padding:10px 12px;font-weight:700;cursor:pointer}
+.guide-directory-body {padding:2px 12px 12px}
+.guide-directory-body label {display:block;font-size:13px;font-weight:650;margin-bottom:5px}
+.guide-directory-body input {display:block;width:min(100%,360px);padding:8px 10px}
+.guide-directory-status {margin:8px 0;font-size:13px}
+.guide-directory-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%, 208px),1fr));gap:5px 12px;max-height:308px;overflow:auto;list-style:none;padding:1px 5px 1px 1px;margin:0}
+.guide-directory-list a {display:flex;flex-direction:column;justify-content:center;min-height:46px;padding:4px 8px;border:1px solid var(--rule);border-radius:4px;text-decoration:none}
+.guide-directory-list a:hover,.guide-directory-list [aria-current=page] {background:var(--hover);border-color:var(--accent)}
+.guide-directory-list span {font-weight:650}
+.guide-intro:has(#guideHero[hidden]),.guide-content:has(#guideRouteSection[hidden]) {grid-template-columns:minmax(0,1fr)}
+.guide-map-parts {display:flex;gap:4px 14px;flex-wrap:wrap}
+.guide-objective-body .guide-parts-note {padding-top:10px;font-size:13px}
 .guide-content {display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:36px;padding:24px 0 12px}
 .guide-content h3 {font:normal 32px/1.1 var(--serif);letter-spacing:-.025em}
 .guide-content h3 + p {margin:8px 0 14px}
@@ -530,6 +543,7 @@ body:has(.map-expanded) {overflow:hidden}
  <div id="zoneBar" class="zone-bar" hidden>
   <strong id="zoneName"></strong>
   <a href="#guia=key-lento" id="zoneGuide">Ver guía</a>
+  <span id="guidePartLabel" hidden></span>
   <a href="#mapa" id="clearZone">Ver toda Leonida</a>
  </div>
      </div>
@@ -592,7 +606,17 @@ body:has(.map-expanded) {overflow:hidden}
   </div>
  </section>
  <section id="guideView" class="hidden" aria-labelledby="guideTitle">
-  <nav class="guide-picker" aria-label="Elegir guía" id="guidePicker"></nav>
+  <nav class="guide-picker" aria-label="Guías destacadas" id="guidePicker"></nav>
+  <details id="guideDirectory" class="guide-directory">
+   <summary id="guideDirectoryTitle">Todas las zonas</summary>
+   <div class="guide-directory-body">
+    <label for="guideSearch">Buscar zona</label>
+    <input id="guideSearch" type="search" placeholder="Ej. Port Gellhorn o Little Cuba" autocomplete="off">
+    <p id="guideDirectoryStatus" class="guide-directory-status muted" role="status"></p>
+    <ul class="guide-directory-list" id="guideDirectoryList"></ul>
+    <p class="guide-directory-status"><a href="#progreso&zona=sin-zona">Ver ubicaciones sin zona indicada</a></p>
+   </div>
+  </details>
   <div class="guide-intro">
    <div>
     <p class="kicker" id="guideKicker">Leonida Keys</p>
@@ -606,7 +630,7 @@ body:has(.map-expanded) {overflow:hidden}
    <img id="guideHero" width="960" height="432" loading="lazy" decoding="async" alt="">
   </div>
   <div class="guide-content">
-   <section aria-labelledby="guideRouteTitle">
+   <section id="guideRouteSection" aria-labelledby="guideRouteTitle">
     <h3 id="guideRouteTitle">Ruta de Jason y Brian</h3>
     <p class="muted" id="guideRouteIntro"></p>
     <strong id="guideProgress" role="status"></strong>
@@ -616,7 +640,7 @@ body:has(.map-expanded) {overflow:hidden}
     <h3 id="guidePlacesTitle">Lugares de Key Lento</h3>
     <p id="guideCoverage" class="muted"></p>
     <ul id="guidePlaces" class="guide-places"></ul>
-    <p class="guide-source muted"><a id="guideOfficial" href="https://www.rockstargames.com/VI/only-in-leonida/leonida-keys" target="_blank" rel="noopener">Contexto oficial de Rockstar Games</a> · <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">Ubicaciones y foto de GTADB</a></p>
+    <p class="guide-source muted"><span id="guideOfficialSource"><a id="guideOfficial" href="https://www.rockstargames.com/VI/only-in-leonida/leonida-keys" target="_blank" rel="noopener">Contexto oficial de Rockstar Games</a> · </span><a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">Ubicaciones y foto de GTADB</a></p>
    </section>
   </div>
   <section id="guideObjectives" class="guide-objectives" aria-labelledby="guideObjectivesTitle">
@@ -684,7 +708,7 @@ body:has(.map-expanded) {overflow:hidden}
   <button class="btn secondary" value="cancel" autofocus>Cerrar</button>
  </form>
 </dialog>
-<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos y capturas de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Gracias a quienes aportan capturas · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span>Leonida Atlas v0.13.14</span></footer>
+<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos y capturas de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Gracias a quienes aportan capturas · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span>Leonida Atlas v0.13.15</span></footer>
 <script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script src="assets/community-objectives.js?v=0121"></script><script src="assets/game-locations.js?v=0130"></script><script>
 (() => {
 'use strict';
@@ -855,9 +879,10 @@ for (const [id, zone] of [...zones].sort((a, b) => a[1].name.localeCompare(b[1].
 }
 if (zones.get('sin-zona').places.length) zoneFilter.add(new Option(zones.get('sin-zona').name, 'sin-zona'));
 
-let activeZone = '', pendingMode = false, guideCategory = '';
+let activeZone = '', pendingMode = false, guideCategory = '', guidePart = 0;
+let guidePartIds = null;
 const defaultGuide = 'key-lento';
-const guides = new Map([
+const featuredGuides = new Map([
  ['key-lento', {
   kicker:'Leonida Keys', routeTitle:'Ruta de Jason y Brian', hero:'L266',
   heroAlt:'La casa elevada de Jason en Key Lento', official:'leonida-keys',
@@ -873,15 +898,87 @@ const guides = new Map([
   stops:['L1015','L39','L36','L32','L379','L644']
  }]
 ]);
-for (const [id, guide] of guides) {
- guide.name = zones.get(id).name;
- guide.places = zones.get(id).places.filter(projectLandmark);
- guide.ids = new Set(guide.places.map(place => place.id));
+const guides = new Map();
+const zoneSort = new Intl.Collator('es', {sensitivity:'base'});
+const identifiedPlace = place => !place.community && !place.unnamed && !/^["?]/.test(place.name) && !place.name.endsWith('?');
+const reliableName = place => identifiedPlace(place) && !place.name.includes('?');
+const photoQuality = place => Math.max(...(photoIndex[place.id] || [0]));
+const guideDistance = (a,b) => Math.hypot(a.wx - b.wx, a.wy - b.wy);
+
+function suggestedStops(places) {
+ const ranked = places.filter(reliableName).sort((a,b) =>
+  Number(photoQuality(b) >= 450) - Number(photoQuality(a) >= 450) ||
+  Number(/^[\w ]+ \d+$/.test(a.name)) - Number(/^[\w ]+ \d+$/.test(b.name)) ||
+  photoQuality(b) - photoQuality(a) || zoneSort.compare(a.name, b.name));
+ if (!ranked.length) return [];
+ const ordered = [ranked[0]];
+ const used = new Set([normalizeSearch(ranked[0].name)]);
+ while (ordered.length < 6) {
+  const last = ordered.at(-1);
+  const nearest = ranked.filter(p => !used.has(normalizeSearch(p.name)) &&
+   ordered.every(earlier => guideDistance(p,earlier) > 40) && guideDistance(p,last) <= 900)
+   .sort((a,b) => guideDistance(a,last) - guideDistance(b,last))[0];
+  if (!nearest) break;
+  ordered.push(nearest);
+  used.add(normalizeSearch(nearest.name));
+ }
+ return ordered.length >= 3 ? ordered : ranked.filter((place,index) =>
+  ranked.findIndex(other => normalizeSearch(place.name) === normalizeSearch(other.name)) === index).slice(0,2);
+}
+
+function partitionGuidePlaces(places, cap) {
+ if (places.length <= cap) return [places];
+ const span = key => Math.max(...places.map(p => p[key])) - Math.min(...places.map(p => p[key]));
+ const key = span('wx') > span('wy') ? 'wx' : 'wy';
+ const sorted = [...places].sort((a,b) => (key === 'wx' ? a.wx - b.wx : b.wy - a.wy) || a.id.localeCompare(b.id));
+ const middle = Math.ceil(sorted.length / 2);
+ return [...partitionGuidePlaces(sorted.slice(0,middle),cap), ...partitionGuidePlaces(sorted.slice(middle),cap)];
+}
+
+for (const [id, zone] of [...zones].sort((a,b) => zoneSort.compare(a[1].name,b[1].name))) {
+ if (id === 'sin-zona') continue;
+ const places = zone.places.filter(projectLandmark);
+ if (!places.length) continue;
+ const featured = featuredGuides.get(id);
+ const stops = featured ? featured.stops : suggestedStops(places).map(place => place.id);
+ const hero = featured?.hero || stops.find(key => photoQuality(byId.get(key)) >= 450);
+ const objectivesByCategory = new Map();
+ for (const place of places) if (place.community && Object.hasOwn(objectiveLabels,place.cat)) {
+  if (!objectivesByCategory.has(place.cat)) objectivesByCategory.set(place.cat,[]);
+  objectivesByCategory.get(place.cat).push(place);
+ }
+ const parts = new Map([...objectivesByCategory].map(([category, items]) =>
+  [category,partitionGuidePlaces(items, featured ? Infinity : 32)]));
+ guides.set(id, {
+  name:zone.name, places, ids:new Set(places.map(place => place.id)), parts, stops, hero,
+  named:places.filter(identifiedPlace),
+  kicker:stops.length >= 3 ? 'Guía de zona' : 'Guía de exploración',
+  intro:stops.length >= 3
+   ? 'Empieza por los lugares identificados y después explora los objetivos de la zona. La visita se guarda en tu progreso.'
+   : 'Esta zona tiene pocos lugares identificados. Puedes abrir el mapa, consultar los puntos disponibles y marcar los que compruebes.',
+  routeTitle:stops.length >= 3 ? 'Ruta sugerida' : 'Lugares para orientarte',
+  routeIntro:stops.length >= 3 ? 'El orden aproxima las paradas por cercanía. No indica un camino ni garantiza que se pueda ir a pie.' :
+   'Puntos identificados del catálogo, sin proponer un recorrido.',
+  heroAlt:hero ? 'Foto asociada a ' + byId.get(hero).name + ' en ' + zone.name : '',
+  ...featured
+ });
 }
 let activeGuide = defaultGuide;
 const guidePositions = new Map();
 const guideHash = zone => '#guia=' + encodeURIComponent(zone);
-const guideZoneOf = place => [...guides].find(([, guide]) => guide.ids.has(place.id))?.[0] || '';
+const guideZoneOf = place => [...featuredGuides.keys()].find(id => guides.get(id).ids.has(place.id)) || '';
+
+function selectGuidePart(guide, category, number, landmark) {
+ const parts = guide?.parts.get(category);
+ if (!parts?.length) return {category:'', part:0, ids:null};
+ const part = parts.length > 1 ? number : 0;
+ const index = part === 0 ? 0 : part - 1;
+ const locations = parts[index];
+ if (!locations || (landmark && !locations.includes(landmark))) return {category:'',part:0,ids:null};
+ return {category, part, ids:part ? new Set(locations.map(p => p.id)) : null};
+}
+const guidePartRoute = () => guideCategory ? '&objetivos=' + guideCategory + (guidePart ? '&parte=' + guidePart : '') : '';
+
 const zonePlaces = () => zones.get(activeZone)?.places || DATA;
 
 function viewRoute(tab, zone = activeZone, onlyPending = pendingMode) {
@@ -913,6 +1010,8 @@ function show(tab) {
  $('zoneGuide').hidden = !guides.has(activeZone);
  $('zoneGuide').href = guideHash(activeZone);
  $('zoneGuide').textContent = guidePositions.has(activeZone) ? 'Volver a la guía' : 'Ver guía';
+ $('guidePartLabel').hidden = !guidePart;
+ if (guidePart) $('guidePartLabel').textContent = 'Parte ' + guidePart + '/' + guides.get(activeZone).parts.get(guideCategory).length;
  $('clearZone').href = viewRoute(tab, '');
 }
 
@@ -937,7 +1036,7 @@ function plainLinkClick(event) {
 }
 
 function guideLinkScope(link) {
- const scope = link.closest('[data-guide-category], #guideChecklist, #guidePlaces, #guidePicker, .guide-actions');
+ const scope = link.closest('[data-guide-category], #guideChecklist, #guidePlaces, #guidePicker, #guideDirectory, .guide-actions');
  return scope?.dataset.guideCategory || scope?.id || 'intro';
 }
 
@@ -945,6 +1044,9 @@ function guidePosition(link) {
  return {
   expanded:[...$('guideObjectiveLists').querySelectorAll('details[open]')].map(group => group.dataset.guideCategory),
   scroll:window.scrollY,
+  directoryOpen:$('guideDirectory').open,
+  query:$('guideSearch').value,
+  directoryScroll:$('guideDirectoryList').scrollTop,
   anchor:link ? {
    href:link.getAttribute('href'), scope:guideLinkScope(link), top:link.getBoundingClientRect().top
   } : null
@@ -991,7 +1093,10 @@ $('guideView').onclick = event => {
 };
 
 function restoreGuide(position) {
+ $('guideDirectory').open = Boolean(position?.directoryOpen);
+ $('guideSearch').value = position?.query || '';
  renderGuide({expanded:position?.expanded || []});
+ if (position?.directoryOpen) $('guideDirectoryList').scrollTop = position.directoryScroll || 0;
  const anchor = position?.anchor;
  const link = anchor && [...$('guideView').querySelectorAll('a[href^="#"]')].find(item =>
   item.getAttribute('href') === anchor.href && guideLinkScope(item) === anchor.scope && item.getClientRects().length);
@@ -1025,8 +1130,13 @@ function readRoute() {
  const tab = guides.has(requestedGuide) ? 'guide' : route.has('progreso') ? 'progress' : 'map';
  if (tab === 'guide') activeGuide = requestedGuide;
  const guideFilter = route.get('objetivos');
- guideCategory = tab === 'map' && guides.has(activeZone) && Object.hasOwn(objectiveLabels, guideFilter) &&
-  (!landmark || (landmark.community && landmark.cat === guideFilter)) ? guideFilter : '';
+ const count = guides.get(activeZone)?.parts.get(guideFilter)?.length || 0;
+ const parsedPart = Number(route.get('parte'));
+ const requestedPart = count > 1 ? (Number.isInteger(parsedPart) && parsedPart >= 1 && parsedPart <= count ? parsedPart : 1) : 0;
+ const guided = tab === 'map'
+  ? selectGuidePart(guides.get(activeZone), guideFilter, requestedPart, landmark)
+  : {category:'',part:0,ids:null};
+ ({category:guideCategory,part:guidePart,ids:guidePartIds} = guided);
  pendingMode = tab === 'progress' && guides.has(activeZone) && route.get('pendientes') === '1';
  const previous = history.state?.atlasRoute === location.hash ? history.state : null;
  show(tab);
@@ -1098,6 +1208,7 @@ document.querySelector('.skip-link').onclick = event => {
 
 function visible(d) {
  return (!activeZone || zones.get(activeZone).ids.has(d.id)) &&
+  (!guidePartIds || guidePartIds.has(d.id)) &&
   categoryVisible(d.cat) &&
   (!hide || !done.has(d.id)) &&
   (!term || searchText.get(d.id).includes(term));
@@ -1221,7 +1332,7 @@ function setDrawer(view) {
 
 $('drawerClose').onclick = () => {
  if (guideCategory && focusedLandmark) {
-  openRoute(viewRoute('map') + '&objetivos=' + guideCategory);
+  openRoute(viewRoute('map') + guidePartRoute());
   return;
  }
  setDrawer(null);
@@ -1544,9 +1655,11 @@ function updateGuideProgress(guide) {
 
 function renderGuide({expanded = []} = {}) {
  const guide = guides.get(activeGuide);
- const named = guide.places.filter(place => !place.community && !place.unnamed && !/^["?]/.test(place.name) && !place.name.endsWith('?'));
- $('guidePicker').innerHTML = [...guides].map(([id, item]) =>
-  '<a href="' + guideHash(id) + '"' + (activeGuide === id ? ' aria-current="page"' : '') + '>' + safe(item.name) + '</a>').join('');
+ const named = guide.named;
+ const shortcuts = [...new Set([...featuredGuides.keys(),activeGuide])];
+ $('guidePicker').innerHTML = shortcuts.map(id =>
+  '<a href="' + guideHash(id) + '"' + (activeGuide === id ? ' aria-current="page"' : '') + '>' + safe(guides.get(id).name) + '</a>').join('');
+ renderGuideDirectory();
  $('guideKicker').textContent = guide.kicker;
  $('guideTitle').textContent = guide.name;
  $('guideIntro').textContent = guide.intro;
@@ -1557,24 +1670,30 @@ function renderGuide({expanded = []} = {}) {
  $('guideMapLabel').textContent = 'Explorar ' + guide.name + ' en el mapa';
  $('guideMapLink').href = '#mapa&zona=' + activeGuide;
  $('guidePendingLink').href = '#progreso&zona=' + activeGuide + '&pendientes=1';
- $('guideOfficial').href = 'https://www.rockstargames.com/VI/only-in-leonida/' + guide.official;
+ $('guideOfficialSource').hidden = !guide.official;
+ if (guide.official) $('guideOfficial').href = 'https://www.rockstargames.com/VI/only-in-leonida/' + guide.official;
  const hero = $('guideHero');
- const [width,height] = photoIndex[guide.hero];
- hero.width = width;
- hero.height = height;
- hero.alt = guide.heroAlt;
- hero.src = photoPath(byId.get(guide.hero));
+ hero.hidden = !guide.hero;
+ if (guide.hero) {
+  const [width,height] = photoIndex[guide.hero];
+  hero.width = width;
+  hero.height = height;
+  hero.alt = guide.heroAlt;
+  hero.src = photoPath(byId.get(guide.hero));
+ } else hero.removeAttribute('src');
+ $('guideRouteSection').hidden = !guide.stops.length;
  updateGuideProgress(guide);
  $('guideChecklist').innerHTML = guide.stops.map(id => {
   const place = byId.get(id);
-  const tip = visualCues.get(id).cue;
+  const tip = visualCues.get(id)?.cue || (photoIndex[id] ? 'Abre la ficha para ver la foto y situar el punto en el mapa.' : 'Abre la ficha para localizar el punto en el mapa.');
   return '<li class="guide-stop"><label class="guide-check"><input type="checkbox" value="' + safe(id) +
    '" aria-label="Visitado: ' + safe(place.name) + '"' + (done.has(id) ? ' checked' : '') +
    '></label><div><a href="' + placeRoute(place, activeGuide) + '">' + safe(place.name) +
    '</a><p class="muted">' + safe(tip) + '</p></div></li>';
  }).join('');
  $('guideCoverage').textContent = named.length + ' lugares con nombre en este índice. El mapa de la zona reúne ' +
-  guide.places.filter(place => !place.community).length + ' puntos de GTADB.';
+  guide.places.filter(place => !place.community).length + ' puntos de GTADB.' +
+  (named.length ? '' : ' No hay lugares con nombre confirmado en el índice de esta zona; sigue disponible el mapa.');
  $('guidePlaces').innerHTML = named.map(place => '<li><a href="' + placeRoute(place, activeGuide) + '"><span>' +
   safe(place.name) + '</span><small class="muted">' + safe(place.id) + '</small></a></li>').join('');
  renderGuideObjectives(guide, new Set(expanded));
@@ -1587,18 +1706,39 @@ $('guideChecklist').onchange = event => {
  updateGuideProgress(guides.get(activeGuide));
 };
 
+function renderGuideDirectory() {
+ const query = normalizeSearch($('guideSearch').value.trim());
+ const rows = [...guides].filter(([,guide]) => normalizeSearch(guide.name).includes(query));
+ $('guideDirectoryTitle').textContent = 'Todas las zonas (' + guides.size + ')';
+ $('guideDirectoryStatus').textContent = rows.length ? rows.length + ' zonas' : 'No hay zonas que coincidan.';
+ $('guideDirectoryList').innerHTML = rows.map(([id,guide]) =>
+  '<li><a href="' + guideHash(id) + '"' + (id === activeGuide ? ' aria-current="page"' : '') + '><span>' +
+  safe(guide.name) + '</span><small class="muted">' + (featuredGuides.has(id) ? 'Ruta con pistas visuales' :
+   guide.stops.length >= 3 ? 'Ruta sugerida' : 'Exploración') + ' · ' + guide.places.length + ' puntos</small></a></li>').join('');
+}
+
+$('guideSearch').oninput = () => {
+ renderGuideDirectory();
+ $('guideDirectoryList').scrollTop = 0;
+};
+
 function renderGuideObjectives(guide, expanded) {
- const items = guide.places.filter(place => place.community);
- $('guideObjectives').hidden = !items.length;
+ $('guideObjectives').hidden = !guide.parts.size;
  $('guideObjectiveLists').innerHTML = Object.entries(objectiveLabels).map(([category, label]) => {
-  const places = items.filter(place => place.cat === category);
-  if (!places.length) return '';
+  const parts = guide.parts.get(category);
+  if (!parts) return '';
+  const places = parts.flat();
+  const base = '#mapa&zona=' + activeGuide + '&categoria=' + category + '&objetivos=' + category;
+  const links = parts.length === 1 ? '<a class="guide-layer-link" href="' + base + '">Ver en el mapa ↗</a>' :
+   '<p class="guide-parts-note muted">Ver en el mapa por partes para poder pulsar cada marcador.</p><div class="guide-map-parts">' +
+   parts.map((items,index) => '<a class="guide-layer-link" href="' + base + '&parte=' + (index + 1) + '">Parte ' +
+    (index + 1) + ' · ' + items.length + ' puntos ↗</a>').join('') + '</div>';
   const visited = places.filter(place => done.has(place.id)).length;
   return '<details class="guide-objective" data-guide-category="' + category + '"' + (expanded.has(category) ? ' open' : '') +
    '><summary><span class="guide-chevron" aria-hidden="true"></span><span class="guide-objective-name">' + categoryIcon(category) + safe(label) +
    '</span><span class="muted guide-objective-count" data-objective-count="' + category + '" role="status">' +
    visited + '/' + places.length + ' visitados</span></summary><div class="guide-objective-body">' +
-   '<a class="guide-layer-link" href="#mapa&zona=' + activeGuide + '&categoria=' + category + '&objetivos=' + category + '">Ver en el mapa ↗</a>' +
+   links +
    '<ul class="guide-checklist">' + places.map(place =>
     '<li class="guide-stop"><label class="guide-check"><input type="checkbox" value="' + safe(place.id) +
     '" aria-label="Visitado: ' + safe(place.name) + '"' + (done.has(place.id) ? ' checked' : '') +
@@ -1754,6 +1894,9 @@ function updateCategoryOptions() {
 function refreshCategoryFilter() {
  if (guideCategory && (categoriesHidden || categories.size !== 1 || !categories.has(guideCategory))) {
   guideCategory = '';
+  guidePart = 0;
+  guidePartIds = null;
+  $('guidePartLabel').hidden = true;
   history.replaceState(null, '', viewRoute('map'));
  }
  placeListLimit = 100;
@@ -2219,9 +2362,14 @@ function projectLandmark(landmark) {
 }
 
 function selectLandmark(landmark, {fromRoute = false, clearSearch = false, zone = activeZone} = {}) {
- const keepGuide = guideCategory && guides.has(zone) && landmark.community && landmark.cat === guideCategory;
- if (!keepGuide) guideCategory = '';
- const hash = placeRoute(landmark, zone) + (keepGuide ? '&categoria=' + guideCategory + '&objetivos=' + guideCategory : '');
+ const keepGuide = guideCategory && zone === activeZone && landmark.community && landmark.cat === guideCategory &&
+  (!guidePartIds || guidePartIds.has(landmark.id));
+ if (!keepGuide) {
+  guideCategory = '';
+  guidePart = 0;
+  guidePartIds = null;
+ }
+ const hash = placeRoute(landmark, zone) + (keepGuide ? '&categoria=' + guideCategory + guidePartRoute() : '');
  const navigation = !fromRoute && location.hash !== hash;
  if (navigation) {
   rememberRoute();
