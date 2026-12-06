@@ -740,6 +740,37 @@ body:not(.map-page) :is(.guide-content h3,.guide-objectives h3,.progress-resume 
  #progressView .progress-zone-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px}
  #progressView .progress-zone-actions a {line-height:1.28}
 }
+/* Panorámica, atajos de sección y legibilidad. */
+.overview-zone {position:absolute;transform:translate(-50%,-50%);z-index:2;pointer-events:auto;
+ min-height:44px;background:transparent;border:0;padding:0 6px;white-space:nowrap;color:#f9eef7;font:700 12px/1.2 system-ui,sans-serif}
+.overview-zone span {display:inline-flex;align-items:center;gap:6px;padding:5px 8px;background:#1f1b28;border:1px solid #a48f9e;box-shadow:0 2px 6px #19151c5e}
+.overview-zone span::before {content:"";width:6px;height:6px;flex:none;background:#f6a3cd;transform:rotate(45deg)}
+.overview-zone:is(:hover,:focus-visible) span {background:#38293c;border-color:#f6a3cd}
+#guideView .guide-totals {align-items:center;gap:4px 8px}
+#guideView .guide-totals strong {margin-right:3px}
+#guideView .guide-totals button {min-height:44px;background:transparent;color:var(--accent);border:0;border-bottom:1px solid var(--rule);padding:0 3px;text-decoration:underline;text-underline-offset:3px;font-size:13px;font-weight:650}
+#guideView .guide-totals button:hover:not(:disabled) {background:var(--hover);border-color:var(--accent)}
+#guideView .guide-totals button:disabled {color:var(--muted);text-decoration:none;border-color:transparent;cursor:default}
+#guidePlacesTitle,#guideObjectivesTitle {scroll-margin-top:12px}
+#progressView .listitem small {font-size:12px;line-height:1.35;letter-spacing:.04em}
+#progressView .progress-number span {max-width:17ch;margin-left:auto}
+#progressView #catStats {max-height:360px;overflow:auto;overscroll-behavior:contain}
+#progressView #catStats .catstat:focus-visible {outline-offset:-3px}
+#progressView .progress-zone-actions a {display:inline-grid;align-content:center;justify-content:start;padding:4px 0}
+#progressView[data-specific-pending] :is(#zoneFilter,#clearZone) {display:none}
+#progressView[data-specific-pending] #zoneBar strong {display:none}
+#progressView[data-specific-pending] #progressControls .toolbar {padding-bottom:0}
+#progressView[data-specific-pending] #progressControls #zoneBar {padding-top:0}
+.map-console .map-categories:not([data-filtered]) .category-option:has(input:checked) {background:transparent}
+.map-console .map-categories:not([data-filtered]) .category-option + .category-option {border-top:1px solid #49404d}
+.map-console .map-categories:not([data-filtered]) .category-option:hover {background:#302936}
+.map-page :is(.map-stage,#nearbyDialog,#photoReport,#feedbackDialog,#progressTransfer) .btn:not(.secondary) {background:var(--green);border-color:var(--green);color:#22241b}
+.map-page :is(.map-stage,#nearbyDialog,#photoReport,#feedbackDialog,#progressTransfer) .btn:not(.secondary):hover {background:#f4ffaf}
+.map-page .btn.secondary:hover {background:#362c3a;color:#fff4fb;border-color:var(--accent)}
+.map-page .guide-layer-link:hover {background:var(--hover)}
+@media(max-width:400px) {
+ #guideView .guide-totals strong {flex-basis:100%}
+}
 </style>
 </head>
 <body class="map-page">
@@ -870,7 +901,7 @@ body:not(.map-page) :is(.guide-content h3,.guide-objectives h3,.progress-resume 
     <p class="kicker" id="guideKicker">Leonida Keys</p>
     <h2 id="guideTitle" tabindex="-1">Key Lento</h2>
     <p id="guideIntro"></p>
-    <p id="guideTotals" class="guide-totals"><strong id="guideTotal"></strong><span id="guidePlaceTotal"></span><span id="guideGoalTotal"></span></p>
+    <p id="guideTotals" class="guide-totals"><strong id="guideTotal"></strong><button type="button" id="guidePlaceTotal" aria-controls="guidePlacesTitle"></button><button type="button" id="guideGoalTotal" aria-controls="guideObjectivesTitle"></button></p>
     <div class="guide-actions">
      <a class="btn" id="guideMapLink" href="#mapa&zona=key-lento"><span id="guideMapLabel">Ver en el mapa</span> <span aria-hidden="true">↗</span></a>
      <a class="btn secondary" id="guidePendingLink" href="#progreso&zona=key-lento&pendientes=1">Ver pendientes</a>
@@ -886,14 +917,14 @@ body:not(.map-page) :is(.guide-content h3,.guide-objectives h3,.progress-resume 
     <ol id="guideChecklist" class="guide-checklist"></ol>
    </section>
    <section aria-labelledby="guidePlacesTitle">
-    <h3 id="guidePlacesTitle">Lugares de Key Lento</h3>
+    <h3 id="guidePlacesTitle" tabindex="-1">Lugares de Key Lento</h3>
     <p id="guideCoverage" class="muted"></p>
     <div id="guidePlaces" class="guide-objective-grid"></div>
     <p class="guide-source muted"><span id="guideOfficialSource"><a id="guideOfficial" href="https://www.rockstargames.com/VI/only-in-leonida/leonida-keys" target="_blank" rel="noopener">Contexto oficial de Rockstar Games</a> · </span><a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">Ubicaciones y foto de GTADB</a></p>
    </section>
   </div>
   <section id="guideObjectives" class="guide-objectives" aria-labelledby="guideObjectivesTitle">
-   <h3 id="guideObjectivesTitle">Objetivos de Key Lento</h3>
+   <h3 id="guideObjectivesTitle" tabindex="-1">Objetivos de Key Lento</h3>
    <p class="muted">Marca cada punto cuando lo compruebes en tu partida. Algunas asignaciones de zona son aproximadas y se señalan en la ficha.</p>
    <div id="guideObjectiveLists" class="guide-objective-grid"></div>
   </section>
@@ -994,7 +1025,7 @@ body:not(.map-page) :is(.guide-content h3,.guide-objectives h3,.progress-resume 
   <button class="btn secondary" value="cancel" autofocus>Cerrar</button>
  </form>
 </dialog>
-<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos y capturas de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Gracias a quienes aportan capturas · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span id="atlasVersion">Leonida Atlas v0.13.27</span></footer>
+<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos y capturas de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Gracias a quienes aportan capturas · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span id="atlasVersion">Leonida Atlas v0.13.28</span></footer>
 <script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script src="assets/community-objectives.js?v=0121"></script><script src="assets/game-locations.js?v=0130"></script><script>
 (() => {
 'use strict';
@@ -1461,6 +1492,7 @@ function readRoute() {
  const wasScoped = activeZone;
  const previousKind = pendingKind;
  const wasRound = roundMap;
+ const wasDetail = Boolean(focusedLandmark);
  const requestedZone = route.get('zona');
  const zone = zones.get(requestedZone);
  activeZone = zone && (!landmark || zone.ids.has(landmark.id)) ? requestedZone : '';
@@ -1521,7 +1553,8 @@ function readRoute() {
  }
  selected = focusedLandmark = undefined;
  if (tab === 'map') {
-  if (!lastViewport || wasScoped !== activeZone || activeZone || roundMap || wasRound || roundList) resetOverview();
+  if (!selected && !mapDrawer.hidden) setDrawer(null);
+  if (!lastViewport || wasScoped !== activeZone || activeZone || roundMap || wasRound || roundList || wasDetail) resetOverview();
   else {resizeMap(); apply(false);}
  }
  render();
@@ -2212,6 +2245,13 @@ $('progressResumeLink').onclick = event => {
  openRoute(event.currentTarget.hash);
 };
 
+for (const [button, heading] of [['guidePlaceTotal','guidePlacesTitle'],['guideGoalTotal','guideObjectivesTitle']]) {
+ $(button).onclick = () => {
+  $(heading).focus({preventScroll:true});
+  $(heading).scrollIntoView({block:'start'});
+ };
+}
+
 function updateGuideProgress(guide) {
  const visits = guide.stops.filter(id => done.has(id)).length;
  $('guideProgress').textContent = visits + ' de ' + guide.stops.length + ' paradas visitadas';
@@ -2224,6 +2264,7 @@ function renderGuide({expanded = []} = {}) {
   '<a href="' + guideHash(id) + '"' + (activeGuide === id ? ' aria-current="page"' : '') + '>' + safe(guides.get(id).name) + '</a>').join('');
  renderGuideDirectory();
  $('guideKicker').textContent = guide.kicker;
+ $('guideKicker').hidden = !guide.official;
  $('guideTitle').textContent = guide.name;
  $('guideIntro').textContent = guide.intro;
  $('guideRouteTitle').textContent = guide.routeTitle;
@@ -2232,6 +2273,8 @@ function renderGuide({expanded = []} = {}) {
  $('guideTotal').textContent = guide.places.length + ' puntos en total';
  $('guidePlaceTotal').textContent = placeCount + (placeCount === 1 ? ' lugar del mapa' : ' lugares del mapa');
  $('guideGoalTotal').textContent = guide.objectiveCount + (guide.objectiveCount === 1 ? ' objetivo' : ' objetivos');
+ $('guidePlaceTotal').disabled = !placeCount;
+ $('guideGoalTotal').disabled = !guide.objectiveCount;
  $('guidePlacesTitle').textContent = 'Lugares del mapa (' + placeCount + ')';
  $('guideObjectivesTitle').textContent = 'Objetivos y actividades (' + guide.objectiveCount + ')';
  $('guideMapLink').setAttribute('aria-label','Ver en el mapa: ' + guide.name);
@@ -2377,7 +2420,7 @@ function renderProgressZones() {
   if (!count) return '<span>0 ' + plural + ' pendientes</span>';
   const words = formatNumber.format(count) + ' ' + (count === 1 ? singular + ' pendiente' : plural + ' pendientes');
   return '<a data-zone-kind="' + kind + '" href="' + zonePendingRoute(row.id,kind) + '" aria-label="Ver ' +
-   words + ' en ' + safe(row.name) + '">' + words + ' <span aria-hidden="true">↗</span></a>';
+   words + ' en ' + safe(row.name) + '">' + words + '</a>';
  }
  node.innerHTML = [['active','En marcha'],['untouched','Sin empezar'],['complete','Completadas']].map(([group,label])=> {
   const rows = groups[group];
@@ -2418,10 +2461,10 @@ function render() {
  const shown = matchingPlaces();
  const scoped = zonePlaces();
  const visited = activeZone ? scoped.filter(place => done.has(place.id)).length : done.size;
- const pct = scoped.length ? Math.round(visited / scoped.length * 100) : 0;
- const fraction = formatNumber.format(visited) + '/' + formatNumber.format(scoped.length);
- $('statPct').textContent = pct + '%';
- $('statCount').textContent = fraction + ' lugares';
+ const rawPct = scoped.length ? visited / scoped.length * 100 : 0;
+ const pct = rawPct > 0 && rawPct < 1 ? '<1' : rawPct > 99 && rawPct < 100 ? '>99' : String(Math.round(rawPct));
+ $('statPct').textContent = pct + ' %';
+ $('statCount').textContent = formatNumber.format(visited) + (visited === 1 ? ' visitado de ' : ' visitados de ') + formatNumber.format(scoped.length);
  $('visibleCount').textContent = formatNumber.format(shown.length) + ' lugares';
  $('shareProgress').disabled = done.size === 0;
  renderDetail();
@@ -2438,7 +2481,10 @@ function render() {
  }).join('');
 
  const pendingToggle = $('pendingMode');
- pendingToggle.hidden = !guides.has(activeZone);
+ const isProgress = !$('progressView').classList.contains('hidden');
+ $('hideDone').closest('label').hidden = isProgress && pendingMode;
+ $('progressView').toggleAttribute('data-specific-pending', Boolean(pendingKind));
+ pendingToggle.hidden = !guides.has(activeZone) || Boolean(pendingKind);
  pendingToggle.setAttribute('aria-pressed', pendingMode);
  const pendingTitle = pendingKind === 'objetivos' ? 'Objetivos pendientes de ' :
   pendingKind === 'lugares' ? 'Lugares pendientes de ' : 'Pendientes de ';
@@ -2877,6 +2923,71 @@ function paintTiles() {
 }
 let scale=1,tx=0,ty=0;updateLayerStyle();const pointers=new Map();let lastTap=0,dragged=false,prevPoint=null,prevDist=0;const minScale=1,maxScale=96;
 let lastViewport;
+let homeScale = 1;
+// Framing of the shared 1024-unit cartography, not a change to any POI coordinates.
+const leonidaFrame = {left:182,right:639,top:193,bottom:793};
+const overviewZones = [
+ ['port-gellhorn', -23], ['ambrosia', 19], ['vice-beach', 0], ['key-lento', 0]
+].map(([id, offset]) => {
+ const points = zones.get(id)?.places.map(projectLandmark).filter(Boolean) || [];
+ if (!points.length) return null;
+ const median = axis => points.map(p=>p[axis]).sort((a,b)=>a-b)[Math.floor(points.length/2)];
+ return {id, label:zones.get(id).name, u:median('u'), v:median('v'), offset};
+}).filter(Boolean);
+
+function showsOverviewZones() {
+ return !activeZone && !guideCategory && !roundMap && !categoriesHidden && !categories.size &&
+  !term && !hide && mapDrawer.hidden && scale <= homeScale * 1.07;
+}
+
+function overviewCanvas({w,h}) {
+ const boxRect = box.getBoundingClientRect();
+ const panel = $('mapConsole').getBoundingClientRect();
+ const narrow = matchMedia('(max-width:720px)').matches;
+ return {left:narrow ? 14 : Math.min(w * .55, panel.right - boxRect.left + 23), right:w-24,
+  top:narrow ? Math.min(h * .42, Math.max(75,panel.bottom - boxRect.top + 10)) : 28,
+  bottom:h-(narrow ? 49 : 29)};
+}
+
+function positionOverview({w,h,side}) {
+ if (!side) return;
+ const area = overviewCanvas({w,h});
+ homeScale = Math.min(maxScale, Math.max(minScale, 1024 / side * Math.min(
+  (area.right - area.left)/(leonidaFrame.right - leonidaFrame.left),
+  (area.bottom - area.top)/(leonidaFrame.bottom - leonidaFrame.top))));
+ scale = homeScale;
+ const unit = bounds().unit;
+ tx = (area.left + area.right - (leonidaFrame.left + leonidaFrame.right) * unit) / 2;
+ ty = (area.top + area.bottom - (leonidaFrame.top + leonidaFrame.bottom) * unit) / 2;
+}
+
+function renderOverviewZones({w,h,unit}) {
+ const area = overviewCanvas({w,h});
+ const labelsPlaced = [];
+ for (const zone of overviewZones) {
+  const x = tx + zone.u * unit, y = ty + zone.v * unit + zone.offset;
+  if (x < area.left || x > area.right || y < area.top || y > area.bottom) continue;
+  const half = zone.label.length * 3.65 + 13;
+  const cx = Math.max(area.left + half, Math.min(area.right - half,x));
+  const fits = cy => cy > area.top + 22 && cy < area.bottom - 22 &&
+   labelsPlaced.every(other => Math.abs(cx - other.x) > half + other.half || Math.abs(cy - other.y) > 44);
+  const cy = [y,y-46,y+46].find(fits);
+  if (cy === undefined) continue;
+  labelsPlaced.push({x:cx,y:cy,half});
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'overview-zone';
+  button.dataset.zone = zone.id;
+  button.style.left = cx + 'px';
+  button.style.top = cy + 'px';
+  button.setAttribute('aria-label','Explorar ' + zone.label);
+  const name = document.createElement('span');
+  name.textContent = zone.label;
+  button.append(name);
+  button.onclick = () => openRoute(viewRoute('map',zone.id,false));
+  markerLayer.append(button);
+ }
+}
 
 function bounds() {
  const w = box.clientWidth, h = box.clientHeight;
@@ -2901,7 +3012,11 @@ function apply(refresh = true) {
  const {w, h, side} = viewport;
  if (!side) return;
  const mapSize = side * scale;
- tx = clampOffset(tx, w, mapSize);
+ if (mapDrawer.hidden && !activeZone && !roundMap && w > 720) {
+  // At overview scale the left panel can cover blank ocean outside the tile extent.
+  const allowedLeft = overviewCanvas(viewport).left;
+  tx = Math.max(Math.min(0,w-mapSize), Math.min(Math.max(allowedLeft,w-mapSize),tx));
+ } else tx = clampOffset(tx, w, mapSize);
  ty = clampOffset(ty, h, mapSize);
  lastViewport = {...viewport, center:mapFocus(viewport)};
  updateZoomControls();
@@ -2936,6 +3051,11 @@ function resizeMap() {
  const {w, h, side} = bounds();
  if (!side || (w === lastViewport?.w && h === lastViewport?.h)) return;
  if ((guideCategory || roundMap) && !focusedLandmark && fitScopedPoints()) return;
+ if (showsOverviewZones()) {
+  positionOverview({w,h,side});
+  apply();
+  return;
+ }
  if (lastViewport) {
   const ratio = side / lastViewport.side;
   const center = mapFocus({w, h});
@@ -2994,10 +3114,7 @@ function resetOverview() {
   apply();
   return;
  }
- scale = 1.45;
- const {w, h, unit} = bounds();
- tx = mapFocus({w, h}).x - 409 * unit;
- ty = h / 2 - 500 * unit;
+ positionOverview(bounds());
  apply();
 }
 
@@ -3110,6 +3227,7 @@ function refreshMarkers() {
  markerLayer.replaceChildren();
  const {w, h, unit} = bounds();
  if (!unit) return;
+ if (showsOverviewZones()) {renderOverviewZones({w,h,unit});return;}
  const grid = new Map(), groups = [];
  const radius = Math.max(34, 50 / Math.sqrt(scale));
  const canChoose = scale >= 16;
