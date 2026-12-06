@@ -1049,7 +1049,7 @@ body {--bottom-dock:calc(49px + env(safe-area-inset-bottom,0px))}
   <button class="btn secondary" value="cancel" autofocus>Cerrar</button>
  </form>
 </dialog>
-<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos y capturas de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Gracias a quienes aportan capturas · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span id="atlasVersion">Leonida Atlas v0.13.29</span></footer>
+<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos y capturas de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Gracias a quienes aportan capturas · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span id="atlasVersion">Leonida Atlas v0.13.30</span></footer>
 <script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script src="assets/community-objectives.js?v=0121"></script><script src="assets/game-locations.js?v=0130"></script><script>
 (() => {
 'use strict';
@@ -3120,6 +3120,7 @@ function fitScopedPoints() {
 }
 
 function resetOverview() {
+ cancelTrackpadZoom();
  if ((guideCategory || roundMap) && !focusedLandmark) {
   setDrawer(null);
   if (fitScopedPoints()) return;
@@ -3143,6 +3144,7 @@ function resetOverview() {
 }
 
 function zoomAt(next, cx, cy) {
+ cancelTrackpadZoom();
  next = Math.max(minScale, Math.min(maxScale, next));
  const ratio = next / scale;
  tx = cx - (cx - tx) * ratio;
@@ -3151,7 +3153,54 @@ function zoomAt(next, cx, cy) {
  apply();
 }
 
-function point(e){const r=box.getBoundingClientRect();return{x:e.clientX-r.left-box.clientLeft,y:e.clientY-r.top-box.clientTop}}function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}function mid(a,b){return{x:(a.x+b.x)/2,y:(a.y+b.y)/2}}box.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(e.target.closest('.pin'))return; if(e.pointerType==='mouse'&&e.button!==0)return;box.setPointerCapture(e.pointerId);pointers.set(e.pointerId,point(e));dragged=false;const ps=[...pointers.values()];prevPoint=ps.length===1?ps[0]:mid(ps[0],ps[1]);prevDist=ps.length>=2?distance(ps[0],ps[1]):0});box.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,point(e));const ps=[...pointers.values()];if(ps.length===1){const p=ps[0];if(prevPoint){const dx=p.x-prevPoint.x,dy=p.y-prevPoint.y;if(Math.abs(dx)+Math.abs(dy)>1)dragged=true;tx+=dx;ty+=dy;apply()}prevPoint=p}else if(ps.length>=2){const m=mid(ps[0],ps[1]),dist=distance(ps[0],ps[1]);if(prevPoint){tx+=m.x-prevPoint.x;ty+=m.y-prevPoint.y}if(prevDist>0)zoomAt(scale*dist/prevDist,m.x,m.y);else apply();prevPoint=m;prevDist=dist;dragged=true}});function end(e){if(!pointers.has(e.pointerId))return;const wasSingle=pointers.size===1;pointers.delete(e.pointerId);const ps=[...pointers.values()];prevPoint=ps.length?ps[0]:null;prevDist=0;if(wasSingle&&!dragged&&e.pointerType==='touch'&&!e.target.closest('.pin')){const now=Date.now();if(now-lastTap<320){const p=point(e);zoomAt(scale*1.7,p.x,p.y);lastTap=0}else lastTap=now}}box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);box.addEventListener('wheel',e=>{e.preventDefault();const p=point(e);zoomAt(scale*(e.deltaY<0?1.16:1/1.16),p.x,p.y)},{passive:false});box.addEventListener('dblclick',e=>{if(e.target.closest('button'))return;e.preventDefault();const p=point(e);zoomAt(scale*1.7,p.x,p.y)});$('zoomIn').onclick=()=>{if(scale>=maxScale)return;const {w,h}=bounds();zoomAt(scale*1.35,w/2,h/2)};$('zoomOut').onclick=()=>{if(scale<=minScale)return;const {w,h}=bounds();zoomAt(scale/1.35,w/2,h/2)};$('resetMap').onclick=resetOverview;new ResizeObserver(resizeMap).observe(box);
+function point(e){const r=box.getBoundingClientRect();return{x:e.clientX-r.left-box.clientLeft,y:e.clientY-r.top-box.clientTop}}function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}function mid(a,b){return{x:(a.x+b.x)/2,y:(a.y+b.y)/2}}box.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(e.target.closest('.pin'))return; if(e.pointerType==='mouse'&&e.button!==0)return;box.setPointerCapture(e.pointerId);pointers.set(e.pointerId,point(e));dragged=false;const ps=[...pointers.values()];prevPoint=ps.length===1?ps[0]:mid(ps[0],ps[1]);prevDist=ps.length>=2?distance(ps[0],ps[1]):0});box.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,point(e));const ps=[...pointers.values()];if(ps.length===1){const p=ps[0];if(prevPoint){const dx=p.x-prevPoint.x,dy=p.y-prevPoint.y;if(Math.abs(dx)+Math.abs(dy)>1)dragged=true;tx+=dx;ty+=dy;apply()}prevPoint=p}else if(ps.length>=2){const m=mid(ps[0],ps[1]),dist=distance(ps[0],ps[1]);if(prevPoint){tx+=m.x-prevPoint.x;ty+=m.y-prevPoint.y}if(prevDist>0)zoomAt(scale*dist/prevDist,m.x,m.y);else apply();prevPoint=m;prevDist=dist;dragged=true}});function end(e){if(!pointers.has(e.pointerId))return;const wasSingle=pointers.size===1;pointers.delete(e.pointerId);const ps=[...pointers.values()];prevPoint=ps.length?ps[0]:null;prevDist=0;if(wasSingle&&!dragged&&e.pointerType==='touch'&&!e.target.closest('.pin')){const now=Date.now();if(now-lastTap<320){const p=point(e);zoomAt(scale*1.7,p.x,p.y);lastTap=0}else lastTap=now}}box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);box.addEventListener('dblclick',e=>{if(e.target.closest('button'))return;e.preventDefault();const p=point(e);zoomAt(scale*1.7,p.x,p.y)});$('zoomIn').onclick=()=>{if(scale>=maxScale)return;const {w,h}=bounds();zoomAt(scale*1.35,w/2,h/2)};$('zoomOut').onclick=()=>{if(scale<=minScale)return;const {w,h}=bounds();zoomAt(scale/1.35,w/2,h/2)};$('resetMap').onclick=resetOverview;new ResizeObserver(resizeMap).observe(box);
+
+// Coalesce high-frequency trackpad events: their delta matters, not how many arrive.
+let zoomFrame = null, zoomDelta = 0, zoomAnchor, safariPinch;
+function cancelTrackpadZoom() {
+ if (zoomFrame !== null) cancelAnimationFrame(zoomFrame);
+ zoomFrame = null;
+ zoomDelta = 0;
+}
+function queueTrackpadZoom(delta, anchor) {
+ if (!Number.isFinite(delta) || !delta) return;
+ zoomDelta += Math.max(-.2, Math.min(.2, delta));
+ zoomAnchor = anchor;
+ if (zoomFrame !== null) return;
+ zoomFrame = requestAnimationFrame(() => {
+  const change = Math.max(-.2, Math.min(.2, zoomDelta));
+  cancelTrackpadZoom();
+  if (change && !box.closest('[hidden]')) zoomAt(scale * Math.exp(change), zoomAnchor.x, zoomAnchor.y);
+ });
+}
+box.addEventListener('wheel', e => {
+ e.preventDefault();
+ const mode = e.deltaMode;
+ if (safariPinch || !e.deltaY || (!e.ctrlKey && Math.abs(e.deltaX) > Math.abs(e.deltaY))) return;
+ const pixels = e.deltaY * (mode === 1 ? 32 : mode === 2 ? box.clientHeight : 1);
+ // A 100px wheel notch still zooms about 16%. Chromium sends a pinch as ctrl+wheel.
+ queueTrackpadZoom(-pixels * (e.ctrlKey ? .008 : Math.log(1.16) / 100), point(e));
+}, {passive:false});
+
+// Safari reports a cumulative pinch scale. Touch screens already use the pointer handlers.
+box.addEventListener('gesturestart', e => {
+ e.preventDefault();
+ if (pointers.size) return;
+ cancelTrackpadZoom();
+ const anchor = Number.isFinite(e.clientX) && Number.isFinite(e.clientY) ? point(e) : mapFocus(bounds());
+ safariPinch = {previous:1, anchor};
+}, {passive:false});
+box.addEventListener('gesturechange', e => {
+ e.preventDefault();
+ if (!safariPinch || pointers.size || !Number.isFinite(e.scale) || e.scale <= 0) return;
+ queueTrackpadZoom(Math.log(e.scale / safariPinch.previous) * .8, safariPinch.anchor);
+ safariPinch.previous = e.scale;
+}, {passive:false});
+box.addEventListener('gestureend', e => {
+ e.preventDefault();
+ safariPinch = undefined;
+}, {passive:false});
+
 let focusedLandmark;
 const markerLayer = $('realMarkers');
 

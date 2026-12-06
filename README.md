@@ -28,7 +28,8 @@ Sirve la raíz del repositorio con `python3 -m http.server 8765 --bind 127.0.0.1
 20. En Guías y Mi progreso, comprueba el estilo Tablero Vice y la navegación inferior en móvil. Comprueba en Downtown que la foto es horizontal y los recuentos se mantienen, y en Mi progreso que puedes continuar, abrir pendientes y filtrar Localizaciones.
 21. En el mapa inicial, los accesos por zona no deben solaparse con el panel. Acerca o filtra y comprueba que vuelven los marcadores. En Downtown salta a lugares y objetivos con sus recuentos sin abrir categorías. En Mi progreso comprueba «<1 %» al empezar y que abrir objetivos pendientes no muestre filtros duplicados.
 22. Revisa foco con teclado, estados de botones y lectura de los textos en escritorio y móvil. La navegación del mapa debe dejar libre el área segura del teléfono.
-23. Tras publicar, comprueba el número de versión y repite la prueba afectada en la web pública.
+23. En el mapa, desliza dos dedos en un trackpad y luego prueba el pellizco. El zoom debe ser gradual y conservar el punto bajo el cursor salvo en el borde del mapa. Comprueba también la rueda del ratón, los botones, el doble clic y el pellizco en pantalla táctil.
+24. Tras publicar, comprueba el número de versión y repite la prueba afectada en la web pública.
 
 La versión 1.0 queda reservada para el lanzamiento final.
 
