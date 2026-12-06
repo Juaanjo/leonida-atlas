@@ -17,7 +17,7 @@
  --green:#294538; --accent:#9b1d58; --cream:#fff8f1; --water:#2f90b0;
  --dusk:#28172e; --blush:#f8d8e2;
  --sunset-coral:#ff9979; --sunset-pink:#f46da2;
- --visited:#287458; --selected:#ffdd75; --hover:#f8e5e9;
+ --visited:#8ce4bd; --selected:#ffdd75; --hover:#f8e5e9;
  --mono:ui-monospace,SFMono-Regular,Consolas,monospace;
  --serif:Georgia,"Times New Roman",serif;
 }
@@ -83,9 +83,9 @@ select {padding:6px 9px;max-width:100%}
 .marker-leaders circle {fill:#492f46;stroke:#fff;stroke-width:1}
 .real-pin,.real-cluster {position:absolute;transform:translate(-50%,-50%);pointer-events:auto;padding:0}
 .real-pin {
- --pin-color:var(--category-color,var(--accent));--icon-cut:var(--pin-color);
+ --pin-color:var(--category-color,var(--accent));--icon-cut:#27202b;
  display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:4px;
- background:transparent;color:#211c27;isolation:isolate;
+ background:transparent;color:var(--pin-color);isolation:isolate;
 }
 .category-badge {
  --icon-cut:var(--category-tile);--category-tile:#24202b;display:inline-grid;place-items:center;
@@ -96,14 +96,18 @@ select {padding:6px 9px;max-width:100%}
  content:"";position:absolute;left:0;top:4px;bottom:4px;width:2px;background:var(--category-color);
 }
 .category-icon {display:block;width:16px;height:16px;flex:none;pointer-events:none}
-.real-pin .category-icon {width:15px;height:15px;transform:translateY(-1.5px)}
-.pin-plate {position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible;pointer-events:none}
-.pin-plate-body {fill:var(--pin-color);stroke:#24202b;stroke-width:1.35;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #17121c88)}
-.pin-focus-ring {display:none;fill:none;stroke:#fff8fc;stroke-width:1.35;stroke-linecap:round;filter:drop-shadow(0 0 1px #1a1621)}
-.real-pin.visited {--pin-color:var(--visited);color:#fff}
-.real-pin.selected {--pin-color:var(--selected);width:29px;height:29px;color:#252b21;z-index:1}
-.real-pin.selected .category-icon {width:18px;height:18px;transform:translateY(-2px)}
-.real-pin.selected .pin-focus-ring {display:block}
+/* Shape-only markers: contrast follows the glyph instead of surrounding it. */
+.real-pin .category-icon {width:19px;height:19px;overflow:visible}
+.real-pin .category-icon > path:first-child {
+ paint-order:stroke fill;stroke:#27202b;stroke-width:2.45;stroke-linecap:round;stroke-linejoin:round;
+}
+.pin-focus-ring {
+ position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible;pointer-events:none;
+ fill:none;stroke:#fff8fc;stroke-width:1.35;stroke-linecap:round;filter:drop-shadow(0 0 1px #1a1621);
+}
+.real-pin.visited {--pin-color:var(--visited)}
+.real-pin.selected {--pin-color:var(--selected);width:29px;height:29px;z-index:1}
+.real-pin.selected .category-icon {width:21px;height:21px}
 .category-label {display:flex;align-items:center;gap:8px;min-width:0}
 .real-cluster {border:1.5px solid var(--cream);color:#fff;box-shadow:0 1px 5px #142b2e65;min-width:25px;height:25px;border-radius:50%;padding-inline:3px;background:#382039ed;font:650 11px var(--mono)}
 .real-pin:hover,.real-cluster:hover {outline:2px solid #fff}
@@ -1063,7 +1067,7 @@ body {--bottom-dock:calc(49px + env(safe-area-inset-bottom,0px))}
   <button class="btn secondary" value="cancel" autofocus>Cerrar</button>
  </form>
 </dialog>
-<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos y capturas de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Gracias a quienes aportan capturas · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span id="atlasVersion">Leonida Atlas v0.13.32</span></footer>
+<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos y capturas de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Gracias a quienes aportan capturas · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span id="atlasVersion">Leonida Atlas v0.13.33</span></footer>
 <script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script src="assets/community-objectives.js?v=0121"></script><script src="assets/game-locations.js?v=0130"></script><script>
 (() => {
 'use strict';
@@ -1140,10 +1144,9 @@ function categorySymbol(category) {
  return Object.hasOwn(categorySymbols, category) ? categorySymbols[category] : categorySymbols.other;
 }
 
-// Original shield and segments, drawn for the Atlas; the artwork beneath is unchanged.
-const pinPlate = '<svg class="pin-plate" aria-hidden="true" focusable="false" viewBox="0 0 24 24">' +
- '<path class="pin-plate-body" d="M7 3.4h10a3.1 3.1 0 0 1 3.1 3.1v9.2a3.1 3.1 0 0 1-3.1 3.1h-2.7L12 21l-2.3-2.2H7a3.1 3.1 0 0 1-3.1-3.1V6.5A3.1 3.1 0 0 1 7 3.4z"/>' +
- '<path class="pin-focus-ring" d="M7.6 1.6a11 11 0 0 1 8.8 0m5.4 5.6a11 11 0 0 1 .2 9.1m-5.7 5.9a11 11 0 0 1-8.6 0M2 16.3a11 11 0 0 1 .2-9.1"/>' +
+// Keep the segmented ring for the selected point only.
+const pinFocusRing = '<svg class="pin-focus-ring" aria-hidden="true" focusable="false" viewBox="0 0 24 24">' +
+ '<path d="M7.6 1.6a11 11 0 0 1 8.8 0m5.4 5.6a11 11 0 0 1 .2 9.1m-5.7 5.9a11 11 0 0 1-8.6 0M2 16.3a11 11 0 0 1 .2-9.1"/>' +
  '</svg>';
 
 function categoryIcon(category, badge = true) {
@@ -1151,7 +1154,7 @@ function categoryIcon(category, badge = true) {
  const svg = '<svg class="category-icon" aria-hidden="true" focusable="false" viewBox="0 0 20 20">' +
   '<path fill="currentColor" fill-rule="evenodd" d="' + shape + '"/>' +
   (detail ? '<path fill="none" stroke="var(--icon-cut)" stroke-width="1.55" stroke-linecap="round" d="' + detail + '"/>' : '') + '</svg>';
- return badge ? '<span aria-hidden="true" class="category-badge" style="--category-color:#' + color + '">' + svg + '</span>' : pinPlate + svg;
+ return badge ? '<span aria-hidden="true" class="category-badge" style="--category-color:#' + color + '">' + svg + '</span>' : svg;
 }
 
 const KEY = 'leonida-v09-landmarks-progress';
@@ -3408,7 +3411,7 @@ function refreshMarkers() {
    button.dataset.id = first.id;
    button.dataset.category = first.cat;
    button.style.setProperty('--category-color', '#' + categorySymbol(first.cat)[0]);
-   button.innerHTML = categoryIcon(first.cat, false);
+   button.innerHTML = (selectedPin ? pinFocusRing : '') + categoryIcon(first.cat, false);
    const category = labels[first.cat] || labels.other;
    button.title = first.name + ' · ' + category;
    button.classList.toggle('visited', done.has(first.id));
