@@ -771,6 +771,30 @@ body:not(.map-page) :is(.guide-content h3,.guide-objectives h3,.progress-resume 
 @media(max-width:400px) {
  #guideView .guide-totals strong {flex-basis:100%}
 }
+/* Acabado común: foco, lectura y espacio para la interfaz del teléfono. */
+body {--bottom-dock:calc(49px + env(safe-area-inset-bottom,0px))}
+.masthead .tabs button:focus-visible {outline-offset:-4px}
+:is(#guideView,#progressView,#mapDrawer,:is(#feedbackDialog,#photoReport,#progressTransfer))
+ :is(p,.muted) {text-wrap:pretty}
+#guideCoverage {font-variant-numeric:tabular-nums}
+#guideView .guide-actions .btn {justify-content:center}
+#progressView .progress-number span {text-wrap:balance}
+#progressView .backup-buttons .btn:disabled {opacity:.55;cursor:not-allowed}
+#progressView .backup-buttons .btn:disabled:hover {background:var(--green)}
+#progressView .progress-zone-actions a {text-decoration-thickness:1px;text-underline-offset:3px}
+#progressView .progress-zone-name:focus-visible {outline-offset:2px}
+#progressView :is(#progressList,#catStats,.progress-zone-list),
+#guideView .guide-directory-list,#mapDrawer .drawer-body {scrollbar-color:#887589 #211f28}
+.map-page .drawer-header button:hover {background:#302936}
+.map-page .map-status {font-variant-numeric:tabular-nums;color:#f8edf7;background:#201b26;border-radius:2px}
+.overview-zone:focus-visible {outline-offset:-1px}
+.map-page .map-console :is(.explorer-tabs button,.index-link):focus-visible {outline-offset:-3px}
+.map-page #drawerActions #nextRoundStop small {text-wrap:pretty;overflow-wrap:anywhere}
+@media(max-width:720px) {
+ .map-page .masthead .tabs {height:var(--bottom-dock);padding-bottom:env(safe-area-inset-bottom,0px)}
+ .map-page .mapbox {height:max(400px,calc(100dvh - var(--map-header) - var(--bottom-dock)))}
+ .map-page .map-column:fullscreen .mapbox,.map-page .map-column.map-expanded .mapbox {height:100dvh}
+}
 </style>
 </head>
 <body class="map-page">
@@ -969,7 +993,7 @@ body:not(.map-page) :is(.guide-content h3,.guide-objectives h3,.progress-resume 
     <h3>Por categoría</h3><div id="catStats"></div>
     <section class="backup" aria-labelledby="backupTitle">
      <h3 id="backupTitle">Llevar progreso a otro dispositivo</h3>
-     <p class="muted">Abre el enlace en el otro dispositivo para añadir tus visitas guardadas.</p>
+     <p class="muted">Abre el enlace en otro dispositivo para añadir tus visitas.</p>
      <div class="backup-buttons">
       <button class="btn" id="shareProgress" type="button">Copiar enlace de progreso</button>
       <button class="btn secondary" id="exportProgress" type="button">Exportar archivo</button>
@@ -1025,7 +1049,7 @@ body:not(.map-page) :is(.guide-content h3,.guide-objectives h3,.progress-resume 
   <button class="btn secondary" value="cancel" autofocus>Cerrar</button>
  </form>
 </dialog>
-<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos y capturas de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Gracias a quienes aportan capturas · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span id="atlasVersion">Leonida Atlas v0.13.28</span></footer>
+<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos y capturas de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Gracias a quienes aportan capturas · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span id="atlasVersion">Leonida Atlas v0.13.29</span></footer>
 <script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script src="assets/community-objectives.js?v=0121"></script><script src="assets/game-locations.js?v=0130"></script><script>
 (() => {
 'use strict';
@@ -2303,7 +2327,7 @@ function renderGuide({expanded = []} = {}) {
    '</a><p class="muted">' + safe(tip) + '</p></div></li>';
  }).join('');
  $('guideCoverage').textContent = placeCount
-  ? guide.identifiedCount + ' con nombre identificado · ' + (placeCount - guide.identifiedCount) + ' sin nombre o por confirmar.'
+  ? guide.identifiedCount + ' con nombre identificado · ' + (placeCount - guide.identifiedCount) + ' sin identificar o por confirmar.'
   : 'Esta zona solo tiene objetivos registrados por ahora.';
  renderGuideCategories(guide, new Set(expanded));
 }
@@ -2454,7 +2478,7 @@ function render() {
   $('progressRound').hidden = Boolean(activeZone);
   $('progressRoundStatus').textContent = total
    ? pending + ' de ' + total + (total === 1 ? ' punto pendiente.' : ' puntos pendientes.')
-   : 'Guarda sitios desde sus fichas para planear qué visitar hoy.';
+   : 'Guarda paradas desde sus fichas.';
  }
  if (roundMap) $('roundMapTitle').textContent = roundPlaces().some(projectLandmark) ? 'Solo mi vuelta' : 'No hay puntos para mostrar';
  refreshMarkers();
@@ -2861,7 +2885,7 @@ function updateTiles() {
 
 function updateLayerStyle() {
  raster.dataset.layer = mapLayer;
- $('mapStatus').textContent = mapLayer === 'day' ? 'Leonida / Day' : mapLayer === 'night' ? 'Leonida / Nocturna' : 'Leonida / YANIS v18';
+ $('mapStatus').textContent = mapLayer === 'day' ? 'Mapa diurno' : mapLayer === 'night' ? 'Mapa nocturno' : 'YANIS v18';
  updateTiles();
 }
 
