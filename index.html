@@ -103,13 +103,15 @@ select {padding:6px 9px;max-width:100%}
 .real-pin .category-icon > path:first-child {
  paint-order:stroke fill;stroke:#27202b;stroke-width:2.45;stroke-linecap:round;stroke-linejoin:round;
 }
-.pin-focus-ring {
- position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible;pointer-events:none;
- fill:none;stroke:#fff8fc;stroke-width:1.35;stroke-linecap:round;filter:drop-shadow(0 0 1px #1a1621);
-}
-.real-pin.visited {--pin-color:var(--visited)}
-.real-pin.selected {--pin-color:var(--selected);width:29px;height:29px;z-index:1}
+.real-pin.selected {width:29px;height:29px;z-index:1}
 .real-pin.selected .category-icon {width:21px;height:21px}
+.pin-focus-ring {position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible;pointer-events:none;fill:none;stroke:#ffb551;stroke-width:1.55;stroke-linecap:round;filter:drop-shadow(0 0 1px #17131b) drop-shadow(0 0 1px #17131b)}
+.pin-visit-mark {position:absolute;right:-5px;bottom:-4px;width:13px;height:13px;border-radius:4px;box-shadow:0 0 0 1px #211b29;background:#7ce6b8;color:#14251e;pointer-events:none}
+.real-pin.selected .pin-visit-mark {right:-2px;bottom:-2px}
+.category-badge.category-map-symbol {--icon-cut:#27202b;background:transparent;color:var(--category-color)}
+.category-badge.category-map-symbol::before {content:none}
+.category-map-symbol .category-icon {width:19px;height:19px;overflow:visible}
+.category-map-symbol .category-icon > path:first-child {paint-order:stroke fill;stroke:#27202b;stroke-width:2.45;stroke-linecap:round;stroke-linejoin:round}
 .category-label {display:flex;align-items:center;gap:8px;min-width:0}
 .real-cluster {border:1.5px solid var(--cream);color:#fff;box-shadow:0 1px 5px #142b2e65;min-width:25px;height:25px;border-radius:50%;padding-inline:3px;background:#382039ed;font:650 11px var(--mono)}
 .real-pin:hover,.real-cluster:hover {outline:2px solid #fff}
@@ -1069,7 +1071,7 @@ body {--bottom-dock:calc(49px + env(safe-area-inset-bottom,0px))}
   <button class="btn secondary" value="cancel" autofocus>Cerrar</button>
  </form>
 </dialog>
-<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos y capturas de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Gracias a quienes aportan capturas · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span id="atlasVersion">Neon Mile v0.13.34</span></footer>
+<footer class="wrap"><span>Cartografía, lugares y fotos de <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB y sus colaboradores</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Fotos redimensionadas · Objetivos y capturas de <a href="https://github.com/fbritoferreira/gta6/tree/a1eda8d82b21e452be02196f0f26a7b120d72d6d" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, CC BY 4.0 · Gracias a quienes aportan capturas · Posiciones del juego de <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap (Jean Ropke)</a> vía <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a></span><span id="atlasVersion">Neon Mile v0.13.35</span></footer>
 <script src="assets/landmarks.js?v=0105"></script><script src="assets/day-index.js?v=092"></script><script src="assets/poi-photo-index.js"></script><script src="assets/community-objectives.js?v=0121"></script><script src="assets/game-locations.js?v=0130"></script><script>
 (() => {
 'use strict';
@@ -1151,12 +1153,14 @@ const pinFocusRing = '<svg class="pin-focus-ring" aria-hidden="true" focusable="
  '<path d="M7.6 1.6a11 11 0 0 1 8.8 0m5.4 5.6a11 11 0 0 1 .2 9.1m-5.7 5.9a11 11 0 0 1-8.6 0M2 16.3a11 11 0 0 1 .2-9.1"/>' +
  '</svg>';
 
+const pinVisitMark = "<svg class=\"pin-visit-mark\" viewBox=\"0 0 12 12\" aria-hidden=\"true\" focusable=\"false\"><path d=\"m3 6 2 2 4-4.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>";
+
 function categoryIcon(category, badge = true) {
  const [color, shape, detail] = categorySymbol(category);
  const svg = '<svg class="category-icon" aria-hidden="true" focusable="false" viewBox="0 0 20 20">' +
   '<path fill="currentColor" fill-rule="evenodd" d="' + shape + '"/>' +
   (detail ? '<path fill="none" stroke="var(--icon-cut)" stroke-width="1.55" stroke-linecap="round" d="' + detail + '"/>' : '') + '</svg>';
- return badge ? '<span aria-hidden="true" class="category-badge" style="--category-color:#' + color + '">' + svg + '</span>' : svg;
+ return badge ? '<span aria-hidden="true" class="category-badge' + (badge === 'map' ? ' category-map-symbol' : '') + '" style="--category-color:#' + color + '">' + svg + '</span>' : svg;
 }
 
 const KEY = 'leonida-v09-landmarks-progress';
@@ -1206,7 +1210,7 @@ categoryOptions.innerHTML = categoryGroups.map(([group, ids]) =>
  '<details class="category-group" open><summary>' + group + '</summary>' + ids.map(id => {
  const label = labels[id];
  return (
- '<div class="category-option" data-category="' + id + '"><label><input type="checkbox" value="' + id + '">' + categoryIcon(id) + label +
+ '<div class="category-option" data-category="' + id + '"><label><input type="checkbox" value="' + id + '">' + categoryIcon(id, 'map') + label +
  '</label><span class="category-count" data-count="' + id + '"></span>' +
  '<button type="button" data-only="' + id + '" aria-label="Mostrar solo ' + label + '">Solo</button></div>');
  }).join('') + '</details>'
@@ -3413,10 +3417,11 @@ function refreshMarkers() {
    button.dataset.id = first.id;
    button.dataset.category = first.cat;
    button.style.setProperty('--category-color', '#' + categorySymbol(first.cat)[0]);
-   button.innerHTML = (selectedPin ? pinFocusRing : '') + categoryIcon(first.cat, false);
+   const visitedPin = done.has(first.id);
+   button.innerHTML = (selectedPin ? pinFocusRing : '') + categoryIcon(first.cat, false) + (visitedPin ? pinVisitMark : '');
    const category = labels[first.cat] || labels.other;
-   button.title = first.name + ' · ' + category;
-   button.classList.toggle('visited', done.has(first.id));
+   button.title = first.name + ' · ' + category + (selectedPin ? ' · Seleccionado' : '') + (visitedPin ? ' · Visitado' : '');
+   button.classList.toggle('visited', visitedPin);
    button.classList.toggle('selected', selectedPin);
    if (openList) {
     button.title += ' · Abrir ' + count + ' puntos juntos';
