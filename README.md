@@ -1,4 +1,4 @@
-# Leonida Atlas
+# Neon Mile
 
 [Mapa interactivo de GTA VI](https://juaanjo.github.io/leonida-atlas/) desplegado en GitHub Pages.
 
@@ -47,7 +47,7 @@ Con Node 22 o posterior y Chrome instalado, ejecuta `node tests/audit-guides.mjs
 
 ## Buzón de sugerencias y problemas
 
-El buzón usa un formulario de Tally independiente del de fotos. Solo se pide el mensaje. El Atlas envía el tipo, la pantalla, la versión y, si procede, el código del lugar o la zona mostrada; nunca envía las búsquedas, las visitas registradas ni los sitios guardados. Las respuestas se revisan de forma privada en «Buzón de Leonida Atlas → Submissions» en Tally.
+El buzón usa un formulario de Tally independiente del de fotos. Solo se pide el mensaje. La web envía el tipo, la pantalla, la versión y, si procede, el código del lugar o la zona mostrada; nunca envía las búsquedas, las visitas registradas ni los sitios guardados. Las respuestas se revisan de forma privada en «Buzón de Leonida Atlas → Submissions» en Tally.
 
 
 ## Copias de seguridad
